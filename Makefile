@@ -16,7 +16,7 @@ JOBS   := $(shell sysctl -n hw.ncpu)
 BUILD := build
 
 .PHONY: all check-tools train quant lint unit gemm xcheck regress net gemm-all xcheck-all net-all model-check sweep ablate \
-        synth waves results stretch stretch-s1 stretch-s2 clean help
+        synth waves results stretch stretch-s1 stretch-s2 stretch-s3 clean help
 
 help:
 	@echo "targets: check-tools train quant lint unit gemm net model-check sweep ablate synth waves results all clean"
@@ -158,7 +158,7 @@ results:
 # ------------------------------------------------------------------ stretch goals (Phase 10)
 # Each goal sits behind a parameter that defaults to Project B's behaviour; `make regress` checks
 # the defaults. Each target lints its configuration, then writes results/stretch_<id>.json.
-STRETCH := stretch-s1 stretch-s2
+STRETCH := stretch-s1 stretch-s2 stretch-s3
 
 stretch: $(STRETCH)
 
@@ -175,6 +175,11 @@ stretch-s2: $(BUILD)/export/mnist_int8.npz
 	  $(VLINT) --top-module accel_top -GN_ARR=$$n -GEN_DBUF=1 -GEN_HWIM2COL=$$h > $(BUILD)/lint/s2.N$$n.H$$h.log 2>&1 \
 	    || { echo "lint EN_DBUF=1 EN_HWIM2COL=$$h N_ARR=$$n failed, see $(BUILD)/lint/s2.N$$n.H$$h.log"; exit 1; }; done; done
 	@$(PY) scripts/stretch_s2.py
+
+# S3: CIFAR-10 CNN (train once, checkpoint reused; FORCE=1 retrains), RTL N_ARR = 8, 20 images
+stretch-s3:
+	@$(PY) ml/cifar.py --force $(FORCE)
+	@$(PY) scripts/stretch_s3.py
 
 # ------------------------------------------------------------------ regression
 # Run before every commit from Phase 4 on (plus the previous phase's acceptance). This is also

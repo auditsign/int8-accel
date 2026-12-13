@@ -1,0 +1,76 @@
+{
+ "id": "S3",
+ "name": "CIFAR-10 workload",
+ "status": "done",
+ "pass": true,
+ "network": "conv 3->16 3x3, ReLU, maxpool; conv 16->32 3x3, ReLU, maxpool; conv 32->32 3x3, ReLU; FC 512->10 (raw INT32 logits); no padding; input round(x * 127)",
+ "fp32_test_acc": 70.38,
+ "int8_test_acc": 67.72,
+ "test_images_accuracy": 10000,
+ "int8_accuracy_from": "int_ref on the full test set",
+ "n_arr": 8,
+ "rtl_images": 20,
+ "sim": "verilator",
+ "rtl_logits_match": 20,
+ "rtl_predictions_match": 20,
+ "rtl_correct_on_sample": 15,
+ "per_inference": {
+  "cycles": 32022,
+  "macs": 1320128,
+  "utilisation": 0.644150896258822,
+  "bus_words": 25450
+ },
+ "model_exact": true,
+ "layers": [
+  {
+   "name": "conv1",
+   "M": 900,
+   "N": 16,
+   "K": 27,
+   "gemms": 2,
+   "cycles": 12936,
+   "macs": 388800,
+   "utilisation": 0.46961966604823746,
+   "bitexact_images": 20,
+   "model_exact": true
+  },
+  {
+   "name": "conv2",
+   "M": 169,
+   "N": 32,
+   "K": 144,
+   "gemms": 2,
+   "cycles": 15394,
+   "macs": 778752,
+   "utilisation": 0.7904378329219176,
+   "bitexact_images": 20,
+   "model_exact": true
+  },
+  {
+   "name": "conv3",
+   "M": 16,
+   "N": 32,
+   "K": 288,
+   "gemms": 1,
+   "cycles": 2613,
+   "macs": 147456,
+   "utilisation": 0.8817451205510907,
+   "bitexact_images": 20,
+   "model_exact": true
+  },
+  {
+   "name": "fc",
+   "M": 1,
+   "N": 10,
+   "K": 512,
+   "gemms": 1,
+   "cycles": 1079,
+   "macs": 5120,
+   "utilisation": 0.07414272474513438,
+   "bitexact_images": 20,
+   "model_exact": true
+  }
+ ],
+ "latency_note": "accelerator cycles only (START to DONE per GEMM); host im2col, pooling and bus transfers are not included",
+ "summary": "FP32 70.38% / INT8 67.72% on 10,000 test images; RTL N_ARR=8 bit-exact on 20/20 images, 32022 cycles/inference, utilisation 64.4%, cycle model exact"
+}

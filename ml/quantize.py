@@ -80,18 +80,20 @@ def derive_mult(M):
     return m, sh, note
 
 
-def build(net, act_scales, qmax_w=127):
+def build(net, act_scales, qmax_w=127, plan=None):
     """Integer parameters for the whole network.
 
-    Returns (arrays, notes): arrays maps npz keys to NumPy arrays (see int_ref.layer_params);
-    notes lists any clamped channels.
+    plan: list of (name, kind, s_in, s_out (None: raw INT32 output), relu, raw, pool) per layer;
+    None means the MNIST network of Project B. Returns (arrays, notes): arrays maps npz keys to
+    NumPy arrays (see int_ref.layer_params); notes lists any clamped channels.
     """
     sd = {k: v.detach().cpu().numpy().astype(np.float64) for k, v in net.state_dict().items()}
-    plan = [  # name, kind, s_in, s_out (None: raw INT32 output), relu, raw, pool
-        ("conv1", "conv", int_ref.INPUT_SCALE, act_scales["conv1"], True, False, True),
-        ("conv2", "conv", act_scales["conv1"], act_scales["conv2"], True, False, True),
-        ("fc", "fc", act_scales["conv2"], None, False, True, False),
-    ]
+    if plan is None:
+        plan = [  # name, kind, s_in, s_out (None: raw INT32 output), relu, raw, pool
+            ("conv1", "conv", int_ref.INPUT_SCALE, act_scales["conv1"], True, False, True),
+            ("conv2", "conv", act_scales["conv1"], act_scales["conv2"], True, False, True),
+            ("fc", "fc", act_scales["conv2"], None, False, True, False),
+        ]
     arrays, notes = {"names": np.array([p[0] for p in plan])}, []
     for name, kind, s_in, s_out, relu, raw, pool in plan:
         w, b = sd[f"{name}.weight"], sd[f"{name}.bias"]

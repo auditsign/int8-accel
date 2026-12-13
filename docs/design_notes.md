@@ -120,3 +120,13 @@ Project B result and cycle count is unchanged (`make regress`).
   tile per N tile (the MNIST fc layer) gets 1 cycle slower per N tile (the CAPTURE cycle).
 - **Cycle model:** CAPTURE = 1 + max(0, D_prev - (SETUP + k_steps + m_t + n_t + 2)), NEXT_TILE =
   D + 1 after the last M tile of an N tile, otherwise 1 (D = r*m_t + PPU_STAGES). Exact in RTL.
+
+## Stretch goal S3: CIFAR-10 workload
+
+No RTL change: the CIFAR-10 network runs on the Project B accelerator with the same host flow
+(host im2col, `host/tiling.py` splits a layer when a buffer is too small, the RTL output of each
+layer feeds the next). Network (`ml/cifar.py`): conv 3->16 3x3, ReLU, maxpool (32x32 -> 15x15);
+conv 16->32 3x3, ReLU, maxpool (-> 6x6); conv 32->32 3x3, ReLU (-> 4x4); FC 512->10, raw INT32
+logits; no padding. Quantisation is the Project B scheme unchanged: `ml/quantize.build` takes the
+layer plan as an argument (default: the MNIST network). conv1 (A = 900 x 27, 7 words per row)
+exceeds the 4,096-word A buffer and runs as 2 GEMMs; conv2 (C = 169 x 32) runs as 2.

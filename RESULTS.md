@@ -147,6 +147,7 @@ im2col inflation = A bytes loaded (including K padded to a multiple of 4) / byte
 | --- | --- | --- | --- |
 | S1 | hardware im2col and max pooling (EN_HWIM2COL=1) | done | N_ARR=8, 50 images bit-exact (logits and pooled maps): bus words per inference 7756 -> 3669, accelerator cycles 7451 -> 9443, end-to-end (1 bus word/cycle) 15207 -> 13112 |
 | S2 | Double buffering (drain overlaps the next tile) | done | MNIST N_ARR=8: 7451 -> 6316 cycles/inference (1.179x), utilisation 40.2% -> 47.5%; bit-exact and cycle model exact at N_ARR = 4, 8, 16 |
+| S3 | CIFAR-10 workload | done | FP32 70.38% / INT8 67.72% on 10,000 test images; RTL N_ARR=8 bit-exact on 20/20 images, 32022 cycles/inference, utilisation 64.4%, cycle model exact |
 <!-- END:stretch -->
 
 #### S1: hardware im2col and max pooling (`EN_HWIM2COL = 1`)
@@ -180,6 +181,30 @@ drains through the PPU while the next tile of the same N tile computes. Design a
 
 Accelerator cycles only. Project B columns: results/net_N*.json. Source: results/stretch_s2.json.
 <!-- END:stretch_s2 -->
+
+#### S3: CIFAR-10 workload
+
+A small CIFAR-10 CNN, trained in FP32, quantised with the Project B scheme and run on the
+unchanged accelerator (default parameters) at N_ARR = 8.
+
+<!-- BEGIN:stretch_s3 -->
+Network: conv 3->16 3x3, ReLU, maxpool; conv 16->32 3x3, ReLU, maxpool; conv 32->32 3x3, ReLU; FC 512->10 (raw INT32 logits); no padding; input round(x * 127).
+
+| Model | Test accuracy (10,000 images) |
+| --- | --- |
+| FP32 (PyTorch) | 70.38% |
+| INT8 (int_ref) | 67.72% |
+
+| Layer | M | N | K | GEMMs | Cycles | Utilisation | Bit-exact images | Model exact |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| conv1 | 900 | 16 | 27 | 2 | 12,936 | 46.9% | 20/20 | yes |
+| conv2 | 169 | 32 | 144 | 2 | 15,394 | 79.0% | 20/20 | yes |
+| conv3 | 16 | 32 | 288 | 1 | 2,613 | 88.1% | 20/20 | yes |
+| fc | 1 | 10 | 512 | 1 | 1,079 | 7.4% | 20/20 | yes |
+| total |  |  |  |  | 32,022 | 64.4% | 20/20 |  |
+
+RTL at N_ARR = 8 (verilator), first 20 test images; accelerator cycles only (START to DONE per GEMM); host im2col, pooling and bus transfers are not included. Source: results/stretch_s3.json, results/cifar_model.json.
+<!-- END:stretch_s3 -->
 
 ### Toolchain and target parts
 
