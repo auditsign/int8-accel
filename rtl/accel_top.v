@@ -13,6 +13,10 @@
 // the IM_*/PL_* registers. With 0, none of it exists and behaviour and cycle counts are Project B's.
 // EN_DBUF (stretch goal S2, default 0): PE drain shadows, so a tile drains through the PPU while
 // the next tile computes (see controller.v). With 0 the shadows and the drain engine do not exist.
+// DATAFLOW (stretch goal S4, default 0 = Project B's output-stationary engine): 1 selects the
+// weight-stationary engine (ws_controller, ws_array, ws_acc, a second feed_b as the A row
+// fetcher) behind the same registers, buffers, PPU and C writer. S4 is only defined with
+// EN_HWIM2COL = 0 and EN_DBUF = 0.
 module accel_top #(
     parameter N_ARR      = 8,
     parameter PPU_STAGES = 3,
@@ -21,7 +25,9 @@ module accel_top #(
     parameter C_BYTES    = 16384,
     parameter P_CH       = 256,
     parameter EN_HWIM2COL = 0,
-    parameter EN_DBUF    = 0
+    parameter EN_DBUF    = 0,
+    parameter DATAFLOW   = 0,
+    parameter ACC_ROWS   = 1024
 ) (
     input  wire        clk,
     input  wire        rst,
@@ -39,6 +45,9 @@ module accel_top #(
     generate
         if (N_ARR != 4 && N_ARR != 8 && N_ARR != 16) begin : g_bad_n_arr
             unsupported_N_ARR_must_be_4_8_or_16 u_stop ();
+        end
+        if (DATAFLOW != 0 && (EN_HWIM2COL != 0 || EN_DBUF != 0)) begin : g_bad_ws
+            weight_stationary_needs_EN_HWIM2COL_0_and_EN_DBUF_0 u_stop ();
         end
     endgenerate
 
@@ -74,9 +83,9 @@ module accel_top #(
     wire [31:0] perf_cycles, perf_mac, perf_stalls, reg_rdata, buf_rdata;
     wire [15:0] dim_m, dim_n, dim_k, a_base, b_base, c_base, p_base;
     wire        relu, raw;
-    wire [1:0]  im_cfg;
-    wire [15:0] im_abase, im_cw, im_ow, im_rowj, im_krw, im_krj;
     /* verilator lint_off UNUSEDSIGNAL */
+    wire [1:0]  im_cfg;                    // S1: used by the output-stationary engine only
+    wire [15:0] im_abase, im_cw, im_ow, im_rowj, im_krw, im_krj;
     wire [15:0] pl_dst, pl_ph, pl_pw, pl_pstep, pl_rstep, pl_down;   // used by pool_unit (S1)
     /* verilator lint_on UNUSEDSIGNAL */
 
@@ -99,38 +108,19 @@ module accel_top #(
     // SOFT_RESET resets the engine (not the buffers or the configuration registers).
     wire erst = rst || soft_rst;
 
-    // ---------------------------------------------------------------- controller
-    wire              p_en, prm_we, prm_sel, cfg_load, tile_clr, a_run, b_issue;
-    wire              arr_shift, ppu_valid, ppu_relu, ppu_raw;
+    // ---------------------------------------------------------------- engine wires
+    // Driven by the selected engine (g_os or g_ws below), used by the shared blocks.
+    wire              p_en, prm_we, prm_sel, b_issue, fb_clr, cw_clr;
+    wire              ppu_valid, ppu_relu, ppu_raw;
     wire [PBW-1:0]    p_addr;
     wire [31:0]       p_rdata, prm_data;
     wire [LANE_W-1:0] prm_lane;
-    wire [15:0]       kw, a_tptr, b_tptr, nb_row, c_tptr, c_stride;
-    wire [7:0]        m_t, n_t;
-    wire              im_on, wk_rst, wk_step, pool_done;
+    wire [15:0]       b_tptr, nb_row, c_tptr, c_stride;
+    wire [7:0]        n_t;
     /* verilator lint_off UNUSEDSIGNAL */
+    wire              pool_done;           // S1: used by the output-stationary engine only
     wire              pool_start;          // used by pool_unit (S1)
     /* verilator lint_on UNUSEDSIGNAL */
-    wire [7:0]        wk_idx;
-    wire              cap, dshift, cw_clr;
-
-    controller #(.N_ARR(N_ARR), .PPU_STAGES(PPU_STAGES), .PBW(PBW),
-                 .EN_HWIM2COL(EN_HWIM2COL), .EN_DBUF(EN_DBUF)) u_ctrl (
-        .clk(clk), .rst(erst), .start(start),
-        .dim_m(dim_m), .dim_n(dim_n), .dim_k(dim_k),
-        .a_base(a_base), .b_base(b_base), .c_base(c_base), .p_base(p_base),
-        .relu(relu), .raw(raw), .busy(busy), .done_pulse(done_pulse),
-        .perf_cycles(perf_cycles), .perf_mac(perf_mac), .perf_stalls(perf_stalls),
-        .p_en(p_en), .p_addr(p_addr), .p_rdata(p_rdata),
-        .prm_we(prm_we), .prm_lane(prm_lane), .prm_sel(prm_sel), .prm_data(prm_data),
-        .cfg_load(cfg_load), .tile_clr(tile_clr), .a_run(a_run), .kw(kw), .a_tptr(a_tptr),
-        .m_t(m_t), .b_issue(b_issue), .b_tptr(b_tptr), .nb_row(nb_row), .n_t(n_t),
-        .arr_shift(arr_shift), .ppu_valid(ppu_valid), .ppu_relu(ppu_relu), .ppu_raw(ppu_raw),
-        .c_tptr(c_tptr), .c_stride(c_stride),
-        .im_en(im_cfg[0]), .pool_en(im_cfg[1]), .pool_done(pool_done), .im_on(im_on),
-        .wk_rst(wk_rst), .wk_step(wk_step), .wk_idx(wk_idx), .pool_start(pool_start),
-        .cap(cap), .dshift(dshift), .cw_clr(cw_clr)
-    );
 
     // ---------------------------------------------------------------- buffers
     wire [NB-1:0]     a_en, b_en, c_we;
@@ -184,28 +174,103 @@ module accel_top #(
         end
     endgenerate
 
-    // ---------------------------------------------------------------- datapath
-    wire [N_ARR*8-1:0]  a_row, b_vec;
+    // ---------------------------------------------------------------- engines
+    wire [N_ARR*8-1:0]  b_vec;
     wire [N_ARR*32-1:0] acc_top, ppu_y;
     wire                ppu_out_valid;
 
-    feed_a #(.N_ARR(N_ARR), .ABW(ABW), .EN_HWIM2COL(EN_HWIM2COL)) u_fa (
-        .clk(clk), .rst(erst), .cfg_load(cfg_load), .kw(kw), .clr(tile_clr), .run(a_run),
-        .rb0(a_tptr), .m_t(m_t), .bank_en(a_en), .bank_addr(a_addr), .bank_rdata(a_rdata),
-        .a_row(a_row),
-        .im_en(im_on), .im_abase(im_abase), .im_cw(im_cw), .im_ow(im_ow), .im_rowj(im_rowj),
-        .im_krw(im_krw), .im_krj(im_krj), .wk_rst(wk_rst), .wk_step(wk_step), .wk_idx(wk_idx)
-    );
+    generate
+        if (DATAFLOW == 0) begin : g_os
+            // Output-stationary engine (Project B)
+            wire              cfg_load, tile_clr, a_run, arr_shift, cap, dshift;
+            wire [15:0]       kw, a_tptr;
+            wire [7:0]        m_t, wk_idx;
+            wire              im_on, wk_rst, wk_step;
+            wire [N_ARR*8-1:0] a_row;
+
+            controller #(.N_ARR(N_ARR), .PPU_STAGES(PPU_STAGES), .PBW(PBW),
+                         .EN_HWIM2COL(EN_HWIM2COL), .EN_DBUF(EN_DBUF)) u_ctrl (
+                .clk(clk), .rst(erst), .start(start),
+                .dim_m(dim_m), .dim_n(dim_n), .dim_k(dim_k),
+                .a_base(a_base), .b_base(b_base), .c_base(c_base), .p_base(p_base),
+                .relu(relu), .raw(raw), .busy(busy), .done_pulse(done_pulse),
+                .perf_cycles(perf_cycles), .perf_mac(perf_mac), .perf_stalls(perf_stalls),
+                .p_en(p_en), .p_addr(p_addr), .p_rdata(p_rdata),
+                .prm_we(prm_we), .prm_lane(prm_lane), .prm_sel(prm_sel), .prm_data(prm_data),
+                .cfg_load(cfg_load), .tile_clr(tile_clr), .a_run(a_run), .kw(kw), .a_tptr(a_tptr),
+                .m_t(m_t), .b_issue(b_issue), .b_tptr(b_tptr), .nb_row(nb_row), .n_t(n_t),
+                .arr_shift(arr_shift), .ppu_valid(ppu_valid), .ppu_relu(ppu_relu), .ppu_raw(ppu_raw),
+                .c_tptr(c_tptr), .c_stride(c_stride),
+                .im_en(im_cfg[0]), .pool_en(im_cfg[1]), .pool_done(pool_done), .im_on(im_on),
+                .wk_rst(wk_rst), .wk_step(wk_step), .wk_idx(wk_idx), .pool_start(pool_start),
+                .cap(cap), .dshift(dshift), .cw_clr(cw_clr)
+            );
+
+            feed_a #(.N_ARR(N_ARR), .ABW(ABW), .EN_HWIM2COL(EN_HWIM2COL)) u_fa (
+                .clk(clk), .rst(erst), .cfg_load(cfg_load), .kw(kw), .clr(tile_clr), .run(a_run),
+                .rb0(a_tptr), .m_t(m_t), .bank_en(a_en), .bank_addr(a_addr), .bank_rdata(a_rdata),
+                .a_row(a_row),
+                .im_en(im_on), .im_abase(im_abase), .im_cw(im_cw), .im_ow(im_ow), .im_rowj(im_rowj),
+                .im_krw(im_krw), .im_krj(im_krj), .wk_rst(wk_rst), .wk_step(wk_step), .wk_idx(wk_idx)
+            );
+
+            systolic_array #(.N_ARR(N_ARR), .EN_DBUF(EN_DBUF)) u_arr (
+                .clk(clk), .rst(erst), .clr(tile_clr), .shift(arr_shift),
+                .a_left(a_row), .b_top(b_vec), .acc_top(acc_top), .cap(cap), .dshift(dshift)
+            );
+            assign fb_clr = tile_clr;
+        end else begin : g_ws
+            // Weight-stationary engine (stretch goal S4)
+            localparam RW = $clog2(ACC_ROWS);
+            wire              fa_clr, fa_issue, arr_clr, wload, acc_first, drain_re;
+            wire [15:0]       fa_base, kw;
+            wire [7:0]        k_t;
+            wire [RW-1:0]     drain_row;
+            wire [N_ARR*8-1:0]  a_vec;
+            wire [N_ARR*32-1:0] psum_bot;
+
+            ws_controller #(.N_ARR(N_ARR), .PPU_STAGES(PPU_STAGES), .PBW(PBW),
+                            .ACC_ROWS(ACC_ROWS)) u_ctrl (
+                .clk(clk), .rst(erst), .start(start),
+                .dim_m(dim_m), .dim_n(dim_n), .dim_k(dim_k),
+                .a_base(a_base), .b_base(b_base), .c_base(c_base), .p_base(p_base),
+                .relu(relu), .raw(raw), .busy(busy), .done_pulse(done_pulse),
+                .perf_cycles(perf_cycles), .perf_mac(perf_mac), .perf_stalls(perf_stalls),
+                .p_en(p_en), .p_addr(p_addr), .p_rdata(p_rdata),
+                .prm_we(prm_we), .prm_lane(prm_lane), .prm_sel(prm_sel), .prm_data(prm_data),
+                .fb_clr(fb_clr), .fb_base(b_tptr), .fb_issue(b_issue), .nb_row(nb_row), .n_t(n_t),
+                .fa_clr(fa_clr), .fa_base(fa_base), .fa_issue(fa_issue), .kw(kw), .k_t(k_t),
+                .arr_clr(arr_clr), .wload(wload), .acc_first(acc_first),
+                .drain_re(drain_re), .drain_row(drain_row),
+                .ppu_valid(ppu_valid), .ppu_relu(ppu_relu), .ppu_raw(ppu_raw),
+                .cw_clr(cw_clr), .c_tptr(c_tptr), .c_stride(c_stride)
+            );
+
+            // A row fetcher: the same banked, conflict-free fetch as feed_b, one row segment
+            // A[m][k0 .. k0+N_ARR-1] per issue (stride kw words), bytes past k_t masked to 0.
+            feed_b #(.N_ARR(N_ARR), .BBW(ABW)) u_fa (
+                .clk(clk), .rst(erst), .clr(fa_clr), .bbase(fa_base), .nb_row(kw),
+                .issue(fa_issue), .n_t(k_t), .bank_en(a_en), .bank_addr(a_addr),
+                .bank_rdata(a_rdata), .b_vec(a_vec)
+            );
+
+            ws_array #(.N_ARR(N_ARR)) u_arr (
+                .clk(clk), .rst(erst), .clr(arr_clr), .wload(wload),
+                .b_top(b_vec), .a_vec(a_vec), .psum_bot(psum_bot)
+            );
+
+            ws_acc #(.N_ARR(N_ARR), .ROWS(ACC_ROWS)) u_acc (
+                .clk(clk), .rst(erst), .clr(arr_clr), .first(acc_first), .a_issue(fa_issue),
+                .psum_bot(psum_bot), .drain_re(drain_re), .drain_row(drain_row), .acc_out(acc_top)
+            );
+            assign pool_start = 1'b0;
+        end
+    endgenerate
 
     feed_b #(.N_ARR(N_ARR), .BBW(BBW)) u_fb (
-        .clk(clk), .rst(erst), .clr(tile_clr), .bbase(b_tptr), .nb_row(nb_row),
+        .clk(clk), .rst(erst), .clr(fb_clr), .bbase(b_tptr), .nb_row(nb_row),
         .issue(b_issue), .n_t(n_t), .bank_en(b_en), .bank_addr(b_addr), .bank_rdata(b_rdata),
         .b_vec(b_vec)
-    );
-
-    systolic_array #(.N_ARR(N_ARR), .EN_DBUF(EN_DBUF)) u_arr (
-        .clk(clk), .rst(erst), .clr(tile_clr), .shift(arr_shift),
-        .a_left(a_row), .b_top(b_vec), .acc_top(acc_top), .cap(cap), .dshift(dshift)
     );
 
     ppu #(.N_ARR(N_ARR), .PPU_STAGES(PPU_STAGES)) u_ppu (

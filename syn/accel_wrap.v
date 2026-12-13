@@ -10,7 +10,8 @@ module accel_wrap #(
     parameter A_BYTES    = 16384,
     parameter B_BYTES    = 16384,
     parameter C_BYTES    = 16384,
-    parameter P_CH       = 256
+    parameter P_CH       = 256,
+    parameter DATAFLOW   = 0         // stretch goal S4: 1 = weight-stationary engine
 ) (
     input  wire        clk,
     input  wire        rst,
@@ -50,7 +51,7 @@ module accel_wrap #(
 
     accel_top #(
         .N_ARR(N_ARR), .PPU_STAGES(PPU_STAGES), .A_BYTES(A_BYTES), .B_BYTES(B_BYTES),
-        .C_BYTES(C_BYTES), .P_CH(P_CH)
+        .C_BYTES(C_BYTES), .P_CH(P_CH), .DATAFLOW(DATAFLOW)
     ) u_top (
         .clk(clk), .rst(rst_q),
         .bus_addr(addr_q), .bus_wdata(wdata_q), .bus_we(we_q), .bus_re(re_q),

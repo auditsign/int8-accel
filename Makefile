@@ -16,7 +16,7 @@ JOBS   := $(shell sysctl -n hw.ncpu)
 BUILD := build
 
 .PHONY: all check-tools train quant lint unit gemm xcheck regress net gemm-all xcheck-all net-all model-check sweep ablate \
-        synth waves results stretch stretch-s1 stretch-s2 stretch-s3 clean help
+        synth waves results stretch stretch-s1 stretch-s2 stretch-s3 stretch-s4 clean help
 
 help:
 	@echo "targets: check-tools train quant lint unit gemm net model-check sweep ablate synth waves results all clean"
@@ -158,7 +158,7 @@ results:
 # ------------------------------------------------------------------ stretch goals (Phase 10)
 # Each goal sits behind a parameter that defaults to Project B's behaviour; `make regress` checks
 # the defaults. Each target lints its configuration, then writes results/stretch_<id>.json.
-STRETCH := stretch-s1 stretch-s2 stretch-s3
+STRETCH := stretch-s1 stretch-s2 stretch-s3 stretch-s4
 
 stretch: $(STRETCH)
 
@@ -180,6 +180,14 @@ stretch-s2: $(BUILD)/export/mnist_int8.npz
 stretch-s3:
 	@$(PY) ml/cifar.py --force $(FORCE)
 	@$(PY) scripts/stretch_s3.py
+
+# S4: weight-stationary engine (DATAFLOW = 1): GEMMs at N = 4, 8, 16, MNIST and ECP5 at N = 8.
+# Reads results/synth.json, so it runs after `synth` in `make all`.
+stretch-s4: $(BUILD)/export/mnist_int8.npz
+	@mkdir -p $(BUILD)/lint; for n in 4 8 16; do \
+	  $(VLINT) --top-module accel_top -GN_ARR=$$n -GDATAFLOW=1 > $(BUILD)/lint/s4.N$$n.log 2>&1 \
+	    || { echo "lint DATAFLOW=1 N_ARR=$$n failed, see $(BUILD)/lint/s4.N$$n.log"; exit 1; }; done
+	@$(PY) scripts/stretch_s4.py
 
 # ------------------------------------------------------------------ regression
 # Run before every commit from Phase 4 on (plus the previous phase's acceptance). This is also

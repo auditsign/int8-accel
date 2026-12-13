@@ -1,0 +1,6 @@
+# Lattice ECP5 synthesis of accel_wrap with the weight-stationary engine (stretch goal S4,
+# DATAFLOW = 1); otherwise identical to syn/ecp5.ys. Template for scripts/stretch_s4.py.
+read_verilog -Irtl @RTL@ syn/accel_wrap.v
+chparam -set N_ARR @N_ARR@ -set DATAFLOW 1 accel_wrap
+synth_ecp5 -top accel_wrap @OPTS@ -json @OUT@.json
+tee -q -o @OUT@_stat.txt stat

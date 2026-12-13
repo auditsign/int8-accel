@@ -148,6 +148,7 @@ im2col inflation = A bytes loaded (including K padded to a multiple of 4) / byte
 | S1 | hardware im2col and max pooling (EN_HWIM2COL=1) | done | N_ARR=8, 50 images bit-exact (logits and pooled maps): bus words per inference 7756 -> 3669, accelerator cycles 7451 -> 9443, end-to-end (1 bus word/cycle) 15207 -> 13112 |
 | S2 | Double buffering (drain overlaps the next tile) | done | MNIST N_ARR=8: 7451 -> 6316 cycles/inference (1.179x), utilisation 40.2% -> 47.5%; bit-exact and cycle model exact at N_ARR = 4, 8, 16 |
 | S3 | CIFAR-10 workload | done | FP32 70.38% / INT8 67.72% on 10,000 test images; RTL N_ARR=8 bit-exact on 20/20 images, 32022 cycles/inference, utilisation 64.4%, cycle model exact |
+| S4 | Weight-stationary variant | done | N_ARR=8 MNIST: OS 7451 vs WS 8137 cycles/inference (utilisation 40.2% vs 36.8%); ECP5 LUT4 13211 vs 12133, FF 7104 vs 7478, EBR 25 vs 41, Fmax 68.68 vs 67.95 MHz |
 <!-- END:stretch -->
 
 #### S1: hardware im2col and max pooling (`EN_HWIM2COL = 1`)
@@ -205,6 +206,40 @@ Network: conv 3->16 3x3, ReLU, maxpool; conv 16->32 3x3, ReLU, maxpool; conv 32-
 
 RTL at N_ARR = 8 (verilator), first 20 test images; accelerator cycles only (START to DONE per GEMM); host im2col, pooling and bus transfers are not included. Source: results/stretch_s3.json, results/cifar_model.json.
 <!-- END:stretch_s3 -->
+
+#### S4: weight-stationary variant (`DATAFLOW = 1`)
+
+Same registers, buffers, host flow, PPU and C writer; the controller, A feeder and array are
+replaced by a weight-stationary engine with per-column accumulator RAMs (`docs/design_notes.md`).
+Weights stay in the PEs while every A row of a chunk streams through, which pays off for layers
+with many output rows (conv1, conv2) and loses badly for the fc layer (M = 1), where each K tile
+reloads the weights to stream a single row.
+
+<!-- BEGIN:stretch_s4 -->
+| Array | GEMMs bit-exact (WS) | Cycle model exact |
+| --- | --- | --- |
+| 4x4 | 63/63 | 63/63 |
+| 8x8 | 103/103 | 103/103 |
+| 16x16 | 63/63 | 63/63 |
+
+| MNIST layer (N_ARR = 8) | MxNxK | Cycles OS | Cycles WS | Utilisation OS | WS |
+| --- | --- | --- | --- | --- | --- |
+| conv1 | 676x8x9 | 3,325 | 2,109 | 22.8% | 36.0% |
+| conv2 | 121x16x72 | 3,271 | 2,987 | 66.5% | 72.9% |
+| fc | 1x10x400 | 855 | 3,041 | 7.3% | 2.0% |
+| total |  | 7,451 | 8,137 | 40.2% | 36.8% |
+
+| ECP5, N_ARR = 8 | Output-stationary | Weight-stationary |
+| --- | --- | --- |
+| LUT4 (TRELLIS_COMB) | 13,211 | 12,133 |
+| Flip-flops | 7,104 | 7,478 |
+| MULT18X18D | 85 | 81 |
+| DP16KD (EBR) | 25 | 41 |
+| Fmax, MHz (nextpnr post-route estimate, median of 5) | 68.68 | 67.95 |
+| MNIST inferences/s (accelerator only) | 9,218 | 8,351 |
+
+Accelerator cycles only. Source: results/stretch_s4.json, results/synth.json.
+<!-- END:stretch_s4 -->
 
 ### Toolchain and target parts
 

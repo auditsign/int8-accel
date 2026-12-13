@@ -93,6 +93,34 @@ def gemm_perf(M, N, K, n_arr, k_steps=None, raw=False, ppu_stages=PPU_STAGES, im
     return out
 
 
+def gemm_perf_ws(M, N, K, n_arr, raw=False, ppu_stages=PPU_STAGES, acc_rows=1024):
+    """Stretch goal S4: exact prediction for the weight-stationary engine (DATAFLOW = 1,
+    rtl/ws_controller.v). Loops: N tiles, chunks of acc_rows output rows, K tiles of n_arr rows.
+    Per K tile: WSET 1 + WLOAD n_arr+2 + STREAM mc + FLUSH 2*n_arr+2; per chunk: DRAIN
+    r*mc + ppu_stages + 1 and NEXT 1; per N tile LOAD_PARAMS 2*n_t + 1; DONE 1. Bus traffic is
+    the same as the output-stationary engine (same host flow)."""
+    if min(M, N, K) < 1:
+        return {"cycles": 2, "mac_active": 0, "stalls": 2}
+    r = 4 if raw else 1
+    TN, TK = math.ceil(N / n_arr), math.ceil(K / n_arr)
+    chunks = [min(acc_rows, M - c) for c in range(0, M, acc_rows)]
+    st = {"load_params": 2 * N + TN, "wset": 0, "wload": 0, "stream": 0, "flush": 0, "drain": 0,
+          "next_tile": 0, "done": 1}
+    for _ in range(TN):
+        for mc in chunks:
+            st["wset"] += TK
+            st["wload"] += TK * (n_arr + 2)
+            st["stream"] += TK * mc
+            st["flush"] += TK * (2 * n_arr + 2)
+            st["drain"] += r * mc + ppu_stages + 1
+            st["next_tile"] += 1
+    out = gemm_perf(M, N, K, n_arr, raw=raw, ppu_stages=ppu_stages)
+    cycles = sum(st.values())
+    out.update(cycles=cycles, states=st, stalls=cycles - st["stream"] - st["flush"],
+               utilisation=M * N * K / (cycles * n_arr * n_arr))
+    return out
+
+
 def gemm_cycles(M, N, K, n_arr, k_steps=None, raw=False, ppu_stages=PPU_STAGES):
     """Predicted PERF_CYCLES of one GEMM command."""
     return gemm_perf(M, N, K, n_arr, k_steps, raw, ppu_stages)["cycles"]

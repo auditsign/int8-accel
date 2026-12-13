@@ -3,7 +3,7 @@
 Source of truth for where the work stands. Plan: `PROJECT_B_PLAN.md`. Decisions: `DECISIONS.md`.
 
 **Current phase:** 8 (synthesis)
-**Next step:** S4: copy build/s4/{accel_top,ws_pe,ws_array,ws_acc,ws_controller,sram_dp}.v into rtl/ (accel_top has S1+S2+S4), accel_wrap DATAFLOW param, syn/ecp5_ws.ys, tb_top DATAFLOW, make stretch-s4 (includes N8 ECP5 synth), regress, synth comparison, commit. Then S5.
+**Next step:** S5: Makefile stretch-s5 (after synth), make stretch-s5, RESULTS section, commit phase 10.S5. Then Phase 11: RESULTS headline_table block + limitations (build/limitations_add.md), make clean && make all in background, make results, PROGRESS done, commit phase 11, tag project-b-final.
 **Open issues:** none
 
 ## Environment
@@ -75,7 +75,7 @@ Source of truth for where the work stands. Plan: `PROJECT_B_PLAN.md`. Decisions:
 - [x] S1 hardware im2col + maxpool (EN_HWIM2COL; make stretch-s1: N4 10, N8 50, N16 10 images bit-exact, model exact; bus words 7756 -> 3669; N8 accel cycles 7451 -> 9443, end-to-end 15207 -> 13112)
 - [x] S2 double buffering (EN_DBUF; make stretch-s2: 100 GEMMs/size + MNIST bit-exact and model exact; MNIST cycles N4 21585 -> 18858, N8 7451 -> 6316, N16 3830 -> 2951)
 - [x] S3 CIFAR-10 (make stretch-s3: FP32 70.38%, INT8 67.72%; RTL N8 20/20 bit-exact, 32022 cycles/inference, utilisation 64.4%, model exact)
-- [ ] S4 weight-stationary variant (scratch build/s4/, DATAFLOW=1, ws_*.v, sram_dp.v; gemm_perf_ws; 33 GEMMs per size + MNIST N8 bit-exact/model-exact, 8137 vs 7451 cycles; needs syn/ecp5_ws.ys + accel_wrap DATAFLOW param; scripts/stretch_s4.py)
+- [x] S4 weight-stationary variant (DATAFLOW; make stretch-s4: 63/103/63 GEMMs bit-exact and model exact incl. M > 1024; MNIST N8 20/20, OS 7451 vs WS 8137 cycles; ECP5 N8 LUT4 13211 vs 12133, EBR 25 vs 41, Fmax 68.68 vs 67.95 MHz)
 - [ ] S5 comparison with Project A (scripts/stretch_s5.py, reads xqdot_mnist.json/xqdot_synth.json only)
 
 ### Phase 11: Final report

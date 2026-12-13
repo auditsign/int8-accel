@@ -1,0 +1,175 @@
+{
+ "id": "S4",
+ "name": "Weight-stationary variant",
+ "status": "done",
+ "pass": true,
+ "params": {
+  "DATAFLOW": 1
+ },
+ "acc_rows": 1024,
+ "gemm": {
+  "4": {
+   "count": 63,
+   "bitexact": 63,
+   "model_exact": 63,
+   "chunked_cases": [
+    [
+     2000,
+     8,
+     4
+    ],
+    [
+     1100,
+     3,
+     7
+    ],
+    [
+     3000,
+     3,
+     4
+    ]
+   ]
+  },
+  "8": {
+   "count": 103,
+   "bitexact": 103,
+   "model_exact": 103,
+   "chunked_cases": [
+    [
+     2000,
+     8,
+     4
+    ],
+    [
+     1100,
+     3,
+     7
+    ],
+    [
+     3000,
+     3,
+     4
+    ]
+   ]
+  },
+  "16": {
+   "count": 63,
+   "bitexact": 63,
+   "model_exact": 63,
+   "chunked_cases": [
+    [
+     2000,
+     8,
+     4
+    ],
+    [
+     1100,
+     3,
+     7
+    ],
+    [
+     3000,
+     3,
+     4
+    ]
+   ]
+  }
+ },
+ "mnist_n8": {
+  "images": 20,
+  "bitexact": true,
+  "logits_match": 20,
+  "model_exact": true,
+  "layers": [
+   {
+    "name": "conv1",
+    "M": 676,
+    "N": 8,
+    "K": 9,
+    "cycles_os": 3325,
+    "cycles_ws": 2109,
+    "utilisation_os": 0.2287218045112782,
+    "utilisation_ws": 0.36059743954480794,
+    "model_exact": true
+   },
+   {
+    "name": "conv2",
+    "M": 121,
+    "N": 16,
+    "K": 72,
+    "cycles_os": 3271,
+    "cycles_ws": 2987,
+    "utilisation_os": 0.6658514215836135,
+    "utilisation_ws": 0.7291596919986608,
+    "model_exact": true
+   },
+   {
+    "name": "fc",
+    "M": 1,
+    "N": 10,
+    "K": 400,
+    "cycles_os": 855,
+    "cycles_ws": 3041,
+    "utilisation_os": 0.07309941520467836,
+    "utilisation_ws": 0.020552449852022363,
+    "model_exact": true
+   }
+  ],
+  "cycles_os": 7451,
+  "cycles_ws": 8137,
+  "utilisation_os": 0.40276472956650117,
+  "utilisation_ws": 0.3688091434189505
+ },
+ "synth_n8": {
+  "fits": true,
+  "seeds_placed": 5,
+  "lut4": 12133,
+  "flip_flops": 7478,
+  "mult18x18d": 81,
+  "ebr": 41,
+  "fmax_mhz_per_seed": {
+   "1": 66.63556671142578,
+   "2": 67.9578628540039,
+   "3": 61.969390869140625,
+   "4": 68.55419158935547,
+   "5": 70.20499420166016
+  },
+  "fmax_mhz_median": 67.9578628540039,
+  "critical_path_seed1": {
+   "from": "u_top.u_ppu.g_lane[5].s1_TRELLIS_FF_Q_28",
+   "to": "u_top.u_ppu.g_lane[5].sv_TRELLIS_FF_Q",
+   "delay_ns": 15.006999999284744
+  },
+  "yosys_cells": {
+   "$scopeinfo": 153,
+   "CCU2C": 2214,
+   "DP16KD": 41,
+   "L6MUX21": 331,
+   "LUT4": 6951,
+   "MULT18X18D": 81,
+   "PFUMX": 1176,
+   "TRELLIS_FF": 7478
+  }
+ },
+ "compare_n8": {
+  "ws": {
+   "lut4": 12133,
+   "flip_flops": 7478,
+   "mult18x18d": 81,
+   "ebr": 41,
+   "fmax_mhz_median": 67.9578628540039,
+   "inferences_per_s": 8351.709825980572
+  },
+  "os": {
+   "lut4": 13211,
+   "flip_flops": 7104,
+   "mult18x18d": 85,
+   "ebr": 25,
+   "fmax_mhz_median": 68.68603515625,
+   "inferences_per_s": 9218.364670010737
+  }
+ },
+ "fmax_label": "nextpnr post-route estimate (LFE5U-85F, speed 6), median of 5 seeds",
+ "latency_note": "accelerator cycles only; host im2col/pooling and bus transfers not included",
+ "summary": "N_ARR=8 MNIST: OS 7451 vs WS 8137 cycles/inference (utilisation 40.2% vs 36.8%); ECP5 LUT4 13211 vs 12133, FF 7104 vs 7478, EBR 25 vs 41, Fmax 68.68 vs 67.95 MHz"
+}

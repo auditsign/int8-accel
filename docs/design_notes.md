@@ -130,3 +130,26 @@ conv 16->32 3x3, ReLU, maxpool (-> 6x6); conv 32->32 3x3, ReLU (-> 4x4); FC 512-
 logits; no padding. Quantisation is the Project B scheme unchanged: `ml/quantize.build` takes the
 layer plan as an argument (default: the MNIST network). conv1 (A = 900 x 27, 7 words per row)
 exceeds the 4,096-word A buffer and runs as 2 GEMMs; conv2 (C = 169 x 32) runs as 2.
+
+## Stretch goal S4: weight-stationary variant (DATAFLOW = 1)
+
+Default 0 (Project B's output-stationary engine). DATAFLOW = 1 swaps the controller, the A
+feeder and the array for `ws_controller`, a second `feed_b` instance (A row fetcher), `ws_array`
+and `ws_acc`, behind the same registers, buffers, host driver, PPU and C writer. It is defined
+only with EN_HWIM2COL = 0 and EN_DBUF = 0 (elaboration guard).
+
+- **Loops:** N tiles of N_ARR columns, then chunks of up to ACC_ROWS = 1024 output rows, then K
+  tiles of N_ARR rows. Per K tile, B[k0..k0+N_ARR-1][n0..] shifts down into the PEs' weight
+  registers (WLOAD), then every A row of the chunk streams through, one row per cycle.
+- **Array timing:** PE row i holds B[k0+N_ARR-1-i] (the first row loaded ends at the bottom), so it
+  takes A byte N_ARR-1-i, delayed by i cycles (row skew). Each PE registers its product and then
+  its partial sum (two cycles), so sums meet the right products at every row; the sum for
+  (m, j) leaves column j N_ARR+1+j cycles after the A row entered.
+- **Accumulators:** one simple dual-port RAM per column (sram_dp, ACC_ROWS x 32 bits). The read
+  for the read-modify-write is issued one cycle before the partial sum arrives; the first K tile
+  writes the sum alone. After the last K tile the chunk drains row by row through the PPU (RAM
+  latency 1, so DRAIN is one cycle longer than Project B's).
+- **Masking:** B rows past K are not issued (feed_b gives zero weights); A bytes past k_t are
+  masked by the fetcher's column mask; columns past n_t get zero weights and are not written.
+- **Cycle model** (model/cycle_model.gemm_perf_ws): per K tile 1 + (N_ARR+2) + mc + (2*N_ARR+2),
+  per chunk r*mc + PPU_STAGES + 2, per N tile 2*n_t + 1, plus DONE. Exact in RTL.
