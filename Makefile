@@ -132,8 +132,9 @@ net: $(BUILD)/export/mnist_int8.npz
 	@$(PY) scripts/test_tiling.py --n-arr $(N_ARR)
 	@$(PY) host/run_network.py --n-arr $(N_ARR) --images $(IMAGES)
 
-model-check:
-	@echo "model-check: not implemented yet (phase 6)"; exit 1
+# Analytical model vs RTL: every GEMM test and network layer, N = 4, 8, 16 (+ PPU_STAGES = 2).
+model-check: $(BUILD)/export/mnist_int8.npz
+	@$(PY) scripts/model_check.py
 
 sweep:
 	@echo "sweep: not implemented yet (phase 7)"; exit 1

@@ -2,8 +2,8 @@
 
 Source of truth for where the work stands. Plan: `PROJECT_B_PLAN.md`. Decisions: `DECISIONS.md`.
 
-**Current phase:** 6 (analytical model)
-**Next step:** Phase 6 analytical model (model/cycle_model.py, make model-check)
+**Current phase:** 7 (sweep and ablations)
+**Next step:** make sweep (N=4,8,16 + N=32 model only), ml/ablate.py
 **Open issues:** none
 
 ## Environment
@@ -54,9 +54,9 @@ Source of truth for where the work stands. Plan: `PROJECT_B_PLAN.md`. Decisions:
 - [x] acceptance: 200/200 N8, 50/50 N4 and N16 (cycles/inference: N4 21585, N8 7451, N16 3830)
 
 ### Phase 6: Analytical model
-- [ ] model/cycle_model.py (closed form, bytes, utilisation)
-- [ ] make model-check -> results/model_check.json
-- [ ] acceptance: max error <= 2% (target 0)
+- [x] model/cycle_model.py (closed form, bytes, utilisation)
+- [x] make model-check -> results/model_check.json
+- [x] acceptance: max error 0.000% (exact) incl. PPU_STAGES=2
 
 ### Phase 7: Sweep and ablations
 - [ ] make sweep (N=4,8,16, N=32 model-only) -> results/sweep.json

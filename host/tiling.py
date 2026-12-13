@@ -17,32 +17,41 @@ def _round_down(v, mult):
     return v if v < mult else (v // mult) * mult
 
 
-def split_gemm(spec, words=None, n_arr=None):
-    """Returns [(sub_spec, (r0, r1, c0, c1)), ...]; a single entry when the GEMM fits."""
+def split_dims(M, N, K, mode, words=None, n_arr=None):
+    """Chunk sizes (mc, nc) for a GEMM of these dimensions (shared with model/cycle_model.py)."""
     words = words or WORDS
-    M, N, K = spec.dims
     kw = words_per_row(K)
     nc = min(N, 4 * (words["B"] // max(K, 1)), words["P"] // 2)
-    while nc > 0 and c_stride(nc, spec.mode) > words["C"]:
+    while nc > 0 and c_stride(nc, mode) > words["C"]:
         nc -= 1
     if nc < N:
         nc = _round_down(nc, n_arr if n_arr and nc >= n_arr else 4)
     if nc < 1:
         raise ValueError(f"GEMM {M}x{N}x{K}: K too large for the B buffer (K cannot be split)")
-    mc = min(M, words["A"] // kw, words["C"] // c_stride(nc, spec.mode))
+    mc = min(M, words["A"] // kw, words["C"] // c_stride(nc, mode))
     if mc < M and n_arr:
         mc = _round_down(mc, n_arr)
     if mc < 1:
         raise ValueError(f"GEMM {M}x{N}x{K}: one A row does not fit the A buffer")
+    return mc, nc
+
+
+def sub_gemms(M, N, K, mode, words=None, n_arr=None):
+    """[(r0, r1, c0, c1), ...]: the sub-GEMM boxes, in issue order (N chunks outer)."""
+    mc, nc = split_dims(M, N, K, mode, words, n_arr)
+    return [(r0, min(M, r0 + mc), c0, min(N, c0 + nc))
+            for c0 in range(0, N, nc) for r0 in range(0, M, mc)]
+
+
+def split_gemm(spec, words=None, n_arr=None):
+    """Returns [(sub_spec, (r0, r1, c0, c1)), ...]; a single entry when the GEMM fits."""
+    M, N, K = spec.dims
     out = []
-    for c0 in range(0, N, nc):
-        c1 = min(N, c0 + nc)
-        for r0 in range(0, M, mc):
-            r1 = min(M, r0 + mc)
-            sub = GemmSpec(A=spec.A[r0:r1], B=spec.B[:, c0:c1], b_q=spec.b_q[c0:c1],
-                           m=spec.m[c0:c1], sh=spec.sh[c0:c1], mode=spec.mode,
-                           tag=f"{spec.tag}_r{r0}_c{c0}")
-            out.append((sub, (r0, r1, c0, c1)))
+    for (r0, r1, c0, c1) in sub_gemms(M, N, K, spec.mode, words, n_arr):
+        sub = GemmSpec(A=spec.A[r0:r1], B=spec.B[:, c0:c1], b_q=spec.b_q[c0:c1],
+                       m=spec.m[c0:c1], sh=spec.sh[c0:c1], mode=spec.mode,
+                       tag=f"{spec.tag}_r{r0}_c{c0}")
+        out.append((sub, (r0, r1, c0, c1)))
     return out
 
 
