@@ -143,8 +143,26 @@ im2col inflation = A bytes loaded (including K padded to a multiple of 4) / byte
 ### Stretch goals (Phase 10)
 
 <!-- BEGIN:stretch -->
-No stretch goal has been completed.
+| Goal | Name | Status | Summary (from results/stretch_*.json) |
+| --- | --- | --- | --- |
+| S1 | hardware im2col and max pooling (EN_HWIM2COL=1) | done | N_ARR=8, 50 images bit-exact (logits and pooled maps): bus words per inference 7756 -> 3669, accelerator cycles 7451 -> 9443, end-to-end (1 bus word/cycle) 15207 -> 13112 |
 <!-- END:stretch -->
+
+#### S1: hardware im2col and max pooling (`EN_HWIM2COL = 1`)
+
+The A feeder computes im2col addresses from a raw HWC feature map, and a pooling pass writes the
+pooled map back into the A buffer as the next layer's input, so the host loads only the
+un-inflated input and reads back only the logits. Design: `docs/design_notes.md`.
+
+<!-- BEGIN:stretch_s1 -->
+| Array | Images | Bit-exact, model exact | Bus words / inference (Project B) | (S1) | Accelerator cycles (Project B) | (S1) | End-to-end cycles (Project B) | (S1) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 4x4 | 10 | yes | 7,756 | 3,669 | 21,585 | 23,720 | 29,341 | 27,389 |
+| 8x8 | 50 | yes | 7,756 | 3,669 | 7,451 | 9,443 | 15,207 | 13,112 |
+| 16x16 | 10 | yes | 7,756 | 3,669 | 3,830 | 5,719 | 11,586 | 9,388 |
+
+Bus words: host writes and reads of one inference (32-bit words). End-to-end: accelerator cycles plus bus words at one word per cycle; host-side quantisation and conv1 im2col are not included in either column. Source: results/stretch_s1.json.
+<!-- END:stretch_s1 -->
 
 ### Toolchain and target parts
 

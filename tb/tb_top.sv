@@ -4,7 +4,9 @@
 // harness (tb/verilator/sim_main.cpp). Same commands, same dump and PERF formats, same final
 // RESULT line. Plusargs: +cmd=<script> +max_cycles=<n> [+vcd=<file>].
 module tb_top #(
-    parameter N_ARR = 8
+    parameter N_ARR       = 8,
+    parameter PPU_STAGES  = 3,
+    parameter EN_HWIM2COL = 0     // stretch goal S1 (default off = Project B)
 ) ();
     reg         clk = 1'b0;
     reg         rst = 1'b1;
@@ -16,7 +18,7 @@ module tb_top #(
     wire        bus_rvalid;
     wire        irq_done;
 
-    accel_top #(.N_ARR(N_ARR)) dut (
+    accel_top #(.N_ARR(N_ARR), .PPU_STAGES(PPU_STAGES), .EN_HWIM2COL(EN_HWIM2COL)) dut (
         .clk(clk), .rst(rst), .bus_addr(bus_addr), .bus_wdata(bus_wdata), .bus_we(bus_we),
         .bus_re(bus_re), .bus_rdata(bus_rdata), .bus_rvalid(bus_rvalid), .irq_done(irq_done)
     );

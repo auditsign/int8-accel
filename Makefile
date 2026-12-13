@@ -16,7 +16,7 @@ JOBS   := $(shell sysctl -n hw.ncpu)
 BUILD := build
 
 .PHONY: all check-tools train quant lint unit gemm xcheck regress net gemm-all xcheck-all net-all model-check sweep ablate \
-        synth waves results clean help
+        synth waves results stretch stretch-s1 clean help
 
 help:
 	@echo "targets: check-tools train quant lint unit gemm net model-check sweep ablate synth waves results all clean"
@@ -155,6 +155,20 @@ waves:
 results:
 	@$(PY) scripts/make_results.py
 
+# ------------------------------------------------------------------ stretch goals (Phase 10)
+# Each goal sits behind a parameter that defaults to Project B's behaviour; `make regress` checks
+# the defaults. Each target lints its configuration, then writes results/stretch_<id>.json.
+STRETCH := stretch-s1
+
+stretch: $(STRETCH)
+
+# S1: hardware im2col and 2x2 max pooling (EN_HWIM2COL = 1)
+stretch-s1: $(BUILD)/export/mnist_int8.npz
+	@mkdir -p $(BUILD)/lint; for n in 4 8 16; do \
+	  $(VLINT) --top-module accel_top -GN_ARR=$$n -GEN_HWIM2COL=1 > $(BUILD)/lint/s1.N$$n.log 2>&1 \
+	    || { echo "lint EN_HWIM2COL=1 N_ARR=$$n failed, see $(BUILD)/lint/s1.N$$n.log"; exit 1; }; done
+	@$(PY) scripts/stretch_s1.py
+
 # ------------------------------------------------------------------ regression
 # Run before every commit from Phase 4 on (plus the previous phase's acceptance). This is also
 # the regression the follow-on projects run with their extension parameters at default.
@@ -176,7 +190,7 @@ net-all:
 	@$(MAKE) --no-print-directory net N_ARR=4 IMAGES=50
 	@$(MAKE) --no-print-directory net N_ARR=16 IMAGES=50
 
-all: check-tools train quant lint unit gemm-all xcheck-all net-all model-check sweep ablate synth waves results
+all: check-tools train quant lint unit gemm-all xcheck-all net-all model-check sweep ablate synth stretch waves results
 
 clean:
 	rm -rf build

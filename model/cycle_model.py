@@ -19,6 +19,11 @@ m_t, n_t:
 Bytes (driver accounting, A/B/P written by the host, C read back):
     A = 4 M ceil(k_steps/4), B = 4 K ceil(N/4), P = 8 N, C = 4 M ceil(N/4) (INT8) or 4 M N (RAW)
 
+Stretch goal S1 (EN_HWIM2COL = 1): with im2col=True, TILE_SETUP lasts n per tile (one cycle per
+array row, to capture the row's output-pixel base); with pool={ph, pw, cw}, a POOL state of
+4 ph pw cw + 1 cycles follows the last tile (four C reads per pooled word, one cycle for the
+last return). Both default to off, which is Project B's model.
+
 Public API (stable; Project 1 overrides k_steps):
     gemm_cycles(M, N, K, n_arr, k_steps=None, raw=False, ppu_stages=3) -> int
     gemm_perf(M, N, K, n_arr, k_steps=None, raw=False, ppu_stages=3) -> dict
@@ -34,8 +39,9 @@ def _tiles(M, N, n_arr):
     return math.ceil(M / n_arr), math.ceil(N / n_arr)
 
 
-def gemm_perf(M, N, K, n_arr, k_steps=None, raw=False, ppu_stages=PPU_STAGES):
-    """Exact per-GEMM prediction: cycles, mac_active, stalls, per-state cycles, bytes, utilisation."""
+def gemm_perf(M, N, K, n_arr, k_steps=None, raw=False, ppu_stages=PPU_STAGES, im2col=False, pool=None):
+    """Exact per-GEMM prediction: cycles, mac_active, stalls, per-state cycles, bytes, utilisation.
+    im2col / pool: stretch goal S1 terms (see the module docstring); off by default."""
     if min(M, N, K) < 1:
         return {"cycles": 2, "mac_active": 0, "stalls": 2}      # zero dimension: START -> DONE
     k = K if k_steps is None else k_steps
@@ -43,13 +49,15 @@ def gemm_perf(M, N, K, n_arr, k_steps=None, raw=False, ppu_stages=PPU_STAGES):
     r = 4 if raw else 1
     st = {
         "load_params": 2 * N + TN,
-        "tile_setup": TM * TN,
+        "tile_setup": TM * TN * (n_arr if im2col else 1),
         "stream": TM * TN * k,
         "flush": TN * M + TM * N + TM * TN,
         "drain": r * TN * M + TM * TN * ppu_stages,
         "next_tile": TM * TN,
         "done": 1,
     }
+    if pool:
+        st["pool"] = 4 * pool["ph"] * pool["pw"] * pool["cw"] + 1
     cycles = sum(st.values())
     out = {
         "cycles": cycles,

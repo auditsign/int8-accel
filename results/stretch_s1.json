@@ -1,0 +1,162 @@
+{
+ "id": "S1",
+ "name": "hardware im2col and max pooling (EN_HWIM2COL=1)",
+ "sizes": {
+  "4": {
+   "n_arr": 4,
+   "images": 10,
+   "bitexact": true,
+   "model_exact": true,
+   "logits_match": 10,
+   "pooled_maps_match": 10,
+   "layers": [
+    {
+     "name": "conv1",
+     "mode": "pool",
+     "cycles": 10498,
+     "model_cycles": 10498,
+     "same_all_images": true,
+     "mac_active": 48672,
+     "stalls": 4414
+    },
+    {
+     "name": "conv2",
+     "mode": "im2col+pool",
+     "cycles": 11946,
+     "model_cycles": 11946,
+     "same_all_images": true,
+     "mac_active": 139392,
+     "stalls": 1914
+    },
+    {
+     "name": "fc",
+     "mode": "im2col",
+     "cycles": 1276,
+     "model_cycles": 1276,
+     "same_all_images": true,
+     "mac_active": 4000,
+     "stalls": 60
+    }
+   ],
+   "before": {
+    "accel_cycles": 21585,
+    "bus_words": 7756,
+    "bytes_moved": 30904,
+    "end_to_end_cycles": 29341
+   },
+   "after": {
+    "accel_cycles": 23720,
+    "bus_words": 3669,
+    "end_to_end_cycles": 27389
+   },
+   "bus_word_reduction": 0.5269468798349665,
+   "end_to_end_change": -0.06652806652806653,
+   "accel_cycle_change": 0.09891128098216351
+  },
+  "8": {
+   "n_arr": 8,
+   "images": 50,
+   "bitexact": true,
+   "model_exact": true,
+   "logits_match": 50,
+   "pooled_maps_match": 50,
+   "layers": [
+    {
+     "name": "conv1",
+     "mode": "pool",
+     "cycles": 4678,
+     "model_cycles": 4678,
+     "same_all_images": true,
+     "mac_active": 48672,
+     "stalls": 2472
+    },
+    {
+     "name": "conv2",
+     "mode": "im2col+pool",
+     "cycles": 3896,
+     "model_cycles": 3896,
+     "same_all_images": true,
+     "mac_active": 139392,
+     "stalls": 1062
+    },
+    {
+     "name": "fc",
+     "mode": "im2col",
+     "cycles": 869,
+     "model_cycles": 869,
+     "same_all_images": true,
+     "mac_active": 4000,
+     "stalls": 55
+    }
+   ],
+   "before": {
+    "accel_cycles": 7451,
+    "bus_words": 7756,
+    "bytes_moved": 30904,
+    "end_to_end_cycles": 15207
+   },
+   "after": {
+    "accel_cycles": 9443,
+    "bus_words": 3669,
+    "end_to_end_cycles": 13112
+   },
+   "bus_word_reduction": 0.5269468798349665,
+   "end_to_end_change": -0.13776550272900634,
+   "accel_cycle_change": 0.2673466648771976
+  },
+  "16": {
+   "n_arr": 16,
+   "images": 10,
+   "bitexact": true,
+   "model_exact": true,
+   "logits_match": 10,
+   "pooled_maps_match": 10,
+   "layers": [
+    {
+     "name": "conv1",
+     "mode": "pool",
+     "cycles": 3712,
+     "model_cycles": 3712,
+     "same_all_images": true,
+     "mac_active": 48672,
+     "stalls": 2262
+    },
+    {
+     "name": "conv2",
+     "mode": "im2col+pool",
+     "cycles": 1549,
+     "model_cycles": 1549,
+     "same_all_images": true,
+     "mac_active": 139392,
+     "stalls": 716
+    },
+    {
+     "name": "fc",
+     "mode": "im2col",
+     "cycles": 458,
+     "model_cycles": 458,
+     "same_all_images": true,
+     "mac_active": 4000,
+     "stalls": 46
+    }
+   ],
+   "before": {
+    "accel_cycles": 3830,
+    "bus_words": 7756,
+    "bytes_moved": 30904,
+    "end_to_end_cycles": 11586
+   },
+   "after": {
+    "accel_cycles": 5719,
+    "bus_words": 3669,
+    "end_to_end_cycles": 9388
+   },
+   "bus_word_reduction": 0.5269468798349665,
+   "end_to_end_change": -0.18971172104263767,
+   "accel_cycle_change": 0.49321148825065264
+  }
+ },
+ "status": "done",
+ "summary": "N_ARR=8, 50 images bit-exact (logits and pooled maps): bus words per inference 7756 -> 3669, accelerator cycles 7451 -> 9443, end-to-end (1 bus word/cycle) 15207 -> 13112",
+ "pass": true
+}

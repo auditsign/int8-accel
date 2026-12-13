@@ -75,3 +75,27 @@ cycles = 1 + sum_ntiles (2*n_t + 1)
 
 The A and B buffers are 16 KiB, so K <= 16384 and |acc| <= 16384 * 128 * 128 = 2^28 < 2^31:
 no legal GEMM can wrap the INT32 accumulators.
+
+## Stretch goal S1: hardware im2col and max pooling (EN_HWIM2COL = 1)
+
+Default off; with EN_HWIM2COL = 0 none of this logic exists and every Project B result and
+cycle count is unchanged (checked by `make regress`).
+
+- **Raw map in A, replicated per bank.** The host (or the pool unit) writes a feature map in HWC
+  layout, Cw = ceil(C/4) words per pixel, through the A broadcast window (A-region byte offsets
+  0x8000-0xFFFF: every bank, bank-local word address). Host reads there return bank 0.
+- **im2col in the A feeder (IM_CFG bit 0).** Row i of the tile is output pixel m0 + i; its word q
+  is at `IM_ABASE + rowbase(m0 + i) + off(q)` in (ky, kx, c) order. rowbase walks the output pixels
+  (+Cw, or +IM_ROWJ at the end of an output row), off walks the kernel window (+1, or +IM_KRJ after
+  IM_KRW words); both use host-computed strides, no multiplier. Row bases are captured during
+  TILE_SETUP, which lasts N_ARR cycles in this mode; off(q) is computed for row 0 and delayed by
+  i cycles for row i (which fetches word q at tau = 4q + i). Fetch slot t always reads bank t:
+  every bank holds the whole map, so there are never bank conflicts. The weights are permuted to
+  the same (ky, kx, c) order (zero rows for padded channels), so the integer sums are identical.
+- **Pooling pass (IM_CFG bit 1, pool_unit).** After the last tile, a POOL state reads the INT8 C
+  output (4 reads per pooled word, one per cycle), takes the bytewise signed max and writes the
+  pooled HWC map into A (all banks) at PL_DST: the next layer's raw input. 4*PH*PW*Cw + 1 cycles.
+- **Cycle model:** TILE_SETUP = N_ARR per tile with im2col; + POOL cycles above. Exact in RTL.
+- MNIST flow: conv1 is an ordinary GEMM (host im2col; a 1-channel map would waste 3 of 4 bytes
+  per word) with POOL; conv2 uses IM2COL + POOL; the FC layer runs as a 5x5 'convolution' over
+  the pooled 5x5x16 map with IM2COL and RAW output, so the host reads back only the logits.

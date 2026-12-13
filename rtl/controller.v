@@ -11,7 +11,10 @@
 //   DRAIN        m_t + PPU_STAGES (INT8) or 4*m_t + PPU_STAGES (RAW): rows leave the top of the
 //                array into the PPU, one per cycle (RAW: one per 4 cycles, 4 write beats)
 //   NEXT_TILE    1          next M tile, next N tile, or finish
+//   POOL         4*PH*PW*cw + 1 (S1 only, pool enabled): 2x2 max-pool C into A (pool_unit)
 //   DONE         1          raise DONE
+// S1 (EN_HWIM2COL = 1) with im2col enabled: TILE_SETUP lasts N_ARR cycles, one per array row,
+// while feed_a captures each row's output-pixel base address (wk_step / wk_idx).
 //
 // k_steps is the number of byte steps streamed per tile and also sets the A row stride
 // (kw = ceil(k_steps / 4) words). In Project B it equals DIM_K; it is a single wire so a
@@ -24,7 +27,8 @@ module controller #(
     parameter N_ARR      = 8,
     parameter PPU_STAGES = 3,
     parameter PBW        = 9,
-    parameter LANE_W     = (N_ARR > 1) ? $clog2(N_ARR) : 1
+    parameter LANE_W     = (N_ARR > 1) ? $clog2(N_ARR) : 1,
+    parameter EN_HWIM2COL = 0
 ) (
     input  wire              clk,
     input  wire              rst,
@@ -68,10 +72,22 @@ module controller #(
     output wire              ppu_relu,
     output wire              ppu_raw,
     output reg  [15:0]       c_tptr,
-    output wire [15:0]       c_stride
+    output wire [15:0]       c_stride,
+    // S1 (EN_HWIM2COL): im2col and pool enables (latched at START), walker and pool control
+    /* verilator lint_off UNUSEDSIGNAL */
+    input  wire              im_en,
+    input  wire              pool_en,
+    input  wire              pool_done,
+    /* verilator lint_on UNUSEDSIGNAL */
+    output wire              im_on,
+    output wire              wk_rst,
+    output wire              wk_step,
+    output wire [7:0]        wk_idx,
+    output wire              pool_start
 );
-    localparam [2:0] S_IDLE = 3'd0, S_LOAD = 3'd1, S_SETUP = 3'd2, S_STREAM = 3'd3,
-                     S_FLUSH = 3'd4, S_DRAIN = 3'd5, S_NEXT = 3'd6, S_DONE = 3'd7;
+    localparam [3:0] S_IDLE = 4'd0, S_LOAD = 4'd1, S_SETUP = 4'd2, S_STREAM = 4'd3,
+                     S_FLUSH = 4'd4, S_DRAIN = 4'd5, S_NEXT = 4'd6, S_DONE = 4'd7,
+                     S_POOL = 4'd8;
     localparam LOG2N = $clog2(N_ARR);
     localparam integer NI = N_ARR;
     localparam integer NBI = N_ARR / 4;
@@ -80,7 +96,9 @@ module controller #(
     localparam [15:0] NB16 = NBI[15:0];
     localparam [15:0] PS16 = PSI[15:0];
 
-    reg [2:0]  state;
+    reg [3:0]  state;
+    reg        lim, lpool;          // S1 enables (constant 0 when EN_HWIM2COL = 0)
+    localparam EN_S1 = (EN_HWIM2COL != 0);
     reg [15:0] lm, ln, lk, la, lc, lp;
     reg        lrelu, lraw;
     reg [15:0] m0, n0, c_col;
@@ -114,7 +132,7 @@ module controller #(
         if (rst) begin
             state <= S_IDLE;
             lm <= 16'd0; ln <= 16'd0; lk <= 16'd0; la <= 16'd0; lc <= 16'd0; lp <= 16'd0;
-            lrelu <= 1'b0; lraw <= 1'b0;
+            lrelu <= 1'b0; lraw <= 1'b0; lim <= 1'b0; lpool <= 1'b0;
             m0 <= 16'd0; n0 <= 16'd0; c_col <= 16'd0; cnt <= 16'd0; mn_t <= 16'd0;
             m_t <= 8'd0; n_t <= 8'd0;
             a_tptr <= 16'd0; b_tptr <= 16'd0; c_tptr <= 16'd0;
@@ -124,6 +142,7 @@ module controller #(
                     lm <= dim_m; ln <= dim_n; lk <= dim_k;
                     la <= a_base; lc <= c_base; lp <= p_base;
                     lrelu <= relu; lraw <= raw;
+                    lim <= EN_S1 && im_en; lpool <= EN_S1 && pool_en;
                     m0 <= 16'd0; n0 <= 16'd0; c_col <= 16'd0; cnt <= 16'd0;
                     a_tptr <= a_base; b_tptr <= b_base; c_tptr <= c_base;
                     n_t <= tile_len(dim_n);
@@ -139,8 +158,12 @@ module controller #(
                 end
                 S_SETUP: begin
                     mn_t  <= mt16 * nt16;
-                    cnt   <= 16'd0;
-                    state <= S_STREAM;
+                    if (lim && cnt != N16 - 16'd1)
+                        cnt <= cnt + 16'd1;          // S1: one setup cycle per array row
+                    else begin
+                        cnt   <= 16'd0;
+                        state <= S_STREAM;
+                    end
                 end
                 S_STREAM: begin
                     if (cnt == k_steps - 16'd1) begin
@@ -180,8 +203,9 @@ module controller #(
                         c_tptr <= lc + c_col + col_step;
                         state  <= S_LOAD;
                     end else
-                        state  <= S_DONE;
+                        state  <= lpool ? S_POOL : S_DONE;
                 end
+                S_POOL: if (pool_done) state <= S_DONE;
                 default: state <= S_IDLE;   // S_DONE
             endcase
         end
@@ -213,6 +237,13 @@ module controller #(
     assign prm_sel  = s_d[0];
     assign prm_data = p_rdata;
     assign cfg_load = (state == S_LOAD) && (cnt == 16'd0);
+
+    // ---------------------------------------------------------------- S1 control
+    assign im_on      = lim;
+    assign wk_rst     = (state == S_LOAD);
+    assign wk_step    = (state == S_SETUP) && lim;
+    assign wk_idx     = cnt[7:0];
+    assign pool_start = (state == S_NEXT) && !more_m && !more_n && lpool;
 
     // ---------------------------------------------------------------- tile control
     assign tile_clr  = (state == S_SETUP);

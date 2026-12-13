@@ -19,7 +19,8 @@ module buffers #(
     parameter ABW     = $clog2(A_BYTES / 4 / (N_ARR / 4)),
     parameter BBW     = $clog2(B_BYTES / 4 / (N_ARR / 4)),
     parameter CBW     = $clog2(C_BYTES / 4 / (N_ARR / 4)),
-    parameter PBW     = $clog2(P_CH * 2)
+    parameter PBW     = $clog2(P_CH * 2),
+    parameter EN_HWIM2COL = 0
 ) (
     input  wire              clk,
     input  wire              rst,
@@ -45,7 +46,14 @@ module buffers #(
     // engine: P read port
     input  wire              p_en,
     input  wire [PBW-1:0]    p_addr,
-    output wire [31:0]       p_rdata
+    output wire [31:0]       p_rdata,
+    // S1 (EN_HWIM2COL): A broadcast write (pool unit), C read (pool unit). Tied to 0 otherwise.
+    input  wire              a_bwe,
+    input  wire [ABW-1:0]    a_baddr,
+    input  wire [31:0]       a_bwdata,
+    input  wire [NB-1:0]     c_re,
+    input  wire [CBW-1:0]    c_raddr,
+    output wire [NB*32-1:0]  c_rdata
 );
     localparam LGNB = $clog2(NB);
     localparam integer BM = NB - 1;
@@ -64,7 +72,10 @@ module buffers #(
     wire hw_p = h_en && !eng && h_buf == 2'd3;
     wire [3:0] h_be = h_we ? 4'hF : 4'h0;
 
-    wire [NB*32-1:0] c_rdata;
+    // S1 broadcast window: A word indices with bit 13 set (byte offsets 0x8000-0xFFFF of the A
+    // region) address every bank at bank-local word h_word[12:0]; reads return bank 0. Only the
+    // raw HWC feature maps of the im2col mode live there. Constant 0 when EN_HWIM2COL = 0.
+    wire bc = (EN_HWIM2COL != 0) && (h_buf == 2'd0) && h_word[13];
 
     genvar b;
     generate
@@ -74,10 +85,11 @@ module buffers #(
 
             sram_sp #(.DEPTH(A_BYTES / 4 / NB)) u_a (
                 .clk   (clk),
-                .en    (eng ? a_en[b] : (hw_a && hsel)),
-                .we    (eng ? 4'h0 : h_be),
-                .addr  (eng ? a_addr[b*ABW +: ABW] : h_off[ABW-1:0]),
-                .wdata (h_wdata),
+                .en    (eng ? (a_en[b] || a_bwe) : (hw_a && (hsel || bc))),
+                .we    (eng ? {4{a_bwe}} : h_be),
+                .addr  (eng ? (a_bwe ? a_baddr : a_addr[b*ABW +: ABW])
+                            : (bc ? h_word[ABW-1:0] : h_off[ABW-1:0])),
+                .wdata (eng ? a_bwdata : h_wdata),
                 .rdata (a_rdata[b*32 +: 32])
             );
             sram_sp #(.DEPTH(B_BYTES / 4 / NB)) u_b (
@@ -90,9 +102,9 @@ module buffers #(
             );
             sram_sp #(.DEPTH(C_BYTES / 4 / NB)) u_c (
                 .clk   (clk),
-                .en    (eng ? c_we[b] : (hw_c && hsel)),
+                .en    (eng ? (c_we[b] || c_re[b]) : (hw_c && hsel)),
                 .we    (eng ? {4{c_we[b]}} : h_be),
-                .addr  (eng ? c_addr[b*CBW +: CBW] : h_off[CBW-1:0]),
+                .addr  (eng ? (c_re[b] ? c_raddr : c_addr[b*CBW +: CBW]) : h_off[CBW-1:0]),
                 .wdata (eng ? c_wdata[b*32 +: 32] : h_wdata),
                 .rdata (c_rdata[b*32 +: 32])
             );
@@ -117,7 +129,7 @@ module buffers #(
             rd_bank <= 14'd0;
         end else if (h_en && !h_we) begin
             rd_buf  <= h_buf;
-            rd_bank <= h_bank;
+            rd_bank <= bc ? 14'd0 : h_bank;
         end
     end
 

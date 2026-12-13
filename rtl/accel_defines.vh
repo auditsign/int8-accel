@@ -21,6 +21,21 @@
 
 `define ID_PREFIX        32'h1A8C0000
 
+// Stretch goal S1 (EN_HWIM2COL = 1 only; otherwise these offsets read 0 and ignore writes)
+`define REG_IM_CFG       8'h40   // bit0 IM2COL (A from a raw HWC map), bit1 POOL (2x2 max into A)
+`define REG_IM_ABASE     8'h44   // bank-local A word address of the raw map
+`define REG_IM_CW        8'h48   // words per pixel, ceil(C/4)
+`define REG_IM_OW        8'h4C   // output width
+`define REG_IM_ROWJ      8'h50   // (W - OW + 1) * Cw
+`define REG_IM_KRW       8'h54   // KW * Cw
+`define REG_IM_KRJ       8'h58   // (W - KW) * Cw + 1
+`define REG_PL_DST       8'h5C   // bank-local A word address of the pooled map
+`define REG_PL_PH        8'h60   // pooled height
+`define REG_PL_PW        8'h64   // pooled width
+`define REG_PL_PSTEP     8'h68   // 2 * Cw_out
+`define REG_PL_RSTEP     8'h6C   // (2*OW - 2*(PW-1)) * Cw_out
+`define REG_PL_DOWN      8'h70   // OW * Cw_out
+
 // MODE bits
 `define MODE_RELU        0
 `define MODE_RAW         1

@@ -7,13 +7,18 @@
 //   0x00000-0x000FF registers | 0x10000 A buffer | 0x20000 B buffer | 0x30000 C buffer |
 //   0x38000 P buffer
 // The host must not access the buffers while STATUS.BUSY is set (the engine owns them).
+//
+// EN_HWIM2COL (stretch goal S1, default 0 = Project B): hardware im2col from a raw HWC feature
+// map (feed_a), a 2x2 max-pool pass into the A buffer (pool_unit), the A broadcast window and
+// the IM_*/PL_* registers. With 0, none of it exists and behaviour and cycle counts are Project B's.
 module accel_top #(
     parameter N_ARR      = 8,
     parameter PPU_STAGES = 3,
     parameter A_BYTES    = 16384,
     parameter B_BYTES    = 16384,
     parameter C_BYTES    = 16384,
-    parameter P_CH       = 256
+    parameter P_CH       = 256,
+    parameter EN_HWIM2COL = 0
 ) (
     input  wire        clk,
     input  wire        rst,
@@ -66,8 +71,13 @@ module accel_top #(
     wire [31:0] perf_cycles, perf_mac, perf_stalls, reg_rdata, buf_rdata;
     wire [15:0] dim_m, dim_n, dim_k, a_base, b_base, c_base, p_base;
     wire        relu, raw;
+    wire [1:0]  im_cfg;
+    wire [15:0] im_abase, im_cw, im_ow, im_rowj, im_krw, im_krj;
+    /* verilator lint_off UNUSEDSIGNAL */
+    wire [15:0] pl_dst, pl_ph, pl_pw, pl_pstep, pl_rstep, pl_down;   // used by pool_unit (S1)
+    /* verilator lint_on UNUSEDSIGNAL */
 
-    regs #(.N_ARR(N_ARR)) u_regs (
+    regs #(.N_ARR(N_ARR), .EN_HWIM2COL(EN_HWIM2COL)) u_regs (
         .clk(clk), .rst(rst),
         .wr(bus_we && is_reg), .rd(bus_re && is_reg), .addr(bus_addr[7:0]),
         .wdata(bus_wdata), .rdata(reg_rdata),
@@ -75,7 +85,10 @@ module accel_top #(
         .perf_cycles(perf_cycles), .perf_mac(perf_mac), .perf_stalls(perf_stalls),
         .dim_m(dim_m), .dim_n(dim_n), .dim_k(dim_k),
         .a_base(a_base), .b_base(b_base), .c_base(c_base), .p_base(p_base),
-        .relu(relu), .raw(raw), .irq_done(irq_done)
+        .relu(relu), .raw(raw), .irq_done(irq_done),
+        .im_cfg(im_cfg), .im_abase(im_abase), .im_cw(im_cw), .im_ow(im_ow), .im_rowj(im_rowj),
+        .im_krw(im_krw), .im_krj(im_krj), .pl_dst(pl_dst), .pl_ph(pl_ph), .pl_pw(pl_pw),
+        .pl_pstep(pl_pstep), .pl_rstep(pl_rstep), .pl_down(pl_down)
     );
 
     assign bus_rdata = rd_is_reg ? reg_rdata : buf_rdata;
@@ -91,8 +104,14 @@ module accel_top #(
     wire [LANE_W-1:0] prm_lane;
     wire [15:0]       kw, a_tptr, b_tptr, nb_row, c_tptr, c_stride;
     wire [7:0]        m_t, n_t;
+    wire              im_on, wk_rst, wk_step, pool_done;
+    /* verilator lint_off UNUSEDSIGNAL */
+    wire              pool_start;          // used by pool_unit (S1)
+    /* verilator lint_on UNUSEDSIGNAL */
+    wire [7:0]        wk_idx;
 
-    controller #(.N_ARR(N_ARR), .PPU_STAGES(PPU_STAGES), .PBW(PBW)) u_ctrl (
+    controller #(.N_ARR(N_ARR), .PPU_STAGES(PPU_STAGES), .PBW(PBW),
+                 .EN_HWIM2COL(EN_HWIM2COL)) u_ctrl (
         .clk(clk), .rst(erst), .start(start),
         .dim_m(dim_m), .dim_n(dim_n), .dim_k(dim_k),
         .a_base(a_base), .b_base(b_base), .c_base(c_base), .p_base(p_base),
@@ -103,7 +122,9 @@ module accel_top #(
         .cfg_load(cfg_load), .tile_clr(tile_clr), .a_run(a_run), .kw(kw), .a_tptr(a_tptr),
         .m_t(m_t), .b_issue(b_issue), .b_tptr(b_tptr), .nb_row(nb_row), .n_t(n_t),
         .arr_shift(arr_shift), .ppu_valid(ppu_valid), .ppu_relu(ppu_relu), .ppu_raw(ppu_raw),
-        .c_tptr(c_tptr), .c_stride(c_stride)
+        .c_tptr(c_tptr), .c_stride(c_stride),
+        .im_en(im_cfg[0]), .pool_en(im_cfg[1]), .pool_done(pool_done), .im_on(im_on),
+        .wk_rst(wk_rst), .wk_step(wk_step), .wk_idx(wk_idx), .pool_start(pool_start)
     );
 
     // ---------------------------------------------------------------- buffers
@@ -112,27 +133,63 @@ module accel_top #(
     wire [NB*BBW-1:0] b_addr;
     wire [NB*CBW-1:0] c_addr;
     wire [NB*32-1:0]  a_rdata, b_rdata, c_wdata;
+    /* verilator lint_off UNUSEDSIGNAL */
+    wire [NB*32-1:0]  c_rdata;             // engine C read data, used by pool_unit (S1)
+    /* verilator lint_on UNUSEDSIGNAL */
+    wire              a_bwe;
+    wire [ABW-1:0]    a_baddr;
+    wire [31:0]       a_bwdata;
+    wire [NB-1:0]     c_re;
+    wire [CBW-1:0]    c_raddr;
 
     buffers #(.N_ARR(N_ARR), .A_BYTES(A_BYTES), .B_BYTES(B_BYTES), .C_BYTES(C_BYTES),
-              .P_CH(P_CH)) u_buf (
+              .P_CH(P_CH), .EN_HWIM2COL(EN_HWIM2COL)) u_buf (
         .clk(clk), .rst(rst),
         .h_en((bus_we || bus_re) && is_buf), .h_we(bus_we), .h_buf(hbuf), .h_word(hword),
         .h_wdata(bus_wdata), .h_rdata(buf_rdata), .eng(busy),
         .a_en(a_en), .a_addr(a_addr), .a_rdata(a_rdata),
         .b_en(b_en), .b_addr(b_addr), .b_rdata(b_rdata),
         .c_we(c_we), .c_addr(c_addr), .c_wdata(c_wdata),
-        .p_en(p_en), .p_addr(p_addr), .p_rdata(p_rdata)
+        .p_en(p_en), .p_addr(p_addr), .p_rdata(p_rdata),
+        .a_bwe(a_bwe), .a_baddr(a_baddr), .a_bwdata(a_bwdata),
+        .c_re(c_re), .c_raddr(c_raddr), .c_rdata(c_rdata)
     );
+
+    // ---------------------------------------------------------------- S1 pool unit
+    generate
+        if (EN_HWIM2COL != 0) begin : g_pool
+            /* verilator lint_off UNUSEDSIGNAL */
+            wire pool_busy;
+            /* verilator lint_on UNUSEDSIGNAL */
+            pool_unit #(.NB(NB), .CBW(CBW), .ABW(ABW)) u_pool (
+                .clk(clk), .rst(erst), .start(pool_start),
+                .c_base(c_base), .cw(nb_row), .ph(pl_ph), .pw(pl_pw), .pstep(pl_pstep),
+                .rstep(pl_rstep), .down(pl_down), .dst(pl_dst),
+                .busy(pool_busy), .done(pool_done),
+                .c_re(c_re), .c_raddr(c_raddr), .c_rdata(c_rdata),
+                .a_we(a_bwe), .a_waddr(a_baddr), .a_wdata(a_bwdata)
+            );
+        end else begin : g_nopool
+            assign pool_done = 1'b0;
+            assign c_re      = {NB{1'b0}};
+            assign c_raddr   = {CBW{1'b0}};
+            assign a_bwe     = 1'b0;
+            assign a_baddr   = {ABW{1'b0}};
+            assign a_bwdata  = 32'd0;
+        end
+    endgenerate
 
     // ---------------------------------------------------------------- datapath
     wire [N_ARR*8-1:0]  a_row, b_vec;
     wire [N_ARR*32-1:0] acc_top, ppu_y;
     wire                ppu_out_valid;
 
-    feed_a #(.N_ARR(N_ARR), .ABW(ABW)) u_fa (
+    feed_a #(.N_ARR(N_ARR), .ABW(ABW), .EN_HWIM2COL(EN_HWIM2COL)) u_fa (
         .clk(clk), .rst(erst), .cfg_load(cfg_load), .kw(kw), .clr(tile_clr), .run(a_run),
         .rb0(a_tptr), .m_t(m_t), .bank_en(a_en), .bank_addr(a_addr), .bank_rdata(a_rdata),
-        .a_row(a_row)
+        .a_row(a_row),
+        .im_en(im_on), .im_abase(im_abase), .im_cw(im_cw), .im_ow(im_ow), .im_rowj(im_rowj),
+        .im_krw(im_krw), .im_krj(im_krj), .wk_rst(wk_rst), .wk_step(wk_step), .wk_idx(wk_idx)
     );
 
     feed_b #(.N_ARR(N_ARR), .BBW(BBW)) u_fb (

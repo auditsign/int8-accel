@@ -9,8 +9,11 @@
 //         they read as 0 and writes to them are ignored.
 // DIM_*, *_BASE hold 16 bits (the buffers need at most 14); the upper bits read as 0.
 // Reads return data one cycle after rd.
+// S1 (EN_HWIM2COL = 1): IM_* and PL_* registers at 0x40-0x70 (16 bits, IM_CFG 2 bits). With
+// EN_HWIM2COL = 0 they do not exist: those offsets read 0 and writes are ignored.
 module regs #(
-    parameter N_ARR = 8
+    parameter N_ARR       = 8,
+    parameter EN_HWIM2COL = 0
 ) (
     input  wire        clk,
     input  wire        rst,
@@ -37,7 +40,10 @@ module regs #(
     output reg  [15:0] p_base,
     output wire        relu,
     output wire        raw,
-    output wire        irq_done
+    output wire        irq_done,
+    output wire [1:0]  im_cfg,
+    output wire [15:0] im_abase, im_cw, im_ow, im_rowj, im_krw, im_krj,
+    output wire [15:0] pl_dst, pl_ph, pl_pw, pl_pstep, pl_rstep, pl_down
 );
     localparam [31:0] ID = `ID_PREFIX | N_ARR;
 
@@ -80,6 +86,70 @@ module regs #(
         end
     end
 
+    // ---------------------------------------------------------------- S1 registers
+    wire [31:0] s1_rdata;
+    generate
+        if (EN_HWIM2COL != 0) begin : g_s1
+            reg [1:0]  cfg;
+            reg [15:0] r_ab, r_cw, r_ow, r_rj, r_krw, r_krj, r_dst, r_ph, r_pw, r_ps, r_rs, r_dn;
+            always @(posedge clk) begin
+                if (rst) begin
+                    cfg <= 2'd0;
+                    r_ab <= 16'd0; r_cw <= 16'd0; r_ow <= 16'd0; r_rj <= 16'd0; r_krw <= 16'd0;
+                    r_krj <= 16'd0; r_dst <= 16'd0; r_ph <= 16'd0; r_pw <= 16'd0; r_ps <= 16'd0;
+                    r_rs <= 16'd0; r_dn <= 16'd0;
+                end else if (wr) begin
+                    case (addr)
+                        `REG_IM_CFG:   cfg   <= wdata[1:0];
+                        `REG_IM_ABASE: r_ab  <= wdata[15:0];
+                        `REG_IM_CW:    r_cw  <= wdata[15:0];
+                        `REG_IM_OW:    r_ow  <= wdata[15:0];
+                        `REG_IM_ROWJ:  r_rj  <= wdata[15:0];
+                        `REG_IM_KRW:   r_krw <= wdata[15:0];
+                        `REG_IM_KRJ:   r_krj <= wdata[15:0];
+                        `REG_PL_DST:   r_dst <= wdata[15:0];
+                        `REG_PL_PH:    r_ph  <= wdata[15:0];
+                        `REG_PL_PW:    r_pw  <= wdata[15:0];
+                        `REG_PL_PSTEP: r_ps  <= wdata[15:0];
+                        `REG_PL_RSTEP: r_rs  <= wdata[15:0];
+                        `REG_PL_DOWN:  r_dn  <= wdata[15:0];
+                        default: ;
+                    endcase
+                end
+            end
+            reg [31:0] mux;
+            always @(*) begin
+                case (addr)
+                    `REG_IM_CFG:   mux = {30'd0, cfg};
+                    `REG_IM_ABASE: mux = {16'd0, r_ab};
+                    `REG_IM_CW:    mux = {16'd0, r_cw};
+                    `REG_IM_OW:    mux = {16'd0, r_ow};
+                    `REG_IM_ROWJ:  mux = {16'd0, r_rj};
+                    `REG_IM_KRW:   mux = {16'd0, r_krw};
+                    `REG_IM_KRJ:   mux = {16'd0, r_krj};
+                    `REG_PL_DST:   mux = {16'd0, r_dst};
+                    `REG_PL_PH:    mux = {16'd0, r_ph};
+                    `REG_PL_PW:    mux = {16'd0, r_pw};
+                    `REG_PL_PSTEP: mux = {16'd0, r_ps};
+                    `REG_PL_RSTEP: mux = {16'd0, r_rs};
+                    `REG_PL_DOWN:  mux = {16'd0, r_dn};
+                    default:       mux = 32'd0;
+                endcase
+            end
+            assign s1_rdata = mux;
+            assign im_cfg = cfg;
+            assign im_abase = r_ab; assign im_cw = r_cw; assign im_ow = r_ow; assign im_rowj = r_rj;
+            assign im_krw = r_krw; assign im_krj = r_krj; assign pl_dst = r_dst; assign pl_ph = r_ph;
+            assign pl_pw = r_pw; assign pl_pstep = r_ps; assign pl_rstep = r_rs; assign pl_down = r_dn;
+        end else begin : g_nos1
+            assign s1_rdata = 32'd0;
+            assign im_cfg = 2'd0;
+            assign im_abase = 16'd0; assign im_cw = 16'd0; assign im_ow = 16'd0; assign im_rowj = 16'd0;
+            assign im_krw = 16'd0; assign im_krj = 16'd0; assign pl_dst = 16'd0; assign pl_ph = 16'd0;
+            assign pl_pw = 16'd0; assign pl_pstep = 16'd0; assign pl_rstep = 16'd0; assign pl_down = 16'd0;
+        end
+    endgenerate
+
     always @(posedge clk) begin
         if (rst)
             rdata <= 32'd0;
@@ -98,7 +168,7 @@ module regs #(
                 `REG_PERF_MAC:    rdata <= perf_mac;
                 `REG_PERF_STALLS: rdata <= perf_stalls;
                 `REG_ID:          rdata <= ID;
-                default:          rdata <= 32'd0;    // CTRL and unmapped offsets read 0
+                default:          rdata <= s1_rdata; // CTRL and unmapped offsets read 0 (S1 regs if present)
             endcase
         end
     end

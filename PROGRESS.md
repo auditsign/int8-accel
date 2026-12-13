@@ -3,7 +3,7 @@
 Source of truth for where the work stands. Plan: `PROJECT_B_PLAN.md`. Decisions: `DECISIONS.md`.
 
 **Current phase:** 8 (synthesis)
-**Next step:** Phase 10 S1: restore build/stash/stretch_s3.json and cifar_model.json only when S3 is committed (regenerate them then); move build/s1 RTL into rtl/, tb_top params, make stretch-s1, regress, rerun make synth in background and compare N4/N8 with committed synth.json, commit phase 10.S1. Then S2, S3, S4, S5.
+**Next step:** S2: copy build/s2/{pe,systolic_array,controller,accel_top}.v into rtl/ (they include S1), restore the full model from build/cycle_model_full.py (has dbuf + gemm_perf_ws; strip gemm_perf_ws for the S2 commit), tb_top EN_DBUF, make stretch-s2, regress, commit phase 10.S2. S3 stash: build/stash/.
 **Open issues:** none
 
 ## Environment
@@ -72,7 +72,7 @@ Source of truth for where the work stands. Plan: `PROJECT_B_PLAN.md`. Decisions:
 - [x] README.md (3 Mermaid diagrams, dataflow, quantisation, verification ladder, limitations, reproduce), RESULTS.md, scripts/make_results.py (17 generated blocks, idempotent)
 
 ### Phase 10: Stretch goals
-- [ ] S1 hardware im2col + maxpool (scratch build/s1/ passes N4/8/16 2 images; scripts/stretch_s1.py, host/hw_im2col.py, model im2col/pool terms; tb_top must forward EN_HWIM2COL/PPU_STAGES)
+- [x] S1 hardware im2col + maxpool (EN_HWIM2COL; make stretch-s1: N4 10, N8 50, N16 10 images bit-exact, model exact; bus words 7756 -> 3669; N8 accel cycles 7451 -> 9443, end-to-end 15207 -> 13112)
 - [ ] S2 double buffering (scratch build/s2/, EN_DBUF; scripts/stretch_s2.py; model dbuf=True; 40 GEMMs + MNIST bit-exact and model-exact at N4/8/16; N8 7451 -> 6316 cycles)
 - [ ] S3 CIFAR-10 (ml/cifar.py, quantize.build(plan=), run_network images/labels; FP32 70.38 / INT8 67.72; RTL 20/20 bit-exact N8, 32022 cycles; results/stretch_s3.json)
 - [ ] S4 weight-stationary variant (scratch build/s4/, DATAFLOW=1, ws_*.v, sram_dp.v; gemm_perf_ws; 33 GEMMs per size + MNIST N8 bit-exact/model-exact, 8137 vs 7451 cycles; needs syn/ecp5_ws.ys + accel_wrap DATAFLOW param; scripts/stretch_s4.py)
