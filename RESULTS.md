@@ -149,6 +149,7 @@ im2col inflation = A bytes loaded (including K padded to a multiple of 4) / byte
 | S2 | Double buffering (drain overlaps the next tile) | done | MNIST N_ARR=8: 7451 -> 6316 cycles/inference (1.179x), utilisation 40.2% -> 47.5%; bit-exact and cycle model exact at N_ARR = 4, 8, 16 |
 | S3 | CIFAR-10 workload | done | FP32 70.38% / INT8 67.72% on 10,000 test images; RTL N_ARR=8 bit-exact on 20/20 images, 32022 cycles/inference, utilisation 64.4%, cycle model exact |
 | S4 | Weight-stationary variant | done | N_ARR=8 MNIST: OS 7451 vs WS 8137 cycles/inference (utilisation 40.2% vs 36.8%); ECP5 LUT4 13211 vs 12133, FF 7104 vs 7478, EBR 25 vs 41, Fmax 68.68 vs 67.95 MHz |
+| S5 | Comparison with Project A | done | N_ARR=8 vs RV32IM: 270x fewer cycles, 419x faster at each core's median Fmax (205x with bus transfers); vs RV32IM+xqdot+acc: 110x |
 <!-- END:stretch -->
 
 #### S1: hardware im2col and max pooling (`EN_HWIM2COL = 1`)
@@ -240,6 +241,35 @@ reloads the weights to stream a single row.
 
 Accelerator cycles only. Source: results/stretch_s4.json, results/synth.json.
 <!-- END:stretch_s4 -->
+
+#### S5: comparison with Project A (RV32IM pipeline)
+
+Project A's bit-exact INT8 MNIST inference of the same network, read from
+`../riscv-pipeline/results/` (not re-run), against this accelerator, each at its own median
+nextpnr Fmax.
+
+<!-- BEGIN:stretch_s5 -->
+| Engine | Cycles / inference | Fmax, MHz | us / inference | us with bus |
+| --- | --- | --- | --- | --- |
+| RV32IM (pipe_full), plain C | 2,015,274 | 44.32 | 45470.9 |  |
+| RV32IM + xqdot | 491,919 | 38.20 | 12877.4 |  |
+| RV32IM + xqdot + accumulate | 453,403 | 37.77 | 12004.3 |  |
+| Accelerator 4x4 | 21,585 | 72.81 | 296.4 | 402.9 |
+| Accelerator 8x8 | 7,451 | 68.68 | 108.4 | 221.3 |
+| Accelerator 16x16 | 3,830 | 60.47 | 63.3 | 191.5 |
+
+| Accelerator | Cycle ratio vs RV32IM | Time vs RV32IM | with bus | Time vs RV32IM+xqdot+acc | with bus |
+| --- | --- | --- | --- | --- | --- |
+| 4x4 | 93.3x | 153.3x | 112.8x | 40.4x | 29.7x |
+| 8x8 | 270.4x | 419.1x | 205.3x | 110.6x | 54.2x |
+| 16x16 | 526.1x | 717.9x | 237.3x | 189.5x | 62.6x |
+
+- CPU cycles: the whole inference on the core (conv, pool, fc), 20-image average
+- accelerator cycles: accelerator only; host im2col and pooling not included
+- 'with bus': plus the inference's host bus words at one word per accelerator cycle
+- Fmax: nextpnr post-route estimates, CPU on LFE5U-25F, accelerator on LFE5U-85F (both speed 6)
+- Sources: ../riscv-pipeline/results/xqdot_mnist.json (read, not re-run); ../riscv-pipeline/results/xqdot_synth.json: nextpnr post-route estimate, Lattice ECP5-25F, speed grade 6, median of 5 seeds
+<!-- END:stretch_s5 -->
 
 ### Toolchain and target parts
 

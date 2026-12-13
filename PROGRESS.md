@@ -3,7 +3,7 @@
 Source of truth for where the work stands. Plan: `PROJECT_B_PLAN.md`. Decisions: `DECISIONS.md`.
 
 **Current phase:** 8 (synthesis)
-**Next step:** S5: Makefile stretch-s5 (after synth), make stretch-s5, RESULTS section, commit phase 10.S5. Then Phase 11: RESULTS headline_table block + limitations (build/limitations_add.md), make clean && make all in background, make results, PROGRESS done, commit phase 11, tag project-b-final.
+**Next step:** Phase 11: RESULTS headline_table block + limitations (build/limitations_add.md), make clean && make all in background, make results, PROGRESS done, commit phase 11, tag project-b-final.
 **Open issues:** none
 
 ## Environment
@@ -76,7 +76,7 @@ Source of truth for where the work stands. Plan: `PROJECT_B_PLAN.md`. Decisions:
 - [x] S2 double buffering (EN_DBUF; make stretch-s2: 100 GEMMs/size + MNIST bit-exact and model exact; MNIST cycles N4 21585 -> 18858, N8 7451 -> 6316, N16 3830 -> 2951)
 - [x] S3 CIFAR-10 (make stretch-s3: FP32 70.38%, INT8 67.72%; RTL N8 20/20 bit-exact, 32022 cycles/inference, utilisation 64.4%, model exact)
 - [x] S4 weight-stationary variant (DATAFLOW; make stretch-s4: 63/103/63 GEMMs bit-exact and model exact incl. M > 1024; MNIST N8 20/20, OS 7451 vs WS 8137 cycles; ECP5 N8 LUT4 13211 vs 12133, EBR 25 vs 41, Fmax 68.68 vs 67.95 MHz)
-- [ ] S5 comparison with Project A (scripts/stretch_s5.py, reads xqdot_mnist.json/xqdot_synth.json only)
+- [x] S5 comparison with Project A (make stretch-s5, read-only: N8 vs RV32IM 270x fewer cycles, 419x faster at each median Fmax, 205x with bus; vs RV32IM+xqdot+acc 110x)
 
 ### Phase 11: Final report
 - [ ] make clean && make all

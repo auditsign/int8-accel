@@ -1,0 +1,99 @@
+{
+ "id": "S5",
+ "name": "Comparison with Project A",
+ "status": "done",
+ "pass": true,
+ "source": {
+  "cpu_cycles": "../riscv-pipeline/results/xqdot_mnist.json (read, not re-run)",
+  "cpu_fmax": "../riscv-pipeline/results/xqdot_synth.json: nextpnr post-route estimate, Lattice ECP5-25F, speed grade 6, median of 5 seeds",
+  "accelerator": "results/net_N*.json and results/synth.json"
+ },
+ "same_network": true,
+ "macs_per_inference": 192064,
+ "cpu": {
+  "base": {
+   "label": "RV32IM (pipe_full), plain C",
+   "config": "pipe_full",
+   "pass": true,
+   "cycles_per_inference": 2015274.05,
+   "fmax_mhz_median": 44.32,
+   "us_per_inference": 45470.98488267148
+  },
+  "xq": {
+   "label": "RV32IM + xqdot",
+   "config": "pipe_xq",
+   "pass": true,
+   "cycles_per_inference": 491919.4,
+   "fmax_mhz_median": 38.2,
+   "us_per_inference": 12877.471204188481
+  },
+  "xqa": {
+   "label": "RV32IM + xqdot + accumulate",
+   "config": "pipe_xqa",
+   "pass": true,
+   "cycles_per_inference": 453403.7,
+   "fmax_mhz_median": 37.77,
+   "us_per_inference": 12004.334127614507
+  }
+ },
+ "accelerator": {
+  "4": {
+   "cycles_per_inference": 21585,
+   "bus_words": 7756,
+   "cycles_with_bus": 29341,
+   "fmax_mhz_median": 72.81199645996094,
+   "us_per_inference": 296.44840204140695,
+   "us_with_bus": 402.9693103681687,
+   "cycle_speedup_vs_base": 93.36456103775771,
+   "time_speedup_vs_base": 153.38583230521257,
+   "time_speedup_with_bus_vs_base": 112.83982107999091,
+   "cycle_speedup_vs_xq": 22.78987259671068,
+   "time_speedup_vs_xq": 43.439165519231906,
+   "time_speedup_with_bus_vs_xq": 31.95645641704852,
+   "cycle_speedup_vs_xqa": 21.005499189251797,
+   "time_speedup_vs_xqa": 40.493839888999574,
+   "time_speedup_with_bus_vs_xqa": 29.78969816993476
+  },
+  "8": {
+   "cycles_per_inference": 7451,
+   "bus_words": 7756,
+   "cycles_with_bus": 15207,
+   "fmax_mhz_median": 68.68603515625,
+   "us_per_inference": 108.47911053608115,
+   "us_with_bus": 221.39871613504042,
+   "cycle_speedup_vs_base": 270.4702791571601,
+   "time_speedup_vs_base": 419.1681205530111,
+   "time_speedup_with_bus_vs_base": 205.38052648388805,
+   "cycle_speedup_vs_xq": 66.02058784055832,
+   "time_speedup_vs_xq": 118.70922558777173,
+   "time_speedup_with_bus_vs_xq": 58.16416386233228,
+   "cycle_speedup_vs_xqa": 60.851389075291905,
+   "time_speedup_vs_xqa": 110.66032960900574,
+   "time_speedup_with_bus_vs_xqa": 54.22043242695481
+  },
+  "16": {
+   "cycles_per_inference": 3830,
+   "bus_words": 7756,
+   "cycles_with_bus": 11586,
+   "fmax_mhz_median": 60.470458984375,
+   "us_per_inference": 63.33671125250821,
+   "us_with_bus": 191.59768578891908,
+   "cycle_speedup_vs_base": 526.1812140992167,
+   "time_speedup_vs_base": 717.9246282837393,
+   "time_speedup_with_bus_vs_base": 237.32533456988793,
+   "cycle_speedup_vs_xq": 128.4384856396867,
+   "time_speedup_vs_xq": 203.31764863586153,
+   "time_speedup_with_bus_vs_xq": 67.21099553559034,
+   "cycle_speedup_vs_xqa": 118.38216710182768,
+   "time_speedup_vs_xqa": 189.5320090074794,
+   "time_speedup_with_bus_vs_xqa": 62.6538576297813
+  }
+ },
+ "notes": [
+  "CPU cycles: the whole inference on the core (conv, pool, fc), 20-image average",
+  "accelerator cycles: accelerator only; host im2col and pooling not included",
+  "'with bus': plus the inference's host bus words at one word per accelerator cycle",
+  "Fmax: nextpnr post-route estimates, CPU on LFE5U-25F, accelerator on LFE5U-85F (both speed 6)"
+ ],
+ "summary": "N_ARR=8 vs RV32IM: 270x fewer cycles, 419x faster at each core's median Fmax (205x with bus transfers); vs RV32IM+xqdot+acc: 110x"
+}

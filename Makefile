@@ -16,7 +16,7 @@ JOBS   := $(shell sysctl -n hw.ncpu)
 BUILD := build
 
 .PHONY: all check-tools train quant lint unit gemm xcheck regress net gemm-all xcheck-all net-all model-check sweep ablate \
-        synth waves results stretch stretch-s1 stretch-s2 stretch-s3 stretch-s4 clean help
+        synth waves results stretch stretch-s1 stretch-s2 stretch-s3 stretch-s4 stretch-s5 clean help
 
 help:
 	@echo "targets: check-tools train quant lint unit gemm net model-check sweep ablate synth waves results all clean"
@@ -158,7 +158,7 @@ results:
 # ------------------------------------------------------------------ stretch goals (Phase 10)
 # Each goal sits behind a parameter that defaults to Project B's behaviour; `make regress` checks
 # the defaults. Each target lints its configuration, then writes results/stretch_<id>.json.
-STRETCH := stretch-s1 stretch-s2 stretch-s3 stretch-s4
+STRETCH := stretch-s1 stretch-s2 stretch-s3 stretch-s4 stretch-s5
 
 stretch: $(STRETCH)
 
@@ -188,6 +188,11 @@ stretch-s4: $(BUILD)/export/mnist_int8.npz
 	  $(VLINT) --top-module accel_top -GN_ARR=$$n -GDATAFLOW=1 > $(BUILD)/lint/s4.N$$n.log 2>&1 \
 	    || { echo "lint DATAFLOW=1 N_ARR=$$n failed, see $(BUILD)/lint/s4.N$$n.log"; exit 1; }; done
 	@$(PY) scripts/stretch_s4.py
+
+# S5: comparison with Project A. Reads ../riscv-pipeline/results (never builds or runs anything
+# there) and results/synth.json, so it runs after `synth` in `make all`.
+stretch-s5:
+	@$(PY) scripts/stretch_s5.py
 
 # ------------------------------------------------------------------ regression
 # Run before every commit from Phase 4 on (plus the previous phase's acceptance). This is also
