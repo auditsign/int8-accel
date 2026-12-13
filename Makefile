@@ -53,11 +53,39 @@ ablate:
 	@echo "ablate: not implemented yet (phase 7)"; exit 1
 
 # ------------------------------------------------------------------ RTL
-lint:
-	@echo "lint: not implemented yet (phase 3)"; exit 1
+RTL := $(sort $(wildcard rtl/*.v))
+IVERILOG := iverilog -g2012 -Wall -Wno-timescale -Irtl
+VLINT := verilator --lint-only -Wall -Irtl $(RTL)
 
-unit:
-	@echo "unit: not implemented yet (phase 3)"; exit 1
+# Lint: accel_top (once it exists) and the building blocks, for N_ARR = 4, 8, 16.
+lint:
+	@mkdir -p $(BUILD)/lint; fail=0; \
+	$(VLINT) --top-module pe > $(BUILD)/lint/pe.log 2>&1 && echo "  clean  pe" || { echo "  WARN   pe"; fail=1; }; \
+	for n in 4 8 16; do \
+	  tops="buffers"; [ -f rtl/accel_top.v ] && tops="accel_top $$tops"; \
+	  for t in $$tops; do \
+	    $(VLINT) --top-module $$t -GN_ARR=$$n > $(BUILD)/lint/$$t.N$$n.log 2>&1 \
+	      && echo "  clean  $$t N_ARR=$$n" || { echo "  WARN   $$t N_ARR=$$n (see $(BUILD)/lint/$$t.N$$n.log)"; fail=1; }; \
+	  done; \
+	  for st in 2 3; do \
+	    $(VLINT) --top-module ppu -GN_ARR=$$n -GPPU_STAGES=$$st > $(BUILD)/lint/ppu.N$$n.S$$st.log 2>&1 \
+	      && echo "  clean  ppu N_ARR=$$n PPU_STAGES=$$st" || { echo "  WARN   ppu N_ARR=$$n PPU_STAGES=$$st"; fail=1; }; \
+	  done; \
+	done; [ $$fail = 0 ] && echo "lint: PASS" || { echo "lint: FAIL"; exit 1; }
+
+# Unit tests (Icarus): pe_mul exhaustive, PE sequences, PPU vectors (both PPU_STAGES), SRAM.
+UB := $(BUILD)/unit
+unit: $(BUILD)/export/mnist_int8.npz
+	@mkdir -p $(UB)
+	@$(PY) scripts/gen_unit_vectors.py
+	@$(IVERILOG) -o $(UB)/tb_pe_mul.vvp tb/unit/tb_pe_mul.sv rtl/pe_mul.v > $(UB)/build.log 2>&1 && vvp -n $(UB)/tb_pe_mul.vvp > $(UB)/tb_pe_mul.log 2>&1 && tail -n 1 $(UB)/tb_pe_mul.log
+	@$(IVERILOG) -o $(UB)/tb_pe.vvp tb/unit/tb_pe.sv rtl/pe.v rtl/pe_mul.v >> $(UB)/build.log 2>&1 && vvp -n $(UB)/tb_pe.vvp > $(UB)/tb_pe.log 2>&1 && tail -n 1 $(UB)/tb_pe.log
+	@for st in 2 3; do \
+	  $(IVERILOG) -Ptb_ppu.PPU_STAGES=$$st -Ptb_ppu.OUTFILE=\"$(UB)/ppu_s$$st.out\" -o $(UB)/tb_ppu_s$$st.vvp tb/unit/tb_ppu.sv rtl/ppu.v >> $(UB)/build.log 2>&1 \
+	    && vvp -n $(UB)/tb_ppu_s$$st.vvp > $(UB)/tb_ppu_s$$st.log 2>&1 && tail -n 1 $(UB)/tb_ppu_s$$st.log || exit 1; \
+	done
+	@$(IVERILOG) -o $(UB)/tb_sram.vvp tb/unit/tb_sram.sv rtl/sram_sp.v >> $(UB)/build.log 2>&1 && vvp -n $(UB)/tb_sram.vvp > $(UB)/tb_sram.log 2>&1 && tail -n 1 $(UB)/tb_sram.log
+	@$(PY) scripts/check_unit.py
 
 gemm:
 	@echo "gemm: not implemented yet (phase 4)"; exit 1

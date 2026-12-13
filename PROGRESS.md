@@ -2,8 +2,8 @@
 
 Source of truth for where the work stands. Plan: `PROJECT_B_PLAN.md`. Decisions: `DECISIONS.md`.
 
-**Current phase:** 3 (RTL building blocks)
-**Next step:** pe_mul.v, pe.v, ppu.v, sram_sp.v, buffers.v, accel_defines.vh + Icarus unit TBs
+**Current phase:** 4 (systolic GEMM engine)
+**Next step:** systolic_array.v, feed_a.v, feed_b.v, c_writer.v, controller.v, regs.v, accel_top.v, harnesses, driver, gen_gemm_tests, compare (design in docs/design_notes.md)
 **Open issues:** none
 
 ## Environment
@@ -34,9 +34,9 @@ Source of truth for where the work stands. Plan: `PROJECT_B_PLAN.md`. Decisions:
 - [x] acceptance: INT8 within 0.5 points of FP32; self-test passes (make quant)
 
 ### Phase 3: RTL building blocks
-- [ ] pe_mul.v, pe.v, ppu.v, sram_sp.v, buffers.v, accel_defines.vh
-- [ ] unit TBs: pe_mul exhaustive, PE 10,000 seqs + wrap note + overflow bound per layer, PPU 100,000 vectors, SRAM
-- [ ] acceptance: make unit, make lint clean
+- [x] pe_mul.v, pe.v, ppu.v, sram_sp.v, buffers.v, accel_defines.vh
+- [x] unit TBs: pe_mul exhaustive, PE 10,000 seqs + wrap (237 wrap) + overflow bound per layer, PPU 102,588 INT8 + 20,000 RAW vectors (PPU_STAGES 2 and 3), SRAM 20,064 ops
+- [x] acceptance: make unit, make lint clean
 
 ### Phase 4: Systolic GEMM engine, controller, registers
 - [ ] systolic_array.v, controller.v, regs.v, accel_top.v

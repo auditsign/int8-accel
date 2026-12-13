@@ -1,0 +1,29 @@
+{
+  "pass": true,
+  "checks": [
+    {
+      "pass": true,
+      "summary": "pe_mul: 65536 pairs, 0 mismatches"
+    },
+    {
+      "pass": true,
+      "summary": "pe: 10000 MAC sequences (237 wrap INT32), 233215 cycles; 0 sequence and 0 trace mismatches"
+    },
+    {
+      "pass": true,
+      "summary": "ppu (PPU_STAGES=2): 102588 INT8 + 20000 RAW vectors, 0 mismatches"
+    },
+    {
+      "pass": true,
+      "summary": "ppu (PPU_STAGES=3): 102588 INT8 + 20000 RAW vectors, 0 mismatches"
+    },
+    {
+      "pass": true,
+      "summary": "sram: 20064 operations, 20000 reads checked, 0 mismatches"
+    },
+    {
+      "pass": true,
+      "summary": "INT32 bound per layer (worst case |acc + b_q| < 2^31): conv1 99845, conv2 461146, fc 1308105"
+    }
+  ]
+}
