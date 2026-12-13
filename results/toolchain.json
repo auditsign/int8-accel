@@ -1,0 +1,14 @@
+{
+ "yosys": "Yosys 0.71+211 (git sha1 bc7e35f27, Release, Clang /usr/local/osxcross/target/bin/x86_64-apple-darwin25.5-clang++ 21.1.8)",
+ "nextpnr-ecp5": "\"nextpnr-ecp5\" -- Next Generation Place and Route (Version nextpnr-0.11.1-146-gff473630)",
+ "verilator": "Verilator 5.055 devel rev v5.054-475-g098158e4a (mod)",
+ "icarus": "Icarus Verilog version 14.0 (devel) (s20260301-1427-g70e06496c-dirty)",
+ "python": "3.12.16",
+ "torch": "2.2.2",
+ "torchvision": "0.17.2",
+ "numpy": "1.26.4",
+ "matplotlib": "3.11.2",
+ "host": "Darwin x86_64",
+ "ecp5_part": "Lattice LFE5U-85F, CABGA381, speed grade 6 (nextpnr --85k)",
+ "xc7_part": "generic Xilinx 7-series (Yosys synth_xilinx -family xc7, no device, no place and route)"
+}

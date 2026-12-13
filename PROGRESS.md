@@ -3,7 +3,7 @@
 Source of truth for where the work stands. Plan: `PROJECT_B_PLAN.md`. Decisions: `DECISIONS.md`.
 
 **Current phase:** 8 (synthesis)
-**Next step:** commit phase 8 (explicit paths), then phase 9 with results/stretch_s3.json and results/cifar_model.json moved aside so RESULTS shows no stretch goal yet. Then S1..S5 in order (scratch RTL in build/s1, build/s2, build/s4). After S1 and after S4 land in rtl/, rerun make synth in the background and compare N4/N8 cell counts with the committed synth.json (defaults must not change the netlist much). In make all, run stretch S4/S5 after synth.
+**Next step:** Phase 10 S1: restore build/stash/stretch_s3.json and cifar_model.json only when S3 is committed (regenerate them then); move build/s1 RTL into rtl/, tb_top params, make stretch-s1, regress, rerun make synth in background and compare N4/N8 with committed synth.json, commit phase 10.S1. Then S2, S3, S4, S5.
 **Open issues:** none
 
 ## Environment
@@ -68,8 +68,8 @@ Source of truth for where the work stands. Plan: `PROJECT_B_PLAN.md`. Decisions:
 - [x] acceptance: all three sizes have results (median Fmax N4 72.81, N8 68.68, N16 60.47 MHz; LUT4 6,015 / 13,211 / 67,911)
 
 ### Phase 9: Waveforms, diagrams, README
-- [ ] scripts/vcd_to_png.py, make waves -> docs/wave_systolic.png, docs/wave_control.png
-- [ ] README.md, scripts/make_results.py
+- [x] scripts/vcd_to_png.py, make waves -> docs/wave_systolic.png (94 KB), docs/wave_control.png (75 KB)
+- [x] README.md (3 Mermaid diagrams, dataflow, quantisation, verification ladder, limitations, reproduce), RESULTS.md, scripts/make_results.py (17 generated blocks, idempotent)
 
 ### Phase 10: Stretch goals
 - [ ] S1 hardware im2col + maxpool (scratch build/s1/ passes N4/8/16 2 images; scripts/stretch_s1.py, host/hw_im2col.py, model im2col/pool terms; tb_top must forward EN_HWIM2COL/PPU_STAGES)
