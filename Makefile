@@ -39,7 +39,8 @@ check-tools:
 
 # ------------------------------------------------------------------ ML
 train:
-	@echo "train: not implemented yet (phase 1)"; exit 1
+	@$(PY) ml/train.py --force $(FORCE)
+	@$(PY) -c "import json,sys; d=json.load(open('results/train_mnist.json')); print('train: test acc %.2f%%' % d['final_test_acc']); sys.exit(0 if d['pass'] else 1)"
 
 quant:
 	@echo "quant: not implemented yet (phase 2)"; exit 1

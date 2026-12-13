@@ -1,0 +1,45 @@
+{
+  "device": "mps",
+  "seed": 0,
+  "source": "shared checkpoint copied from ../riscv-pipeline/model/xqdot/checkpoints/mnist_fp32.pt (Project 2), kept as ml/checkpoints/mnist_fp32_shared.pt",
+  "shared_test_acc": 98.29,
+  "fallback": "4 more epochs at lr 5e-4 (Phase 1 acceptance fallback)",
+  "final_test_acc": 98.63,
+  "target": 98.5,
+  "pass": true,
+  "epochs": [
+    {
+      "stage": "shared",
+      "epoch": 0,
+      "test_acc": 98.29
+    },
+    {
+      "stage": "fallback",
+      "epoch": 1,
+      "lr": 0.0005,
+      "train_loss": 0.04988952653929591,
+      "test_acc": 98.23
+    },
+    {
+      "stage": "fallback",
+      "epoch": 2,
+      "lr": 0.0005,
+      "train_loss": 0.04672703471357624,
+      "test_acc": 98.5
+    },
+    {
+      "stage": "fallback",
+      "epoch": 3,
+      "lr": 0.0005,
+      "train_loss": 0.04426446351787696,
+      "test_acc": 98.6
+    },
+    {
+      "stage": "fallback",
+      "epoch": 4,
+      "lr": 0.0005,
+      "train_loss": 0.04136587141801914,
+      "test_acc": 98.63
+    }
+  ]
+}

@@ -2,8 +2,8 @@
 
 Source of truth for where the work stands. Plan: `PROJECT_B_PLAN.md`. Decisions: `DECISIONS.md`.
 
-**Current phase:** 1 (FP32 model)
-**Next step:** Phase 1 (check shared checkpoint in ../riscv-pipeline, else train)
+**Current phase:** 2 (quantisation and integer reference)
+**Next step:** write ml/quantize.py, ml/int_ref.py, ml/export.py
 **Open issues:** none
 
 ## Environment
@@ -20,9 +20,9 @@ Source of truth for where the work stands. Plan: `PROJECT_B_PLAN.md`. Decisions:
 - [x] acceptance: `make check-tools`, torch import
 
 ### Phase 1: FP32 model
-- [ ] ml/model.py, ml/train.py (seeded, MPS/CPU, results/train_mnist.json)
-- [ ] checkpoint ml/checkpoints/mnist_fp32.pt (shared from ../riscv-pipeline if present)
-- [ ] acceptance: test accuracy >= 98.5%
+- [x] ml/model.py, ml/train.py (seeded, MPS/CPU, results/train_mnist.json)
+- [x] checkpoint ml/checkpoints/mnist_fp32.pt (shared 98.29% + fallback fine-tune -> 98.63%)
+- [x] acceptance: test accuracy >= 98.5% (98.63%)
 
 ### Phase 2: Quantisation and integer reference
 - [ ] ml/quantize.py (calibration, per-channel scales, b_q, m/sh with asserts)
