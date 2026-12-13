@@ -2,8 +2,8 @@
 
 Source of truth for where the work stands. Plan: `PROJECT_B_PLAN.md`. Decisions: `DECISIONS.md`.
 
-**Current phase:** 7 (sweep and ablations)
-**Next step:** make sweep (N=4,8,16 + N=32 model only), ml/ablate.py
+**Current phase:** 8 (synthesis)
+**Next step:** syn/accel_wrap.v, Yosys+nextpnr ECP5 N=4,8,16 seeds 1-5, Yosys xc7; advisor before commit
 **Open issues:** none
 
 ## Environment
@@ -59,8 +59,8 @@ Source of truth for where the work stands. Plan: `PROJECT_B_PLAN.md`. Decisions:
 - [x] acceptance: max error 0.000% (exact) incl. PPU_STAGES=2
 
 ### Phase 7: Sweep and ablations
-- [ ] make sweep (N=4,8,16, N=32 model-only) -> results/sweep.json
-- [ ] ml/ablate.py: FP32, INT8 PTQ, INT8 QAT, INT4 PTQ/QAT, pruning 50/75/90 -> results/ablation.json
+- [x] make sweep (N=4,8,16, N=32 model-only) -> results/sweep.json
+- [x] ml/ablate.py: FP32, INT8 PTQ, INT8 QAT, INT4 PTQ/QAT, pruning 50/75/90 -> results/ablation.json
 
 ### Phase 8: Synthesis
 - [ ] syn/accel_wrap.v, ECP5 (5 seeds) and xc7 for N=4,8,16

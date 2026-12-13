@@ -1,0 +1,232 @@
+{
+ "test_images": 10000,
+ "fp32_test_acc": 98.63,
+ "calibration": "first 1,000 training images, P99.99 |post-ReLU conv output|",
+ "rows": [
+  {
+   "name": "FP32",
+   "weights": "fp32",
+   "acts": "fp32",
+   "test_acc": 98.63
+  },
+  {
+   "name": "INT8 PTQ",
+   "weights": "int8 [-127, 127]",
+   "acts": "int8",
+   "test_acc": 98.45,
+   "drop": 0.1799999999999926,
+   "integer_only": true
+  },
+  {
+   "name": "INT8 QAT",
+   "weights": "int8 [-127, 127]",
+   "acts": "int8",
+   "test_acc": 98.49,
+   "drop": 0.14000000000000057,
+   "integer_only": true,
+   "fakequant_test_acc": 98.69,
+   "qat": "2 epochs, Adam lr 1e-4, activation scales fixed from FP32 PTQ",
+   "log": [
+    {
+     "epoch": 1,
+     "lr": 0.0001,
+     "fakequant_test_acc": 98.75
+    },
+    {
+     "epoch": 2,
+     "lr": 0.0001,
+     "fakequant_test_acc": 98.69
+    }
+   ],
+   "cached": true
+  },
+  {
+   "name": "INT4 PTQ",
+   "weights": "int4 [-7, 7]",
+   "acts": "int8",
+   "test_acc": 98.11999999999999,
+   "drop": 0.5100000000000051,
+   "integer_only": true
+  },
+  {
+   "name": "INT4 QAT",
+   "weights": "int4 [-7, 7]",
+   "acts": "int8",
+   "test_acc": 98.21,
+   "drop": 0.4200000000000017,
+   "integer_only": true,
+   "fakequant_test_acc": 98.37,
+   "qat": "2 epochs, Adam lr 1e-4, activation scales fixed from FP32 PTQ",
+   "log": [
+    {
+     "epoch": 1,
+     "lr": 0.0001,
+     "fakequant_test_acc": 98.64
+    },
+    {
+     "epoch": 2,
+     "lr": 0.0001,
+     "fakequant_test_acc": 98.37
+    }
+   ],
+   "cached": true
+  },
+  {
+   "name": "Pruned 50% + INT8 PTQ",
+   "weights": "int8",
+   "acts": "int8",
+   "test_acc": 98.45,
+   "drop": 0.1799999999999926,
+   "integer_only": true
+  },
+  {
+   "name": "Pruned 75% + INT8 PTQ",
+   "weights": "int8",
+   "acts": "int8",
+   "test_acc": 97.33000000000001,
+   "drop": 1.299999999999983,
+   "integer_only": true
+  },
+  {
+   "name": "Pruned 90% + INT8 PTQ",
+   "weights": "int8",
+   "acts": "int8",
+   "test_acc": 88.26,
+   "drop": 10.36999999999999,
+   "integer_only": true
+  }
+ ],
+ "pruning": [
+  {
+   "sparsity_target": 50,
+   "fp32_finetuned_acc": 98.52,
+   "int8_ptq_acc": 98.45,
+   "drop_vs_fp32_baseline": 0.1799999999999926,
+   "global_int8_zero_fraction": 0.5,
+   "layers": [
+    {
+     "name": "conv1",
+     "weights": 72,
+     "int8_zero_weights": 9,
+     "zero_fraction": 0.125,
+     "mask_zero_fraction": 0.125,
+     "macs": 48672,
+     "potential_macs_skipped": 6084
+    },
+    {
+     "name": "conv2",
+     "weights": 1152,
+     "int8_zero_weights": 374,
+     "zero_fraction": 0.3246527777777778,
+     "mask_zero_fraction": 0.3246527910232544,
+     "macs": 139392,
+     "potential_macs_skipped": 45254
+    },
+    {
+     "name": "fc",
+     "weights": 4000,
+     "int8_zero_weights": 2229,
+     "zero_fraction": 0.55725,
+     "mask_zero_fraction": 0.5572500228881836,
+     "macs": 4000,
+     "potential_macs_skipped": 2229
+    }
+   ],
+   "macs_per_inference": 192064,
+   "potential_macs_skipped": 53567,
+   "potential_mac_reduction": 0.2789018243918694,
+   "label": "potential; hardware does not skip zeros",
+   "integer_only": true,
+   "cached": true,
+   "method": "global magnitude, 1 masked fine-tune epoch (Adam lr 5e-4), activation scales recalibrated, INT8 PTQ"
+  },
+  {
+   "sparsity_target": 75,
+   "fp32_finetuned_acc": 97.54,
+   "int8_ptq_acc": 97.33000000000001,
+   "drop_vs_fp32_baseline": 1.299999999999983,
+   "global_int8_zero_fraction": 0.75,
+   "layers": [
+    {
+     "name": "conv1",
+     "weights": 72,
+     "int8_zero_weights": 13,
+     "zero_fraction": 0.18055555555555555,
+     "mask_zero_fraction": 0.1805555820465088,
+     "macs": 48672,
+     "potential_macs_skipped": 8788
+    },
+    {
+     "name": "conv2",
+     "weights": 1152,
+     "int8_zero_weights": 646,
+     "zero_fraction": 0.5607638888888888,
+     "mask_zero_fraction": 0.5607638955116272,
+     "macs": 139392,
+     "potential_macs_skipped": 78166
+    },
+    {
+     "name": "fc",
+     "weights": 4000,
+     "int8_zero_weights": 3259,
+     "zero_fraction": 0.81475,
+     "mask_zero_fraction": 0.8147500157356262,
+     "macs": 4000,
+     "potential_macs_skipped": 3259
+    }
+   ],
+   "macs_per_inference": 192064,
+   "potential_macs_skipped": 90213,
+   "potential_mac_reduction": 0.46970280739753417,
+   "label": "potential; hardware does not skip zeros",
+   "integer_only": true,
+   "cached": true,
+   "method": "global magnitude, 1 masked fine-tune epoch (Adam lr 5e-4), activation scales recalibrated, INT8 PTQ"
+  },
+  {
+   "sparsity_target": 90,
+   "fp32_finetuned_acc": 89.1,
+   "int8_ptq_acc": 88.26,
+   "drop_vs_fp32_baseline": 10.36999999999999,
+   "global_int8_zero_fraction": 0.9000765696784073,
+   "layers": [
+    {
+     "name": "conv1",
+     "weights": 72,
+     "int8_zero_weights": 22,
+     "zero_fraction": 0.3055555555555556,
+     "mask_zero_fraction": 0.3055555820465088,
+     "macs": 48672,
+     "potential_macs_skipped": 14872
+    },
+    {
+     "name": "conv2",
+     "weights": 1152,
+     "int8_zero_weights": 917,
+     "zero_fraction": 0.7960069444444444,
+     "mask_zero_fraction": 0.7960069179534912,
+     "macs": 139392,
+     "potential_macs_skipped": 110957
+    },
+    {
+     "name": "fc",
+     "weights": 4000,
+     "int8_zero_weights": 3763,
+     "zero_fraction": 0.94075,
+     "mask_zero_fraction": 0.940750002861023,
+     "macs": 4000,
+     "potential_macs_skipped": 3763
+    }
+   ],
+   "macs_per_inference": 192064,
+   "potential_macs_skipped": 129592,
+   "potential_mac_reduction": 0.6747334221926025,
+   "label": "potential; hardware does not skip zeros",
+   "integer_only": true,
+   "cached": true,
+   "method": "global magnitude, 1 masked fine-tune epoch (Adam lr 5e-4), activation scales recalibrated, INT8 PTQ"
+  }
+ ],
+ "device_for_training": "mps",
+ "complete": true
+}

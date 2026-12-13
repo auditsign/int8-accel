@@ -49,8 +49,9 @@ quant: $(BUILD)/export/mnist_int8.npz
 $(BUILD)/export/mnist_int8.npz: ml/checkpoints/mnist_fp32.pt ml/quantize.py ml/int_ref.py ml/export.py ml/qat.py
 	@$(PY) ml/export.py
 
-ablate:
-	@echo "ablate: not implemented yet (phase 7)"; exit 1
+# Precision and pruning ablations (full MNIST test set, integer-only for every quantised row).
+ablate: $(BUILD)/export/mnist_int8.npz
+	@$(PY) ml/ablate.py --force $(FORCE)
 
 # ------------------------------------------------------------------ RTL
 RTL := $(sort $(wildcard rtl/*.v))
@@ -136,8 +137,9 @@ net: $(BUILD)/export/mnist_int8.npz
 model-check: $(BUILD)/export/mnist_int8.npz
 	@$(PY) scripts/model_check.py
 
-sweep:
-	@echo "sweep: not implemented yet (phase 7)"; exit 1
+# Array-size sweep: RTL for N = 4, 8, 16 (bit-exact, equal to Phase 5), model only for N = 32.
+sweep: $(BUILD)/export/mnist_int8.npz
+	@$(PY) scripts/run_sweep.py
 
 synth:
 	@echo "synth: not implemented yet (phase 8)"; exit 1
