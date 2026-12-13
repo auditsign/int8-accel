@@ -1,0 +1,10 @@
+# Generated output, datasets and local toolchains (Project B)
+build/
+data/
+tools/
+.venv/
+obj_dir/
+*.vcd
+*.fst
+__pycache__/
+.DS_Store

@@ -1,0 +1,61 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(bash scripts/setup_macos.sh)",
+      "Bash(make)",
+      "Bash(make *)",
+      "Bash(git init)",
+      "Bash(git init *)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git status)",
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(git show *)",
+      "Bash(git revert *)",
+      "Bash(git config user.name *)",
+      "Bash(git config user.email *)",
+      "Bash(tools/oss-cad-suite/bin/*)",
+      "Bash(.venv/bin/python ml/*)",
+      "Bash(.venv/bin/python scripts/*)",
+      "Bash(.venv/bin/python host/*)",
+      "Bash(.venv/bin/python model/*)",
+      "Bash(.venv/bin/python -c *)",
+      "Bash(tools/uv/uv pip install --python .venv/bin/python *)",
+      "Bash(tools/uv/uv pip list --python .venv/bin/python)",
+      "Bash(clang++ *)",
+      "Bash(sysctl -n hw.ncpu)",
+      "Bash(du -sh *)",
+      "Bash(git tag)",
+      "Bash(git tag -l *)",
+      "Bash(git tag project-b-final)",
+      "Bash(git tag project-1-final)",
+      "Bash(git tag project-3-final)",
+      "Bash(git tag project-4-final)"
+    ],
+    "deny": [
+      "Bash(sudo *)",
+      "Bash(brew *)",
+      "Bash(git push *)",
+      "Bash(git reset --hard *)",
+      "Bash(git clean *)",
+      "Bash(git config --global *)",
+      "Bash(rm -rf ~*)",
+      "Bash(rm -rf /*)",
+      "Bash(rm -rf data*)",
+      "Bash(rm -rf ml/checkpoints*)",
+      "Read(~/.ssh/**)",
+      "Read(~/.aws/**)",
+      "Read(~/.config/gh/**)",
+      "Bash(git tag -d *)",
+      "Bash(git tag -f *)",
+      "Bash(rm -rf ../*)",
+      "Bash(rm -rf ml/vit/checkpoints*)",
+      "Edit(../riscv-pipeline/**)"
+    ],
+    "additionalDirectories": [
+      "../riscv-pipeline"
+    ]
+  }
+}

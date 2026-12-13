@@ -1,0 +1,80 @@
+# Progress: Project B (INT8 systolic-array CNN accelerator)
+
+Source of truth for where the work stands. Plan: `PROJECT_B_PLAN.md`. Decisions: `DECISIONS.md`.
+
+**Current phase:** 1 (FP32 model)
+**Next step:** Phase 1 (check shared checkpoint in ../riscv-pipeline, else train)
+**Open issues:** none
+
+## Environment
+- Intel Mac x86_64, 16 cores; Python 3.12.16, torch 2.2.2, torchvision 0.17.2, numpy 1.26.4
+- Yosys 0.71+211, nextpnr-0.11.1-146, Icarus 14.0 (devel), Verilator 5.055 devel (OSS CAD Suite linked from ../riscv-pipeline)
+
+## Checklist
+
+### Phase 0: Bootstrap
+- [x] `bash scripts/setup_macos.sh`
+- [x] `git init`
+- [x] layout from section 3, Makefile with every section 5 target (stubs exit 1)
+- [x] PROGRESS.md, DECISIONS.md
+- [x] acceptance: `make check-tools`, torch import
+
+### Phase 1: FP32 model
+- [ ] ml/model.py, ml/train.py (seeded, MPS/CPU, results/train_mnist.json)
+- [ ] checkpoint ml/checkpoints/mnist_fp32.pt (shared from ../riscv-pipeline if present)
+- [ ] acceptance: test accuracy >= 98.5%
+
+### Phase 2: Quantisation and integer reference
+- [ ] ml/quantize.py (calibration, per-channel scales, b_q, m/sh with asserts)
+- [ ] ml/int_ref.py (gemm, requant, layer_params, run_network; int64)
+- [ ] evaluate on 10,000 images: FP32, INT8, agreement with fake-quant
+- [ ] QAT if drop > 0.5 points
+- [ ] ml/export.py -> build/export/mnist_int8.npz, results/quant_mnist.json
+- [ ] requant self-test, 100,000 vectors + extremes
+- [ ] acceptance: INT8 within 0.5 points of FP32; self-test passes
+
+### Phase 3: RTL building blocks
+- [ ] pe_mul.v, pe.v, ppu.v, sram_sp.v, buffers.v, accel_defines.vh
+- [ ] unit TBs: pe_mul exhaustive, PE 10,000 seqs + wrap note + overflow bound per layer, PPU 100,000 vectors, SRAM
+- [ ] acceptance: make unit, make lint clean
+
+### Phase 4: Systolic GEMM engine, controller, registers
+- [ ] systolic_array.v, controller.v, regs.v, accel_top.v
+- [ ] tb/verilator/sim_main.cpp, tb/tb_top.sv, host/driver.py, scripts/compare.py
+- [ ] scripts/gen_gemm_tests.py
+- [ ] acceptance: make gemm COUNT=300 for N=4,8,16; Icarus == Verilator on 20; lint clean
+
+### Phase 5: Whole-network inference
+- [ ] host/im2col.py, host/tiling.py, host/run_network.py
+- [ ] layer-by-layer bit-exact
+- [ ] make net N_ARR=8 IMAGES=200 -> results/net_N8.json; N=4,16 IMAGES=50
+- [ ] acceptance: 200/200 N8, 50/50 N4 and N16
+
+### Phase 6: Analytical model
+- [ ] model/cycle_model.py (closed form, bytes, utilisation)
+- [ ] make model-check -> results/model_check.json
+- [ ] acceptance: max error <= 2% (target 0)
+
+### Phase 7: Sweep and ablations
+- [ ] make sweep (N=4,8,16, N=32 model-only) -> results/sweep.json
+- [ ] ml/ablate.py: FP32, INT8 PTQ, INT8 QAT, INT4 PTQ/QAT, pruning 50/75/90 -> results/ablation.json
+
+### Phase 8: Synthesis
+- [ ] syn/accel_wrap.v, ECP5 (5 seeds) and xc7 for N=4,8,16
+- [ ] derived GOPS, inf/s, GOPS per kLUT -> results/synth.json, results/synth_logs/
+
+### Phase 9: Waveforms, diagrams, README
+- [ ] scripts/vcd_to_png.py, make waves -> docs/wave_systolic.png, docs/wave_control.png
+- [ ] README.md, scripts/make_results.py
+
+### Phase 10: Stretch goals
+- [ ] S1 hardware im2col + maxpool
+- [ ] S2 double buffering
+- [ ] S3 CIFAR-10
+- [ ] S4 weight-stationary variant
+- [ ] S5 comparison with Project A
+
+### Phase 11: Final report
+- [ ] make clean && make all
+- [ ] RESULTS.md complete, resume bullets, push commands
+- [ ] tag project-b-final
