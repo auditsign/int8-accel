@@ -2,8 +2,8 @@
 
 Source of truth for where the work stands. Plan: `PROJECT_B_PLAN.md`. Decisions: `DECISIONS.md`.
 
-**Current phase:** 4 (systolic GEMM engine)
-**Next step:** systolic_array.v, feed_a.v, feed_b.v, c_writer.v, controller.v, regs.v, accel_top.v, harnesses, driver, gen_gemm_tests, compare (design in docs/design_notes.md)
+**Current phase:** 5 (whole-network inference)
+**Next step:** fix results/ overwrite by regressions (make regress), then im2col, tiling, run_network
 **Open issues:** none
 
 ## Environment
@@ -39,10 +39,10 @@ Source of truth for where the work stands. Plan: `PROJECT_B_PLAN.md`. Decisions:
 - [x] acceptance: make unit, make lint clean
 
 ### Phase 4: Systolic GEMM engine, controller, registers
-- [ ] systolic_array.v, controller.v, regs.v, accel_top.v
-- [ ] tb/verilator/sim_main.cpp, tb/tb_top.sv, host/driver.py, scripts/compare.py
-- [ ] scripts/gen_gemm_tests.py
-- [ ] acceptance: make gemm COUNT=300 for N=4,8,16; Icarus == Verilator on 20; lint clean
+- [x] systolic_array.v, controller.v, regs.v, accel_top.v (+ feed_a.v, feed_b.v, c_writer.v)
+- [x] tb/verilator/sim_main.cpp, tb/tb_top.sv, host/driver.py, scripts/compare.py, scripts/test_regs.py
+- [x] scripts/gen_gemm_tests.py, scripts/run_gemm_tests.py
+- [x] acceptance: make gemm COUNT=300 for N=4,8,16 (300/300 each); make xcheck 20/20 each; lint clean
 
 ### Phase 5: Whole-network inference
 - [ ] host/im2col.py, host/tiling.py, host/run_network.py

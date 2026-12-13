@@ -1,0 +1,152 @@
+`default_nettype none
+`include "accel_defines.vh"
+// accel_top - INT8 output-stationary systolic GEMM accelerator (PROJECT_B_PLAN.md section 2.3).
+//
+// Host bus: one 32-bit word per access, byte address bus_addr[17:0]; read data arrives with
+// bus_rvalid one cycle after bus_re. Address map:
+//   0x00000-0x000FF registers | 0x10000 A buffer | 0x20000 B buffer | 0x30000 C buffer |
+//   0x38000 P buffer
+// The host must not access the buffers while STATUS.BUSY is set (the engine owns them).
+module accel_top #(
+    parameter N_ARR      = 8,
+    parameter PPU_STAGES = 3,
+    parameter A_BYTES    = 16384,
+    parameter B_BYTES    = 16384,
+    parameter C_BYTES    = 16384,
+    parameter P_CH       = 256
+) (
+    input  wire        clk,
+    input  wire        rst,
+    input  wire [17:0] bus_addr,
+    input  wire [31:0] bus_wdata,
+    input  wire        bus_we,
+    input  wire        bus_re,
+    output wire [31:0] bus_rdata,
+    output reg         bus_rvalid,
+    output wire        irq_done
+);
+    localparam NB     = N_ARR / 4;
+    localparam ABW    = $clog2(A_BYTES / 4 / NB);
+    localparam BBW    = $clog2(B_BYTES / 4 / NB);
+    localparam CBW    = $clog2(C_BYTES / 4 / NB);
+    localparam PBW    = $clog2(P_CH * 2);
+    localparam LANE_W = (N_ARR > 1) ? $clog2(N_ARR) : 1;
+
+    // ---------------------------------------------------------------- bus decode
+    wire [1:0] rgn    = bus_addr[17:16];
+    wire       is_reg = (rgn == `RGN_REG);
+    wire       is_buf = !is_reg;
+    // buffer select: 0 A, 1 B, 2 C, 3 P
+    wire [1:0] hbuf   = (rgn == `RGN_A) ? 2'd0 : (rgn == `RGN_B) ? 2'd1 : (bus_addr[15] ? 2'd3 : 2'd2);
+    wire [13:0] hword = (rgn == `RGN_CP) ? {1'b0, bus_addr[14:2]} : bus_addr[15:2];
+
+    reg rd_is_reg;
+    always @(posedge clk) begin
+        if (rst) begin
+            bus_rvalid <= 1'b0;
+            rd_is_reg  <= 1'b0;
+        end else begin
+            bus_rvalid <= bus_re;
+            if (bus_re)
+                rd_is_reg <= is_reg;
+        end
+    end
+
+    // ---------------------------------------------------------------- registers
+    wire        start, soft_rst, busy, done_pulse;
+    wire [31:0] perf_cycles, perf_mac, perf_stalls, reg_rdata, buf_rdata;
+    wire [15:0] dim_m, dim_n, dim_k, a_base, b_base, c_base, p_base;
+    wire        relu, raw;
+
+    regs #(.N_ARR(N_ARR)) u_regs (
+        .clk(clk), .rst(rst),
+        .wr(bus_we && is_reg), .rd(bus_re && is_reg), .addr(bus_addr[7:0]),
+        .wdata(bus_wdata), .rdata(reg_rdata),
+        .start(start), .soft_rst(soft_rst), .busy(busy), .done_set(done_pulse),
+        .perf_cycles(perf_cycles), .perf_mac(perf_mac), .perf_stalls(perf_stalls),
+        .dim_m(dim_m), .dim_n(dim_n), .dim_k(dim_k),
+        .a_base(a_base), .b_base(b_base), .c_base(c_base), .p_base(p_base),
+        .relu(relu), .raw(raw), .irq_done(irq_done)
+    );
+
+    assign bus_rdata = rd_is_reg ? reg_rdata : buf_rdata;
+
+    // SOFT_RESET resets the engine (not the buffers or the configuration registers).
+    wire erst = rst || soft_rst;
+
+    // ---------------------------------------------------------------- controller
+    wire              p_en, prm_we, prm_sel, cfg_load, tile_clr, a_run, b_issue;
+    wire              arr_shift, ppu_valid, ppu_relu, ppu_raw;
+    wire [PBW-1:0]    p_addr;
+    wire [31:0]       p_rdata, prm_data;
+    wire [LANE_W-1:0] prm_lane;
+    wire [15:0]       kw, a_tptr, b_tptr, nb_row, c_tptr, c_stride;
+    wire [7:0]        m_t, n_t;
+
+    controller #(.N_ARR(N_ARR), .PPU_STAGES(PPU_STAGES), .PBW(PBW)) u_ctrl (
+        .clk(clk), .rst(erst), .start(start),
+        .dim_m(dim_m), .dim_n(dim_n), .dim_k(dim_k),
+        .a_base(a_base), .b_base(b_base), .c_base(c_base), .p_base(p_base),
+        .relu(relu), .raw(raw), .busy(busy), .done_pulse(done_pulse),
+        .perf_cycles(perf_cycles), .perf_mac(perf_mac), .perf_stalls(perf_stalls),
+        .p_en(p_en), .p_addr(p_addr), .p_rdata(p_rdata),
+        .prm_we(prm_we), .prm_lane(prm_lane), .prm_sel(prm_sel), .prm_data(prm_data),
+        .cfg_load(cfg_load), .tile_clr(tile_clr), .a_run(a_run), .kw(kw), .a_tptr(a_tptr),
+        .m_t(m_t), .b_issue(b_issue), .b_tptr(b_tptr), .nb_row(nb_row), .n_t(n_t),
+        .arr_shift(arr_shift), .ppu_valid(ppu_valid), .ppu_relu(ppu_relu), .ppu_raw(ppu_raw),
+        .c_tptr(c_tptr), .c_stride(c_stride)
+    );
+
+    // ---------------------------------------------------------------- buffers
+    wire [NB-1:0]     a_en, b_en, c_we;
+    wire [NB*ABW-1:0] a_addr;
+    wire [NB*BBW-1:0] b_addr;
+    wire [NB*CBW-1:0] c_addr;
+    wire [NB*32-1:0]  a_rdata, b_rdata, c_wdata;
+
+    buffers #(.N_ARR(N_ARR), .A_BYTES(A_BYTES), .B_BYTES(B_BYTES), .C_BYTES(C_BYTES),
+              .P_CH(P_CH)) u_buf (
+        .clk(clk), .rst(rst),
+        .h_en((bus_we || bus_re) && is_buf), .h_we(bus_we), .h_buf(hbuf), .h_word(hword),
+        .h_wdata(bus_wdata), .h_rdata(buf_rdata), .eng(busy),
+        .a_en(a_en), .a_addr(a_addr), .a_rdata(a_rdata),
+        .b_en(b_en), .b_addr(b_addr), .b_rdata(b_rdata),
+        .c_we(c_we), .c_addr(c_addr), .c_wdata(c_wdata),
+        .p_en(p_en), .p_addr(p_addr), .p_rdata(p_rdata)
+    );
+
+    // ---------------------------------------------------------------- datapath
+    wire [N_ARR*8-1:0]  a_row, b_vec;
+    wire [N_ARR*32-1:0] acc_top, ppu_y;
+    wire                ppu_out_valid;
+
+    feed_a #(.N_ARR(N_ARR), .ABW(ABW)) u_fa (
+        .clk(clk), .rst(erst), .cfg_load(cfg_load), .kw(kw), .clr(tile_clr), .run(a_run),
+        .rb0(a_tptr), .m_t(m_t), .bank_en(a_en), .bank_addr(a_addr), .bank_rdata(a_rdata),
+        .a_row(a_row)
+    );
+
+    feed_b #(.N_ARR(N_ARR), .BBW(BBW)) u_fb (
+        .clk(clk), .rst(erst), .clr(tile_clr), .bbase(b_tptr), .nb_row(nb_row),
+        .issue(b_issue), .n_t(n_t), .bank_en(b_en), .bank_addr(b_addr), .bank_rdata(b_rdata),
+        .b_vec(b_vec)
+    );
+
+    systolic_array #(.N_ARR(N_ARR)) u_arr (
+        .clk(clk), .rst(erst), .clr(tile_clr), .shift(arr_shift),
+        .a_left(a_row), .b_top(b_vec), .acc_top(acc_top)
+    );
+
+    ppu #(.N_ARR(N_ARR), .PPU_STAGES(PPU_STAGES)) u_ppu (
+        .clk(clk), .rst(erst), .prm_we(prm_we), .prm_lane(prm_lane), .prm_sel(prm_sel),
+        .prm_data(prm_data), .in_valid(ppu_valid), .in_relu(ppu_relu), .in_raw(ppu_raw),
+        .in_acc(acc_top), .out_valid(ppu_out_valid), .out_y(ppu_y)
+    );
+
+    c_writer #(.N_ARR(N_ARR), .CBW(CBW)) u_cw (
+        .clk(clk), .rst(erst), .clr(tile_clr), .c_tile_base(c_tptr), .c_stride(c_stride),
+        .raw(ppu_raw), .n_t(n_t), .in_valid(ppu_out_valid), .in_y(ppu_y),
+        .bank_we(c_we), .bank_addr(c_addr), .bank_wdata(c_wdata)
+    );
+endmodule
+`default_nettype wire

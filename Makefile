@@ -15,7 +15,7 @@ JOBS   := $(shell sysctl -n hw.ncpu)
 
 BUILD := build
 
-.PHONY: all check-tools train quant lint unit gemm net model-check sweep ablate \
+.PHONY: all check-tools train quant lint unit gemm xcheck net model-check sweep ablate \
         synth waves results clean help
 
 help:
@@ -87,8 +87,42 @@ unit: $(BUILD)/export/mnist_int8.npz
 	@$(IVERILOG) -o $(UB)/tb_sram.vvp tb/unit/tb_sram.sv rtl/sram_sp.v >> $(UB)/build.log 2>&1 && vvp -n $(UB)/tb_sram.vvp > $(UB)/tb_sram.log 2>&1 && tail -n 1 $(UB)/tb_sram.log
 	@$(PY) scripts/check_unit.py
 
-gemm:
-	@echo "gemm: not implemented yet (phase 4)"; exit 1
+# ------------------------------------------------------------------ simulators
+# The driver calls these with SIM_TAG (build directory name) and SIM_PARAMS (extra parameters).
+SIM_TAG    ?= N$(N_ARR)
+SIM_PARAMS ?=
+TRACE      ?= 0
+VL_DIR     := $(BUILD)/verilator/$(SIM_TAG)
+IV_DIR     := $(BUILD)/icarus/$(SIM_TAG)
+VL_FLAGS   := --cc --exe --build -O3 --x-assign fast --x-initial fast -Irtl --top-module accel_top \
+              -GN_ARR=$(N_ARR) $(SIM_PARAMS) $(if $(filter 1,$(TRACE)),--trace) \
+              -CFLAGS -O2 -j $(JOBS) -Mdir $(VL_DIR) -o Vaccel_top
+
+.PHONY: verilator-bin icarus-bin
+verilator-bin: $(VL_DIR)/Vaccel_top
+$(VL_DIR)/Vaccel_top: $(RTL) rtl/accel_defines.vh tb/verilator/sim_main.cpp
+	@mkdir -p $(VL_DIR)
+	@verilator $(VL_FLAGS) $(RTL) tb/verilator/sim_main.cpp > $(VL_DIR)/build.log 2>&1 \
+	  || { echo "verilator build failed, see $(VL_DIR)/build.log"; exit 1; }
+
+icarus-bin: $(IV_DIR)/tb_top.vvp
+$(IV_DIR)/tb_top.vvp: $(RTL) rtl/accel_defines.vh tb/tb_top.sv
+	@mkdir -p $(IV_DIR)
+	@$(IVERILOG) -Ptb_top.N_ARR=$(N_ARR) $(SIM_PARAMS) -o $@ tb/tb_top.sv $(RTL) > $(IV_DIR)/build.log 2>&1 \
+	  || { echo "icarus build failed, see $(IV_DIR)/build.log"; exit 1; }
+
+# ------------------------------------------------------------------ GEMM tests
+gemm: $(BUILD)/export/mnist_int8.npz
+	@$(PY) scripts/test_regs.py --n-arr $(N_ARR)
+	@$(PY) scripts/gen_gemm_tests.py --n-arr $(N_ARR) --count $(COUNT) --seed $(SEED)
+	@$(PY) scripts/run_gemm_tests.py --n-arr $(N_ARR)
+	@$(PY) scripts/compare.py gemm --n-arr $(N_ARR)
+
+# Icarus vs Verilator on the first XCOUNT tests of the last `make gemm` (C and PERF identical).
+XCOUNT ?= 20
+xcheck:
+	@$(PY) scripts/run_gemm_tests.py --n-arr $(N_ARR) --sim icarus --subset $(XCOUNT)
+	@$(PY) scripts/compare.py xcheck --n-arr $(N_ARR)
 
 net:
 	@echo "net: not implemented yet (phase 5)"; exit 1

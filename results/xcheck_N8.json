@@ -1,0 +1,147 @@
+{
+ "n_arr": 8,
+ "count": 20,
+ "pass": true,
+ "cases": [
+  {
+   "tag": "t0",
+   "same_C": true,
+   "same_perf": true,
+   "icarus": "RESULT PASS",
+   "verilator": "RESULT PASS"
+  },
+  {
+   "tag": "t1",
+   "same_C": true,
+   "same_perf": true,
+   "icarus": "RESULT PASS",
+   "verilator": "RESULT PASS"
+  },
+  {
+   "tag": "t2",
+   "same_C": true,
+   "same_perf": true,
+   "icarus": "RESULT PASS",
+   "verilator": "RESULT PASS"
+  },
+  {
+   "tag": "t3",
+   "same_C": true,
+   "same_perf": true,
+   "icarus": "RESULT PASS",
+   "verilator": "RESULT PASS"
+  },
+  {
+   "tag": "t4",
+   "same_C": true,
+   "same_perf": true,
+   "icarus": "RESULT PASS",
+   "verilator": "RESULT PASS"
+  },
+  {
+   "tag": "t5",
+   "same_C": true,
+   "same_perf": true,
+   "icarus": "RESULT PASS",
+   "verilator": "RESULT PASS"
+  },
+  {
+   "tag": "t6",
+   "same_C": true,
+   "same_perf": true,
+   "icarus": "RESULT PASS",
+   "verilator": "RESULT PASS"
+  },
+  {
+   "tag": "t7",
+   "same_C": true,
+   "same_perf": true,
+   "icarus": "RESULT PASS",
+   "verilator": "RESULT PASS"
+  },
+  {
+   "tag": "t8",
+   "same_C": true,
+   "same_perf": true,
+   "icarus": "RESULT PASS",
+   "verilator": "RESULT PASS"
+  },
+  {
+   "tag": "t9",
+   "same_C": true,
+   "same_perf": true,
+   "icarus": "RESULT PASS",
+   "verilator": "RESULT PASS"
+  },
+  {
+   "tag": "t10",
+   "same_C": true,
+   "same_perf": true,
+   "icarus": "RESULT PASS",
+   "verilator": "RESULT PASS"
+  },
+  {
+   "tag": "t11",
+   "same_C": true,
+   "same_perf": true,
+   "icarus": "RESULT PASS",
+   "verilator": "RESULT PASS"
+  },
+  {
+   "tag": "t12",
+   "same_C": true,
+   "same_perf": true,
+   "icarus": "RESULT PASS",
+   "verilator": "RESULT PASS"
+  },
+  {
+   "tag": "t13",
+   "same_C": true,
+   "same_perf": true,
+   "icarus": "RESULT PASS",
+   "verilator": "RESULT PASS"
+  },
+  {
+   "tag": "t14",
+   "same_C": true,
+   "same_perf": true,
+   "icarus": "RESULT PASS",
+   "verilator": "RESULT PASS"
+  },
+  {
+   "tag": "t15",
+   "same_C": true,
+   "same_perf": true,
+   "icarus": "RESULT PASS",
+   "verilator": "RESULT PASS"
+  },
+  {
+   "tag": "t16",
+   "same_C": true,
+   "same_perf": true,
+   "icarus": "RESULT PASS",
+   "verilator": "RESULT PASS"
+  },
+  {
+   "tag": "t17",
+   "same_C": true,
+   "same_perf": true,
+   "icarus": "RESULT PASS",
+   "verilator": "RESULT PASS"
+  },
+  {
+   "tag": "t18",
+   "same_C": true,
+   "same_perf": true,
+   "icarus": "RESULT PASS",
+   "verilator": "RESULT PASS"
+  },
+  {
+   "tag": "t19",
+   "same_C": true,
+   "same_perf": true,
+   "icarus": "RESULT PASS",
+   "verilator": "RESULT PASS"
+  }
+ ]
+}
