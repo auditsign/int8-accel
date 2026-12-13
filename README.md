@@ -13,7 +13,7 @@ nextpnr post-route estimate; xc7 figures are Yosys synthesis estimates. There ar
 <!-- BEGIN:headline -->
 - **Accuracy (full MNIST test set):** FP32 98.63%; INT8 integer-only 98.45% (0.18 points below FP32), computed by the integer reference `ml/int_ref.py`, which the RTL matches bit for bit on every simulated image.
 - **Bit-exact:** 200/200 full MNIST inferences at N_ARR = 8 (every layer's A, C and pooled output), 50/50 at N_ARR = 4 and 50/50 at N_ARR = 16; 300/300, 300/300, 300/300 random GEMMs at N_ARR = 4, 8, 16.
-- **Performance at N_ARR = 8:** 7,451 accelerator cycles per inference, MAC utilisation 40.2%; 3.54 GOPS achieved (peak 8.79 GOPS) at the median post-route Fmax of 68.6 MHz (nextpnr estimate, ECP5-85F, 5 seeds); 9,218 inferences/s (accelerator compute only, host im2col and pooling not included).
+- **Performance at N_ARR = 8:** 7,451 accelerator cycles per inference, MAC utilisation 40.2%; 3.39 GOPS achieved (peak 8.41 GOPS) at the median post-route Fmax of 65.7 MHz (nextpnr estimate, ECP5-85F, 5 seeds); 8,828 inferences/s (accelerator compute only, host im2col and pooling not included).
 - **Analytical cycle model:** max error 0.000% against the RTL over 300 + 300 + 300 GEMMs and every network layer at three array sizes.
 <!-- END:headline -->
 
@@ -212,30 +212,30 @@ im2col inflation = A bytes loaded (including K padded to a multiple of 4) / byte
 
 | Array | LUT4 | Flip-flops | DSP (MULT18X18D) | EBR | Multipliers | Fmax median (MHz) | Fmax best (MHz) |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 4x4 | 6,015 | 2,793 | 26 | 25 | DSP (MULT18X18D) | 72.8 | 75.1 |
-| 8x8 | 13,211 | 7,104 | 85 | 25 | DSP (MULT18X18D) | 68.6 | 71.5 |
-| 16x16 | 67,911 | 22,235 | 32 | 25 | PE multipliers in LUTs (Booth), PPU multipliers on MULT18X18D (syn/ecp5_hybrid.ys) | 60.4 | 64.7 |
+| 4x4 | 5,956 | 2,793 | 26 | 25 | DSP (MULT18X18D) | 73.7 | 74.9 |
+| 8x8 | 13,328 | 7,104 | 85 | 25 | DSP (MULT18X18D) | 65.7 | 67.6 |
+| 16x16 | 68,347 | 22,235 | 32 | 25 | PE multipliers in LUTs (Booth), PPU multipliers on MULT18X18D (syn/ecp5_hybrid.ys) | 58.8 | 60.3 |
 
 - N_ARR = 16: default mapping needs 300 MULT18X18D, more than the 156 of the LFE5U-85F: resynthesised with syn/ecp5_hybrid.ys (PPU multipliers on DSPs, the 8x8 PE multipliers in LUTs, Yosys 'booth' pass)
-- N_ARR = 4 critical path (seed 1): `u_top.u_ppu.g_lane[0].sh_in_TRELLIS_FF_Q_2` to `u_top.ppu_y_TRELLIS_FF_Q_101`
-- N_ARR = 8 critical path (seed 1): `u_top.u_ppu.g_lane[2].sh_in_TRELLIS_FF_Q` to `u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6`
-- N_ARR = 16 critical path (seed 1): `u_top.u_ctrl.lk_TRELLIS_FF_Q_5` to `u_top.u_buf.g_bank[0].u_a.mem.0.1`
+- N_ARR = 4 critical path (seed 1): `u_top.u_ppu.g_lane[2].s1_TRELLIS_FF_Q_11` to `u_top.u_ppu.g_lane[2].sv_TRELLIS_FF_Q`
+- N_ARR = 8 critical path (seed 1): `u_top.u_ppu.g_lane[4].v_in_TRELLIS_FF_Q_35` to `u_top.u_ppu.g_lane[4].y_TRELLIS_FF_Q_12`
+- N_ARR = 16 critical path (seed 1): `u_top.g_os.u_fa.g_fetch[0].q_TRELLIS_FF_Q_2` to `u_top.u_buf.g_bank[3].u_a.mem.0.0`
 
 **Derived throughput** (at the median Fmax; accelerator compute only unless 'with bus' (one 32-bit bus word per cycle); host im2col/pooling not included):
 
 | Array | Peak GOPS | Achieved GOPS (MNIST) | MAC utilisation | Inferences/s (compute) | Inferences/s (with bus) | Peak GOPS / kLUT | Achieved GOPS / kLUT |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 4x4 | 2.32 | 1.29 | 55.6% | 3,373 | 2,481 | 0.387 | 0.215 |
-| 8x8 | 8.79 | 3.54 | 40.2% | 9,218 | 4,516 | 0.665 | 0.268 |
-| 16x16 | 30.96 | 6.06 | 19.5% | 15,788 | 5,219 | 0.455 | 0.089 |
+| 4x4 | 2.35 | 1.31 | 55.6% | 3,416 | 2,513 | 0.396 | 0.220 |
+| 8x8 | 8.41 | 3.39 | 40.2% | 8,828 | 4,325 | 0.631 | 0.254 |
+| 16x16 | 30.12 | 5.90 | 19.5% | 15,364 | 5,078 | 0.440 | 0.086 |
 
 **xc7**, Yosys synthesis estimate, no place and route (synth_xilinx -family xc7):
 
 | Array | LUT | Flip-flops | DSP48E1 | RAMB36E1 | RAMB18E1 |
 | --- | --- | --- | --- | --- | --- |
-| 4x4 | 3,062 | 2,124 | 26 | 12 | 1 |
-| 8x8 | 6,638 | 5,303 | 85 | 12 | 1 |
-| 16x16 | 16,928 | 16,633 | 300 | 12 | 1 |
+| 4x4 | 3,107 | 2,125 | 26 | 12 | 1 |
+| 8x8 | 6,646 | 5,304 | 85 | 12 | 1 |
+| 16x16 | 17,003 | 16,634 | 300 | 12 | 1 |
 <!-- END:synth -->
 
 ### Accuracy ablations
@@ -263,6 +263,21 @@ Global magnitude pruning, one masked fine-tune epoch, then INT8 PTQ:
 | 90% | 89.10% | 88.26% | 90.0% | conv1 30.5%, conv2 79.6%, fc 94.0% | 67.4% |
 <!-- END:accuracy -->
 
+### Stretch goals (Phase 10)
+
+Each stretch goal sits behind its own parameter (`EN_HWIM2COL`, `EN_DBUF`, `DATAFLOW`), off by
+default, so every number above is the base design. Details and tables: `RESULTS.md`.
+
+<!-- BEGIN:stretch -->
+| Goal | Name | Status | Summary (from results/stretch_*.json) |
+| --- | --- | --- | --- |
+| S1 | hardware im2col and max pooling (EN_HWIM2COL=1) | done | N_ARR=8, 50 images bit-exact (logits and pooled maps): bus words per inference 7756 -> 3669, accelerator cycles 7451 -> 9443, end-to-end (1 bus word/cycle) 15207 -> 13112 |
+| S2 | Double buffering (drain overlaps the next tile) | done | MNIST N_ARR=8: 7451 -> 6316 cycles/inference (1.179x), utilisation 40.2% -> 47.5%; bit-exact and cycle model exact at N_ARR = 4, 8, 16 |
+| S3 | CIFAR-10 workload | done | FP32 70.38% / INT8 67.72% on 10,000 test images; RTL N_ARR=8 bit-exact on 20/20 images, 32022 cycles/inference, utilisation 64.4%, cycle model exact |
+| S4 | Weight-stationary variant | done | N_ARR=8 MNIST: OS 7451 vs WS 8137 cycles/inference (utilisation 40.2% vs 36.8%); ECP5 LUT4 13328 vs 12133, FF 7104 vs 7478, EBR 25 vs 41, Fmax 65.78 vs 67.95 MHz |
+| S5 | Comparison with Project A | done | N_ARR=8 vs RV32IM: 270x fewer cycles, 401x faster at each core's median Fmax (196x with bus transfers); vs RV32IM+xqdot+acc: 105x |
+<!-- END:stretch -->
+
 ## Extension hooks
 
 Later projects build on these without changing Project B's default behaviour:
@@ -277,9 +292,12 @@ Later projects build on these without changing Project B's default behaviour:
 
 - Simulation only; no FPGA board was used. Fmax is a nextpnr post-route estimate and xc7 numbers
   are Yosys synthesis estimates without place and route. No power or energy figures.
-- im2col and max pooling run on the host; cycle counts are accelerator cycles only unless a figure
-  says "with bus". Every inference reloads its weights; there is no double buffering, so loading,
-  flush and drain are not overlapped with compute.
+- In the base design (all stretch parameters at their defaults) im2col and max pooling run on the
+  host; cycle counts are accelerator cycles only unless a figure says "with bus". Every inference
+  reloads its weights, and loading, flush and drain are not overlapped with compute (stretch goals
+  S1 and S2 address these behind parameters).
+- The 16×16 ECP5 build uses a hybrid multiplier mapping (PPU multipliers on DSPs, PE multipliers in
+  LUTs), because one DSP per PE does not fit the LFE5U-85F.
 - K is never split (the PPU requantises at the end of each GEMM), so a layer's K must fit the B
   buffer; M and N are split by the host when a buffer is too small.
 - The RTL supports N_ARR = 4, 8 and 16 (the A-feeder bank argument needs NB to divide 4); the 32×32

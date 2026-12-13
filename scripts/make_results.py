@@ -187,6 +187,24 @@ def b_model(d):
                   "Exact bus words", "Network layers exact"), rows)
 
 
+def b_headline_table(d):
+    """One row per array size: ECP5 resources, Fmax and MNIST throughput (Phase 11 headline table)."""
+    rows = []
+    for n in SIZES:
+        e, v = d["synth"]["sizes"][n]["ecp5"], d["synth"]["sizes"][n].get("derived")
+        if not e.get("fits", True) or not v:
+            rows.append((f"{n}x{n}", "does not fit", "", "", "", "", "", "", "", ""))
+            continue
+        rows.append((f"{n}x{n}", num(e["lut4"]), num(e["flip_flops"]), e["mult18x18d"], e["ebr"],
+                     fl(e["fmax_mhz_median"]), fl(v["peak_gops"], 2), fl(v["achieved_gops_mnist"], 2),
+                     num(v["inferences_per_s_compute"]), pct(v["mac_utilisation_mnist"])))
+    return (table(("Array", "LUT4", "Flip-flops", "DSPs (MULT18X18D)", "BRAMs (DP16KD)", "Fmax (MHz)",
+                   "Peak GOPS", "Achieved GOPS (MNIST)", "Inferences/s", "MAC utilisation"), rows)
+            + "\n\nECP5 LFE5U-85F (speed 6); Fmax is the nextpnr post-route estimate (median of 5 seeds); "
+              "GOPS and inferences/s at that Fmax, accelerator compute only (host im2col, pooling and bus "
+              "transfers not included; see the throughput table for 'with bus').")
+
+
 def b_synth(d):
     s = d["synth"]
     rows, rx, rd = [], [], []
@@ -376,7 +394,7 @@ def b_s5(d):
 
 BLOCKS = {"headline": b_headline, "verification": b_verification, "accuracy": b_accuracy, "perf": b_perf,
           "layers_n8": b_layers_n8, "model": b_model, "synth": b_synth, "toolchain": b_toolchain,
-          "resume": b_resume, "stretch": b_stretch, "stretch_s1": b_s1, "stretch_s2": b_s2, "stretch_s3": b_s3,
+          "resume": b_resume, "stretch": b_stretch, "headline_table": b_headline_table, "stretch_s1": b_s1, "stretch_s2": b_s2, "stretch_s3": b_s3,
           "stretch_s4": b_s4, "stretch_s5": b_s5}
 
 

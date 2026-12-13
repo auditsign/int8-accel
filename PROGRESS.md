@@ -3,7 +3,7 @@
 Source of truth for where the work stands. Plan: `PROJECT_B_PLAN.md`. Decisions: `DECISIONS.md`.
 
 **Current phase:** 8 (synthesis)
-**Next step:** Phase 11: RESULTS headline_table block + limitations (build/limitations_add.md), make clean && make all in background, make results, PROGRESS done, commit phase 11, tag project-b-final.
+**Next step:** none. Project B is complete (tag project-b-final). Next session: the project named in its kickoff prompt (Project 1: MIXPREC_PLAN.md), extending through MP_IMPL with Project B defaults unchanged (make regress).
 **Open issues:** none
 
 ## Environment
@@ -79,6 +79,6 @@ Source of truth for where the work stands. Plan: `PROJECT_B_PLAN.md`. Decisions:
 - [x] S5 comparison with Project A (make stretch-s5, read-only: N8 vs RV32IM 270x fewer cycles, 419x faster at each median Fmax, 205x with bus; vs RV32IM+xqdot+acc 110x)
 
 ### Phase 11: Final report
-- [ ] make clean && make all
-- [ ] RESULTS.md complete, resume bullets, push commands
-- [ ] tag project-b-final
+- [x] make clean && make all from scratch: every target passes (second run; the first failed only at waves, fixed, see DECISIONS)
+- [x] RESULTS.md complete (headline table per size, accuracy, per layer N8, model error, verification, stretch S1-S5, toolchain, limitations), resume bullets, push commands
+- [x] tag project-b-final

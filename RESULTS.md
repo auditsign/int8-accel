@@ -13,9 +13,21 @@ numbers.
 <!-- BEGIN:headline -->
 - **Accuracy (full MNIST test set):** FP32 98.63%; INT8 integer-only 98.45% (0.18 points below FP32), computed by the integer reference `ml/int_ref.py`, which the RTL matches bit for bit on every simulated image.
 - **Bit-exact:** 200/200 full MNIST inferences at N_ARR = 8 (every layer's A, C and pooled output), 50/50 at N_ARR = 4 and 50/50 at N_ARR = 16; 300/300, 300/300, 300/300 random GEMMs at N_ARR = 4, 8, 16.
-- **Performance at N_ARR = 8:** 7,451 accelerator cycles per inference, MAC utilisation 40.2%; 3.54 GOPS achieved (peak 8.79 GOPS) at the median post-route Fmax of 68.6 MHz (nextpnr estimate, ECP5-85F, 5 seeds); 9,218 inferences/s (accelerator compute only, host im2col and pooling not included).
+- **Performance at N_ARR = 8:** 7,451 accelerator cycles per inference, MAC utilisation 40.2%; 3.39 GOPS achieved (peak 8.41 GOPS) at the median post-route Fmax of 65.7 MHz (nextpnr estimate, ECP5-85F, 5 seeds); 8,828 inferences/s (accelerator compute only, host im2col and pooling not included).
 - **Analytical cycle model:** max error 0.000% against the RTL over 300 + 300 + 300 GEMMs and every network layer at three array sizes.
 <!-- END:headline -->
+
+#### Per array size
+
+<!-- BEGIN:headline_table -->
+| Array | LUT4 | Flip-flops | DSPs (MULT18X18D) | BRAMs (DP16KD) | Fmax (MHz) | Peak GOPS | Achieved GOPS (MNIST) | Inferences/s | MAC utilisation |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 4x4 | 5,956 | 2,793 | 26 | 25 | 73.7 | 2.35 | 1.31 | 3,416 | 55.6% |
+| 8x8 | 13,328 | 7,104 | 85 | 25 | 65.7 | 8.41 | 3.39 | 8,828 | 40.2% |
+| 16x16 | 68,347 | 22,235 | 32 | 25 | 58.8 | 30.12 | 5.90 | 15,364 | 19.5% |
+
+ECP5 LFE5U-85F (speed 6); Fmax is the nextpnr post-route estimate (median of 5 seeds); GOPS and inferences/s at that Fmax, accelerator compute only (host im2col, pooling and bus transfers not included; see the throughput table for 'with bus').
+<!-- END:headline_table -->
 
 ### Implementation and throughput per array size
 
@@ -24,30 +36,30 @@ numbers.
 
 | Array | LUT4 | Flip-flops | DSP (MULT18X18D) | EBR | Multipliers | Fmax median (MHz) | Fmax best (MHz) |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 4x4 | 6,015 | 2,793 | 26 | 25 | DSP (MULT18X18D) | 72.8 | 75.1 |
-| 8x8 | 13,211 | 7,104 | 85 | 25 | DSP (MULT18X18D) | 68.6 | 71.5 |
-| 16x16 | 67,911 | 22,235 | 32 | 25 | PE multipliers in LUTs (Booth), PPU multipliers on MULT18X18D (syn/ecp5_hybrid.ys) | 60.4 | 64.7 |
+| 4x4 | 5,956 | 2,793 | 26 | 25 | DSP (MULT18X18D) | 73.7 | 74.9 |
+| 8x8 | 13,328 | 7,104 | 85 | 25 | DSP (MULT18X18D) | 65.7 | 67.6 |
+| 16x16 | 68,347 | 22,235 | 32 | 25 | PE multipliers in LUTs (Booth), PPU multipliers on MULT18X18D (syn/ecp5_hybrid.ys) | 58.8 | 60.3 |
 
 - N_ARR = 16: default mapping needs 300 MULT18X18D, more than the 156 of the LFE5U-85F: resynthesised with syn/ecp5_hybrid.ys (PPU multipliers on DSPs, the 8x8 PE multipliers in LUTs, Yosys 'booth' pass)
-- N_ARR = 4 critical path (seed 1): `u_top.u_ppu.g_lane[0].sh_in_TRELLIS_FF_Q_2` to `u_top.ppu_y_TRELLIS_FF_Q_101`
-- N_ARR = 8 critical path (seed 1): `u_top.u_ppu.g_lane[2].sh_in_TRELLIS_FF_Q` to `u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6`
-- N_ARR = 16 critical path (seed 1): `u_top.u_ctrl.lk_TRELLIS_FF_Q_5` to `u_top.u_buf.g_bank[0].u_a.mem.0.1`
+- N_ARR = 4 critical path (seed 1): `u_top.u_ppu.g_lane[2].s1_TRELLIS_FF_Q_11` to `u_top.u_ppu.g_lane[2].sv_TRELLIS_FF_Q`
+- N_ARR = 8 critical path (seed 1): `u_top.u_ppu.g_lane[4].v_in_TRELLIS_FF_Q_35` to `u_top.u_ppu.g_lane[4].y_TRELLIS_FF_Q_12`
+- N_ARR = 16 critical path (seed 1): `u_top.g_os.u_fa.g_fetch[0].q_TRELLIS_FF_Q_2` to `u_top.u_buf.g_bank[3].u_a.mem.0.0`
 
 **Derived throughput** (at the median Fmax; accelerator compute only unless 'with bus' (one 32-bit bus word per cycle); host im2col/pooling not included):
 
 | Array | Peak GOPS | Achieved GOPS (MNIST) | MAC utilisation | Inferences/s (compute) | Inferences/s (with bus) | Peak GOPS / kLUT | Achieved GOPS / kLUT |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 4x4 | 2.32 | 1.29 | 55.6% | 3,373 | 2,481 | 0.387 | 0.215 |
-| 8x8 | 8.79 | 3.54 | 40.2% | 9,218 | 4,516 | 0.665 | 0.268 |
-| 16x16 | 30.96 | 6.06 | 19.5% | 15,788 | 5,219 | 0.455 | 0.089 |
+| 4x4 | 2.35 | 1.31 | 55.6% | 3,416 | 2,513 | 0.396 | 0.220 |
+| 8x8 | 8.41 | 3.39 | 40.2% | 8,828 | 4,325 | 0.631 | 0.254 |
+| 16x16 | 30.12 | 5.90 | 19.5% | 15,364 | 5,078 | 0.440 | 0.086 |
 
 **xc7**, Yosys synthesis estimate, no place and route (synth_xilinx -family xc7):
 
 | Array | LUT | Flip-flops | DSP48E1 | RAMB36E1 | RAMB18E1 |
 | --- | --- | --- | --- | --- | --- |
-| 4x4 | 3,062 | 2,124 | 26 | 12 | 1 |
-| 8x8 | 6,638 | 5,303 | 85 | 12 | 1 |
-| 16x16 | 16,928 | 16,633 | 300 | 12 | 1 |
+| 4x4 | 3,107 | 2,125 | 26 | 12 | 1 |
+| 8x8 | 6,646 | 5,304 | 85 | 12 | 1 |
+| 16x16 | 17,003 | 16,634 | 300 | 12 | 1 |
 <!-- END:synth -->
 
 ### Cycles, utilisation and traffic per array size
@@ -148,8 +160,8 @@ im2col inflation = A bytes loaded (including K padded to a multiple of 4) / byte
 | S1 | hardware im2col and max pooling (EN_HWIM2COL=1) | done | N_ARR=8, 50 images bit-exact (logits and pooled maps): bus words per inference 7756 -> 3669, accelerator cycles 7451 -> 9443, end-to-end (1 bus word/cycle) 15207 -> 13112 |
 | S2 | Double buffering (drain overlaps the next tile) | done | MNIST N_ARR=8: 7451 -> 6316 cycles/inference (1.179x), utilisation 40.2% -> 47.5%; bit-exact and cycle model exact at N_ARR = 4, 8, 16 |
 | S3 | CIFAR-10 workload | done | FP32 70.38% / INT8 67.72% on 10,000 test images; RTL N_ARR=8 bit-exact on 20/20 images, 32022 cycles/inference, utilisation 64.4%, cycle model exact |
-| S4 | Weight-stationary variant | done | N_ARR=8 MNIST: OS 7451 vs WS 8137 cycles/inference (utilisation 40.2% vs 36.8%); ECP5 LUT4 13211 vs 12133, FF 7104 vs 7478, EBR 25 vs 41, Fmax 68.68 vs 67.95 MHz |
-| S5 | Comparison with Project A | done | N_ARR=8 vs RV32IM: 270x fewer cycles, 419x faster at each core's median Fmax (205x with bus transfers); vs RV32IM+xqdot+acc: 110x |
+| S4 | Weight-stationary variant | done | N_ARR=8 MNIST: OS 7451 vs WS 8137 cycles/inference (utilisation 40.2% vs 36.8%); ECP5 LUT4 13328 vs 12133, FF 7104 vs 7478, EBR 25 vs 41, Fmax 65.78 vs 67.95 MHz |
+| S5 | Comparison with Project A | done | N_ARR=8 vs RV32IM: 270x fewer cycles, 401x faster at each core's median Fmax (196x with bus transfers); vs RV32IM+xqdot+acc: 105x |
 <!-- END:stretch -->
 
 #### S1: hardware im2col and max pooling (`EN_HWIM2COL = 1`)
@@ -232,12 +244,12 @@ reloads the weights to stream a single row.
 
 | ECP5, N_ARR = 8 | Output-stationary | Weight-stationary |
 | --- | --- | --- |
-| LUT4 (TRELLIS_COMB) | 13,211 | 12,133 |
+| LUT4 (TRELLIS_COMB) | 13,328 | 12,133 |
 | Flip-flops | 7,104 | 7,478 |
 | MULT18X18D | 85 | 81 |
 | DP16KD (EBR) | 25 | 41 |
-| Fmax, MHz (nextpnr post-route estimate, median of 5) | 68.68 | 67.95 |
-| MNIST inferences/s (accelerator only) | 9,218 | 8,351 |
+| Fmax, MHz (nextpnr post-route estimate, median of 5) | 65.78 | 67.95 |
+| MNIST inferences/s (accelerator only) | 8,828 | 8,351 |
 
 Accelerator cycles only. Source: results/stretch_s4.json, results/synth.json.
 <!-- END:stretch_s4 -->
@@ -254,15 +266,15 @@ nextpnr Fmax.
 | RV32IM (pipe_full), plain C | 2,015,274 | 44.32 | 45470.9 |  |
 | RV32IM + xqdot | 491,919 | 38.20 | 12877.4 |  |
 | RV32IM + xqdot + accumulate | 453,403 | 37.77 | 12004.3 |  |
-| Accelerator 4x4 | 21,585 | 72.81 | 296.4 | 402.9 |
-| Accelerator 8x8 | 7,451 | 68.68 | 108.4 | 221.3 |
-| Accelerator 16x16 | 3,830 | 60.47 | 63.3 | 191.5 |
+| Accelerator 4x4 | 21,585 | 73.73 | 292.7 | 397.9 |
+| Accelerator 8x8 | 7,451 | 65.78 | 113.2 | 231.1 |
+| Accelerator 16x16 | 3,830 | 58.84 | 65.0 | 196.8 |
 
 | Accelerator | Cycle ratio vs RV32IM | Time vs RV32IM | with bus | Time vs RV32IM+xqdot+acc | with bus |
 | --- | --- | --- | --- | --- | --- |
-| 4x4 | 93.3x | 153.3x | 112.8x | 40.4x | 29.7x |
-| 8x8 | 270.4x | 419.1x | 205.3x | 110.6x | 54.2x |
-| 16x16 | 526.1x | 717.9x | 237.3x | 189.5x | 62.6x |
+| 4x4 | 93.3x | 155.3x | 114.2x | 41.0x | 30.1x |
+| 8x8 | 270.4x | 401.4x | 196.6x | 105.9x | 51.9x |
+| 16x16 | 526.1x | 698.6x | 230.9x | 184.4x | 60.9x |
 
 - CPU cycles: the whole inference on the core (conv, pool, fc), 20-image average
 - accelerator cycles: accelerator only; host im2col and pooling not included
@@ -303,14 +315,25 @@ nextpnr Fmax.
 - Pruning MAC reductions are potential savings; the hardware does not skip zeros.
 - Accuracy comes from the integer reference `ml/int_ref.py`, which matches the RTL bit for bit on
   every simulated image (the full 10,000-image test set is not simulated in RTL).
+- The 16×16 ECP5 build does not use one DSP per PE: the default mapping needs more MULT18X18D than
+  the LFE5U-85F has, so `syn/ecp5_hybrid.ys` keeps the PPU multipliers on DSPs and builds the 8×8 PE
+  multipliers from LUTs (Yosys `booth`). Its LUT count and Fmax reflect that mapping.
+- The stretch goals are measured one at a time against Project B. S1 and S2 can be enabled together
+  (linted) but that combination is not simulated; S4 is defined only with S1 and S2 off.
+- S1's "end-to-end" adds bus words to accelerator cycles; host-side quantisation and im2col/pooling
+  compute are excluded on both sides, so the host-side saving of S1 is not counted.
+- S3 reuses the MNIST post-training quantisation unchanged (no QAT), and its INT8 accuracy is below
+  FP32 by the margin in the S3 table.
+- S5 compares nextpnr Fmax estimates on two different ECP5 parts (the CPU on an LFE5U-25F, the
+  accelerator on an LFE5U-85F, both speed grade 6), and the accelerator side excludes host work.
 
 ### Resume bullet options
 
 Measured numbers only, generated from `results/`:
 
 <!-- BEGIN:resume -->
-1. Designed a parameterised INT8 output-stationary systolic-array CNN accelerator in Verilog (4x4 to 16x16 PEs) with fused requantisation; bit-exact against an integer-only PyTorch-derived reference on 200 full MNIST inferences (98.45% INT8 accuracy, 0.18 points below FP32); 3.54 GOPS at 68.6 MHz on Lattice ECP5 (nextpnr), 40.2% MAC utilisation; analytical cycle model within 0.000% of RTL.
-2. Built a bit-exact verification flow for a systolic-array accelerator: Python golden model, Verilator and Icarus cross-checked on 300 + 300 + 300 random GEMMs and full-network MNIST runs; a closed-form cycle model matched every PERF counter exactly and drove an array-size sweep (16x16: 30.96 peak GOPS at 60.4 MHz, 67,911 LUT4 on ECP5).
+1. Designed a parameterised INT8 output-stationary systolic-array CNN accelerator in Verilog (4x4 to 16x16 PEs) with fused requantisation; bit-exact against an integer-only PyTorch-derived reference on 200 full MNIST inferences (98.45% INT8 accuracy, 0.18 points below FP32); 3.39 GOPS at 65.7 MHz on Lattice ECP5 (nextpnr), 40.2% MAC utilisation; analytical cycle model within 0.000% of RTL.
+2. Built a bit-exact verification flow for a systolic-array accelerator: Python golden model, Verilator and Icarus cross-checked on 300 + 300 + 300 random GEMMs and full-network MNIST runs; a closed-form cycle model matched every PERF counter exactly and drove an array-size sweep (16x16: 30.12 peak GOPS at 58.8 MHz, 68,347 LUT4 on ECP5).
 3. Quantised a CNN to integer-only INT8 (per-channel weights, fixed-point requantisation) and ran precision and pruning ablations: INT4-weight QAT 98.21%, INT8 QAT 98.49% vs FP32 98.63%; 75% global magnitude pruning keeps 97.33% after INT8 PTQ.
 <!-- END:resume -->
 

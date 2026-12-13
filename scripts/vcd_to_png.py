@@ -23,6 +23,7 @@ from scripts.gen_gemm_tests import expected  # noqa: E402
 OUT = "build/waves"
 STATES = ["IDLE", "LOAD", "SETUP", "STREAM", "FLUSH", "DRAIN", "NEXT", "DONE"]
 T = "TOP.accel_top."
+E = T + "g_os."          # the output-stationary engine (DATAFLOW = 0) sits in generate block g_os
 REGS = {0x00: "CTRL", 0x04: "STATUS", 0x08: "DIM_M", 0x0C: "DIM_N", 0x10: "DIM_K", 0x14: "A_BASE",
         0x18: "B_BASE", 0x1C: "C_BASE", 0x20: "P_BASE", 0x24: "MODE"}
 
@@ -154,14 +155,14 @@ def main():
     if res != "RESULT PASS" or not np.array_equal(C, expected(spec)):
         raise SystemExit(f"waves: GEMM run failed or mismatched ({res})")
 
-    pe = lambda i, j, s: f"{T}u_arr.g_row[{i}].g_col[{j}].u_pe.{s}"
+    pe = lambda i, j, s: f"{E}u_arr.g_row[{i}].g_col[{j}].u_pe.{s}"
     pes = [(0, 0), (0, 1), (1, 0), (1, 1)]
-    wanted = [f"{T}clk", f"{T}u_ctrl.state", f"{T}arr_shift", f"{T}u_ppu.in_valid", f"{T}u_ppu.out_valid",
+    wanted = [f"{T}clk", f"{E}u_ctrl.state", f"{E}arr_shift", f"{T}u_ppu.in_valid", f"{T}u_ppu.out_valid",
               f"{T}u_ppu.out_y", f"{T}c_we", f"{T}bus_we", f"{T}bus_re", f"{T}bus_addr", f"{T}bus_wdata",
               f"{T}bus_rdata", f"{T}bus_rvalid", f"{T}irq_done", f"{T}u_regs.start", f"{T}u_regs.busy",
               f"{T}u_regs.done"] + [pe(i, j, s) for i, j in pes for s in ("a_out", "b_out", "acc")]
     s = sample(parse_vcd(f"{OUT}/wave.vcd", wanted), f"{T}clk")
-    state = [to_int(v) for v in s[f"{T}u_ctrl.state"]]
+    state = [to_int(v) for v in s[f"{E}u_ctrl.state"]]
     st_fmt = lambda v: STATES[to_int(v)] if to_int(v) is not None else "x"
     s8 = lambda v: "" if to_int(v, True, 8) in (None, 0) else str(to_int(v, True, 8))
     s32 = lambda v: "" if to_int(v, True, 32) is None else str(to_int(v, True, 32))
@@ -170,11 +171,11 @@ def main():
 
     # --- systolic view: from START to DONE
     lanes = {k: [v[len(v) - 32 * (k + 1):len(v) - 32 * k] for v in s[f"{T}u_ppu.out_y"]] for k in (0, 1)}
-    rows = [("state", s[f"{T}u_ctrl.state"], st_fmt)]
+    rows = [("state", s[f"{E}u_ctrl.state"], st_fmt)]
     rows += [(f"a  PE({i},{j})", s[pe(i, j, "a_out")], s8) for i, j in pes]
     rows += [(f"b  PE({i},{j})", s[pe(i, j, "b_out")], s8) for i, j in pes]
     rows += [(f"acc PE({i},{j})", s[pe(i, j, "acc")], s32) for i, j in pes]
-    rows += [("drain shift", s[f"{T}arr_shift"], "bit"), ("ppu in_valid", s[f"{T}u_ppu.in_valid"], "bit"),
+    rows += [("drain shift", s[f"{E}arr_shift"], "bit"), ("ppu in_valid", s[f"{T}u_ppu.in_valid"], "bit"),
              ("ppu out_valid", s[f"{T}u_ppu.out_valid"], "bit"),
              ("ppu y lane0", lanes[0], s32), ("ppu y lane1", lanes[1], s32)]
     cw = s[f"{T}c_we"]
@@ -204,7 +205,7 @@ def main():
     rows = [("bus_we", s[f"{T}bus_we"], "bit"), ("bus_re", s[f"{T}bus_re"], "bit"),
             ("bus_addr", bus_addr, a_fmt), ("bus_wdata", wdata, hx),
             ("start pulse", s[f"{T}u_regs.start"], "bit"), ("BUSY", s[f"{T}u_regs.busy"], "bit"),
-            ("state", s[f"{T}u_ctrl.state"], st_fmt), ("DONE", s[f"{T}u_regs.done"], "bit"),
+            ("state", s[f"{E}u_ctrl.state"], st_fmt), ("DONE", s[f"{T}u_regs.done"], "bit"),
             ("irq_done", s[f"{T}irq_done"], "bit"), ("bus_rvalid", s[f"{T}bus_rvalid"], "bit"),
             ("bus_rdata", rdata, hx)]
     size2 = draw(rows, c0, c1, "Register-level control: DIM/BASE/MODE writes, STATUS clear, CTRL.START, "
