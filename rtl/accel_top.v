@@ -11,6 +11,8 @@
 // EN_HWIM2COL (stretch goal S1, default 0 = Project B): hardware im2col from a raw HWC feature
 // map (feed_a), a 2x2 max-pool pass into the A buffer (pool_unit), the A broadcast window and
 // the IM_*/PL_* registers. With 0, none of it exists and behaviour and cycle counts are Project B's.
+// EN_DBUF (stretch goal S2, default 0): PE drain shadows, so a tile drains through the PPU while
+// the next tile computes (see controller.v). With 0 the shadows and the drain engine do not exist.
 module accel_top #(
     parameter N_ARR      = 8,
     parameter PPU_STAGES = 3,
@@ -18,7 +20,8 @@ module accel_top #(
     parameter B_BYTES    = 16384,
     parameter C_BYTES    = 16384,
     parameter P_CH       = 256,
-    parameter EN_HWIM2COL = 0
+    parameter EN_HWIM2COL = 0,
+    parameter EN_DBUF    = 0
 ) (
     input  wire        clk,
     input  wire        rst,
@@ -109,9 +112,10 @@ module accel_top #(
     wire              pool_start;          // used by pool_unit (S1)
     /* verilator lint_on UNUSEDSIGNAL */
     wire [7:0]        wk_idx;
+    wire              cap, dshift, cw_clr;
 
     controller #(.N_ARR(N_ARR), .PPU_STAGES(PPU_STAGES), .PBW(PBW),
-                 .EN_HWIM2COL(EN_HWIM2COL)) u_ctrl (
+                 .EN_HWIM2COL(EN_HWIM2COL), .EN_DBUF(EN_DBUF)) u_ctrl (
         .clk(clk), .rst(erst), .start(start),
         .dim_m(dim_m), .dim_n(dim_n), .dim_k(dim_k),
         .a_base(a_base), .b_base(b_base), .c_base(c_base), .p_base(p_base),
@@ -124,7 +128,8 @@ module accel_top #(
         .arr_shift(arr_shift), .ppu_valid(ppu_valid), .ppu_relu(ppu_relu), .ppu_raw(ppu_raw),
         .c_tptr(c_tptr), .c_stride(c_stride),
         .im_en(im_cfg[0]), .pool_en(im_cfg[1]), .pool_done(pool_done), .im_on(im_on),
-        .wk_rst(wk_rst), .wk_step(wk_step), .wk_idx(wk_idx), .pool_start(pool_start)
+        .wk_rst(wk_rst), .wk_step(wk_step), .wk_idx(wk_idx), .pool_start(pool_start),
+        .cap(cap), .dshift(dshift), .cw_clr(cw_clr)
     );
 
     // ---------------------------------------------------------------- buffers
@@ -198,9 +203,9 @@ module accel_top #(
         .b_vec(b_vec)
     );
 
-    systolic_array #(.N_ARR(N_ARR)) u_arr (
+    systolic_array #(.N_ARR(N_ARR), .EN_DBUF(EN_DBUF)) u_arr (
         .clk(clk), .rst(erst), .clr(tile_clr), .shift(arr_shift),
-        .a_left(a_row), .b_top(b_vec), .acc_top(acc_top)
+        .a_left(a_row), .b_top(b_vec), .acc_top(acc_top), .cap(cap), .dshift(dshift)
     );
 
     ppu #(.N_ARR(N_ARR), .PPU_STAGES(PPU_STAGES)) u_ppu (
@@ -210,7 +215,7 @@ module accel_top #(
     );
 
     c_writer #(.N_ARR(N_ARR), .CBW(CBW)) u_cw (
-        .clk(clk), .rst(erst), .clr(tile_clr), .c_tile_base(c_tptr), .c_stride(c_stride),
+        .clk(clk), .rst(erst), .clr(cw_clr), .c_tile_base(c_tptr), .c_stride(c_stride),
         .raw(ppu_raw), .n_t(n_t), .in_valid(ppu_out_valid), .in_y(ppu_y),
         .bank_we(c_we), .bank_addr(c_addr), .bank_wdata(c_wdata)
     );

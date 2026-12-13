@@ -16,6 +16,16 @@
 // S1 (EN_HWIM2COL = 1) with im2col enabled: TILE_SETUP lasts N_ARR cycles, one per array row,
 // while feed_a captures each row's output-pixel base address (wk_step / wk_idx).
 //
+// S2 (EN_DBUF = 1): double-buffered drain. A separate drain engine (dbusy, dcnt) runs the DRAIN
+// sequence above (same length, same PPU/C-writer timing) from the PE shadow registers, in parallel
+// with the next tile. The DRAIN state becomes CAPTURE: it waits until the engine is idle, then
+// copies every accumulator into its shadow (cap, 1 cycle) and starts the engine. NEXT_TILE waits
+// for the engine before leaving an N tile (LOAD_PARAMS rewrites the PPU parameters, POOL reads C,
+// DONE ends the command), so only drains inside an N tile overlap computation:
+//   CAPTURE = 1 + max(0, D_prev - (SETUP + k_steps + m_t + n_t + 2)) cycles, D_prev = previous
+//             tile's drain length (r*m_t + PPU_STAGES) when it is in the same N tile, else 1
+//   NEXT_TILE = 1, or D + 1 after the last M tile of an N tile
+//
 // k_steps is the number of byte steps streamed per tile and also sets the A row stride
 // (kw = ceil(k_steps / 4) words). In Project B it equals DIM_K; it is a single wire so a
 // follow-on project can redefine it in one place.
@@ -28,7 +38,8 @@ module controller #(
     parameter PPU_STAGES = 3,
     parameter PBW        = 9,
     parameter LANE_W     = (N_ARR > 1) ? $clog2(N_ARR) : 1,
-    parameter EN_HWIM2COL = 0
+    parameter EN_HWIM2COL = 0,
+    parameter EN_DBUF    = 0
 ) (
     input  wire              clk,
     input  wire              rst,
@@ -83,7 +94,11 @@ module controller #(
     output wire              wk_rst,
     output wire              wk_step,
     output wire [7:0]        wk_idx,
-    output wire              pool_start
+    output wire              pool_start,
+    // S2 (EN_DBUF): shadow capture, shadow shift, C writer tile start
+    output wire              cap,
+    output wire              dshift,
+    output wire              cw_clr
 );
     localparam [3:0] S_IDLE = 4'd0, S_LOAD = 4'd1, S_SETUP = 4'd2, S_STREAM = 4'd3,
                      S_FLUSH = 4'd4, S_DRAIN = 4'd5, S_NEXT = 4'd6, S_DONE = 4'd7,
@@ -99,6 +114,8 @@ module controller #(
     reg [3:0]  state;
     reg        lim, lpool;          // S1 enables (constant 0 when EN_HWIM2COL = 0)
     localparam EN_S1 = (EN_HWIM2COL != 0);
+    localparam EN_S2 = (EN_DBUF != 0);
+    reg        dbusy;               // S2 drain engine active (constant 0 when EN_DBUF = 0)
     reg [15:0] lm, ln, lk, la, lc, lp;
     reg        lrelu, lraw;
     reg [15:0] m0, n0, c_col;
@@ -180,7 +197,10 @@ module controller #(
                         cnt <= cnt + 16'd1;
                 end
                 S_DRAIN: begin
-                    if (cnt == drain_last) begin
+                    if (EN_S2) begin
+                        if (!dbusy)                  // cap: the shadows take this tile's sums
+                            state <= S_NEXT;
+                    end else if (cnt == drain_last) begin
                         cnt   <= 16'd0;
                         state <= S_NEXT;
                     end else
@@ -193,6 +213,8 @@ module controller #(
                         a_tptr <= a_tptr + (kw << LOG2N);
                         c_tptr <= c_tptr + (c_stride << LOG2N);
                         state  <= S_SETUP;
+                    end else if (EN_S2 && dbusy) begin
+                        // S2: hold until the last tile of this N tile has drained
                     end else if (more_n) begin
                         n0     <= n_next;
                         n_t    <= tile_len(ln - n_next);
@@ -243,7 +265,7 @@ module controller #(
     assign wk_rst     = (state == S_LOAD);
     assign wk_step    = (state == S_SETUP) && lim;
     assign wk_idx     = cnt[7:0];
-    assign pool_start = (state == S_NEXT) && !more_m && !more_n && lpool;
+    assign pool_start = (state == S_NEXT) && !more_m && !more_n && lpool && !dbusy;
 
     // ---------------------------------------------------------------- tile control
     assign tile_clr  = (state == S_SETUP);
@@ -251,8 +273,37 @@ module controller #(
     assign b_issue   = (state == S_STREAM);
     // DRAIN: INT8 captures a row in cycles 0..m_t-1; RAW in cycles 0, 4, .., 4*(m_t-1).
     wire   drain_row = lraw ? ((cnt[1:0] == 2'd0) && ({2'b00, cnt[15:2]} < mt16)) : (cnt < mt16);
-    assign arr_shift = (state == S_DRAIN) && drain_row;
-    assign ppu_valid = arr_shift;
+    assign arr_shift = !EN_S2 && (state == S_DRAIN) && drain_row;
+
+    // ---------------------------------------------------------------- S2 drain engine
+    // Started by cap with this tile's m_t; replays the DRAIN timing on its own counter. The C
+    // writer starts the tile at cap, while c_tptr still points at the captured tile (it advances
+    // in NEXT_TILE). n_t cannot change under the engine: NEXT_TILE waits before a new N tile.
+    reg  [15:0] dcnt;
+    reg  [7:0]  d_mt;
+    wire [15:0] dmt16  = {8'd0, d_mt};
+    wire [15:0] d_last = (lraw ? {dmt16[13:0], 2'b00} : dmt16) + PS16 - 16'd1;
+    wire        d_row  = lraw ? ((dcnt[1:0] == 2'd0) && ({2'b00, dcnt[15:2]} < dmt16)) : (dcnt < dmt16);
+    assign cap    = EN_S2 && (state == S_DRAIN) && !dbusy;
+    assign dshift = dbusy && d_row;
+    always @(posedge clk) begin
+        if (rst) begin
+            dbusy <= 1'b0;
+            dcnt  <= 16'd0;
+            d_mt  <= 8'd0;
+        end else if (cap) begin
+            dbusy <= 1'b1;
+            dcnt  <= 16'd0;
+            d_mt  <= m_t;
+        end else if (dbusy) begin
+            if (dcnt == d_last)
+                dbusy <= 1'b0;
+            else
+                dcnt <= dcnt + 16'd1;
+        end
+    end
+    assign ppu_valid = EN_S2 ? dshift : arr_shift;
+    assign cw_clr    = EN_S2 ? cap : tile_clr;
     assign ppu_relu  = lrelu;
     assign ppu_raw   = lraw;
 

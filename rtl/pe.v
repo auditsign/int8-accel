@@ -15,7 +15,15 @@
 //
 // The INT32 accumulator wraps modulo 2^32 on overflow (two's complement). No legal GEMM can
 // overflow: K <= 16384 (16 KiB buffers) gives |acc| <= 16384 * 128 * 128 = 2^28.
-module pe (
+//
+// EN_DBUF (stretch goal S2, default 0 = Project B): a second 32-bit register per PE, the drain
+// shadow. cap copies the finished accumulator into it (acc itself is then cleared by the next
+// tile's clr); dshift moves the shadows up one row per cycle while the next tile computes in acc.
+// clr does not touch the shadow: it belongs to the previous tile. With EN_DBUF = 0 the shadow
+// does not exist and sh_out is 0.
+module pe #(
+    parameter EN_DBUF = 0
+) (
     input  wire        clk,
     input  wire        rst,
     input  wire        clr,
@@ -25,7 +33,13 @@ module pe (
     input  wire [31:0] acc_in,
     output reg  [7:0]  a_out,
     output reg  [7:0]  b_out,
-    output reg  [31:0] acc
+    output reg  [31:0] acc,
+    /* verilator lint_off UNUSEDSIGNAL */
+    input  wire        cap,
+    input  wire        dshift,
+    input  wire [31:0] sh_in,
+    /* verilator lint_on UNUSEDSIGNAL */
+    output wire [31:0] sh_out
 );
     wire signed [15:0] p;
     reg  signed [15:0] prod;
@@ -52,5 +66,22 @@ module pe (
                 acc <= acc + {{16{prod[15]}}, prod};   // sign-extend the product to 32 bits
         end
     end
+
+    generate
+        if (EN_DBUF != 0) begin : g_shadow
+            reg [31:0] sh;
+            always @(posedge clk) begin
+                if (rst)
+                    sh <= 32'd0;
+                else if (cap)              // only while the drain engine is idle (never with dshift)
+                    sh <= acc;
+                else if (dshift)
+                    sh <= sh_in;
+            end
+            assign sh_out = sh;
+        end else begin : g_noshadow
+            assign sh_out = 32'd0;
+        end
+    endgenerate
 endmodule
 `default_nettype wire

@@ -37,11 +37,18 @@ def layer_mode(p):
     return (MODE_RAW if p["raw"] else 0) | (MODE_RELU if p["relu"] else 0)
 
 
-def run(n_arr, n_images, sim="verilator", npz=NPZ, words=None, name=None):
+def run(n_arr, n_images, sim="verilator", npz=NPZ, words=None, name=None, images=None, labels=None,
+        rtl_params=None):
+    """images / labels: uint8 inputs [n, (C,) H, W] and labels of another dataset (stretch goal S3);
+    by default the first n_images MNIST test images. rtl_params: RTL parameters (stretch goals), None
+    for the Project B defaults."""
     params = int_ref.layer_params(npz)
-    ds = mnist(False)
-    imgs = ds.data.numpy()[:n_images]
-    labels = ds.targets.numpy()[:n_images].astype(np.int64)
+    if images is None:
+        ds = mnist(False)
+        imgs = ds.data.numpy()[:n_images]
+        labels = ds.targets.numpy()[:n_images].astype(np.int64)
+    else:
+        imgs, labels = np.asarray(images)[:n_images], np.asarray(labels, dtype=np.int64)[:n_images]
     ref_logits, ref = int_ref.run_network(params, imgs, return_layers=True)
     x = int_ref.quantize_input(imgs)
     name = name or f"net_N{n_arr}"
@@ -56,7 +63,7 @@ def run(n_arr, n_images, sim="verilator", npz=NPZ, words=None, name=None):
             subs = split_gemm(spec, words, n_arr)
             plan.append((A, hw, [(len(specs) + j, box) for j, (_, box) in enumerate(subs)]))
             specs += [s for s, _ in subs]
-        res = run_gemms(specs, n_arr, sim=sim, name=f"{name}_{p['name']}")
+        res = run_gemms(specs, n_arr, sim=sim, name=f"{name}_{p['name']}", params=rtl_params)
         outs = []
         exact_a = exact_y = exact_out = 0
         for i, (A, hw, parts) in enumerate(plan):

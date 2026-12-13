@@ -146,6 +146,7 @@ im2col inflation = A bytes loaded (including K padded to a multiple of 4) / byte
 | Goal | Name | Status | Summary (from results/stretch_*.json) |
 | --- | --- | --- | --- |
 | S1 | hardware im2col and max pooling (EN_HWIM2COL=1) | done | N_ARR=8, 50 images bit-exact (logits and pooled maps): bus words per inference 7756 -> 3669, accelerator cycles 7451 -> 9443, end-to-end (1 bus word/cycle) 15207 -> 13112 |
+| S2 | Double buffering (drain overlaps the next tile) | done | MNIST N_ARR=8: 7451 -> 6316 cycles/inference (1.179x), utilisation 40.2% -> 47.5%; bit-exact and cycle model exact at N_ARR = 4, 8, 16 |
 <!-- END:stretch -->
 
 #### S1: hardware im2col and max pooling (`EN_HWIM2COL = 1`)
@@ -163,6 +164,22 @@ un-inflated input and reads back only the logits. Design: `docs/design_notes.md`
 
 Bus words: host writes and reads of one inference (32-bit words). End-to-end: accelerator cycles plus bus words at one word per cycle; host-side quantisation and conv1 im2col are not included in either column. Source: results/stretch_s1.json.
 <!-- END:stretch_s1 -->
+
+#### S2: double-buffered drain (`EN_DBUF = 1`)
+
+Each PE gets a shadow register; a finished tile is copied into the shadows in one cycle and
+drains through the PPU while the next tile of the same N tile computes. Design and cycle formula:
+`docs/design_notes.md`.
+
+<!-- BEGIN:stretch_s2 -->
+| Array | Random GEMMs bit-exact | Cycle model exact | MNIST images bit-exact | Cycles / inference (Project B) | (S2) | Speedup | Utilisation (Project B) | (S2) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 4x4 | 100/100 | 100/100 | 10/10 | 21,585 | 18,858 | 1.144x | 55.6% | 63.6% |
+| 8x8 | 100/100 | 100/100 | 20/20 | 7,451 | 6,316 | 1.179x | 40.2% | 47.5% |
+| 16x16 | 100/100 | 100/100 | 10/10 | 3,830 | 2,951 | 1.297x | 19.5% | 25.4% |
+
+Accelerator cycles only. Project B columns: results/net_N*.json. Source: results/stretch_s2.json.
+<!-- END:stretch_s2 -->
 
 ### Toolchain and target parts
 

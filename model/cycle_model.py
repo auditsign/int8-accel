@@ -39,9 +39,11 @@ def _tiles(M, N, n_arr):
     return math.ceil(M / n_arr), math.ceil(N / n_arr)
 
 
-def gemm_perf(M, N, K, n_arr, k_steps=None, raw=False, ppu_stages=PPU_STAGES, im2col=False, pool=None):
+def gemm_perf(M, N, K, n_arr, k_steps=None, raw=False, ppu_stages=PPU_STAGES, im2col=False, pool=None,
+              dbuf=False):
     """Exact per-GEMM prediction: cycles, mac_active, stalls, per-state cycles, bytes, utilisation.
-    im2col / pool: stretch goal S1 terms (see the module docstring); off by default."""
+    im2col / pool: stretch goal S1 terms; dbuf: stretch goal S2 (double-buffered drain). See the
+    module docstring; all off by default."""
     if min(M, N, K) < 1:
         return {"cycles": 2, "mac_active": 0, "stalls": 2}      # zero dimension: START -> DONE
     k = K if k_steps is None else k_steps
@@ -56,6 +58,22 @@ def gemm_perf(M, N, K, n_arr, k_steps=None, raw=False, ppu_stages=PPU_STAGES, im
         "next_tile": TM * TN,
         "done": 1,
     }
+    if dbuf:
+        # S2: the DRAIN state becomes a 1-cycle CAPTURE that waits for the previous tile's drain
+        # (same N tile) to finish; the drain itself overlaps the next tile, except after the last
+        # M tile of an N tile, where NEXT_TILE waits for it (D + 1 cycles).
+        setup = n_arr if im2col else 1
+        drain = nxt = 0
+        for j in range(TN):
+            nt = min(n_arr, N - j * n_arr)
+            prev = None
+            for t in range(TM):
+                mt = min(n_arr, M - t * n_arr)
+                d = r * mt + ppu_stages
+                drain += 1 + (0 if prev is None else max(0, prev - (setup + k + mt + nt + 2)))
+                nxt += d + 1 if t == TM - 1 else 1
+                prev = d
+        st["drain"], st["next_tile"] = drain, nxt
     if pool:
         st["pool"] = 4 * pool["ph"] * pool["pw"] * pool["cw"] + 1
     cycles = sum(st.values())
@@ -80,7 +98,7 @@ def gemm_cycles(M, N, K, n_arr, k_steps=None, raw=False, ppu_stages=PPU_STAGES):
     return gemm_perf(M, N, K, n_arr, k_steps, raw, ppu_stages)["cycles"]
 
 
-def layer_perf(M, N, K, n_arr, raw=False, words=None, ppu_stages=PPU_STAGES):
+def layer_perf(M, N, K, n_arr, raw=False, words=None, ppu_stages=PPU_STAGES, dbuf=False):
     """A layer as the host issues it: split by host/tiling.py when a buffer is too small, each
     sub-GEMM self-contained. Sums cycles, MACs, stalls, bytes and bus words over sub-GEMMs."""
     from host.tiling import sub_gemms
@@ -88,7 +106,7 @@ def layer_perf(M, N, K, n_arr, raw=False, words=None, ppu_stages=PPU_STAGES):
     tot = dict.fromkeys(keys, 0)
     boxes = sub_gemms(M, N, K, MODE_RAW if raw else 0, words, n_arr)
     for (r0, r1, c0, c1) in boxes:
-        p = gemm_perf(r1 - r0, c1 - c0, K, n_arr, raw=raw, ppu_stages=ppu_stages)
+        p = gemm_perf(r1 - r0, c1 - c0, K, n_arr, raw=raw, ppu_stages=ppu_stages, dbuf=dbuf)
         for k in keys:
             tot[k] += p[k]
     tot["gemms"] = len(boxes)

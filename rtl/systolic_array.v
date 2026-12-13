@@ -13,7 +13,8 @@
 //     leave one row per cycle at the top; acc_top[j] is PE(0,j)'s accumulator.
 //   - clr zeroes every PE register and the skew registers (tile isolation).
 module systolic_array #(
-    parameter N_ARR = 8
+    parameter N_ARR   = 8,
+    parameter EN_DBUF = 0
 ) (
     input  wire                 clk,
     input  wire                 rst,
@@ -21,7 +22,12 @@ module systolic_array #(
     input  wire                 shift,
     input  wire [N_ARR*8-1:0]   a_left,
     input  wire [N_ARR*8-1:0]   b_top,
-    output wire [N_ARR*32-1:0]  acc_top
+    output wire [N_ARR*32-1:0]  acc_top,
+    // S2 (EN_DBUF): capture every accumulator into its shadow / shift the shadows up one row.
+    // acc_top is then the shadow chain's top row, so the PPU reads the previous tile's results
+    // while the accumulators compute the next tile.
+    input  wire                 cap,
+    input  wire                 dshift
 );
     localparam W = N_ARR + 1;   // nets per row/column include one past the last PE
 
@@ -35,6 +41,10 @@ module systolic_array #(
     wire [(N_ARR+1)*N_ARR*32-1:0]  acc_v;
 
     assign acc_v[N_ARR*N_ARR*32 +: N_ARR*32] = {N_ARR*32{1'b0}};
+    /* verilator lint_off UNUSEDSIGNAL */
+    wire [(N_ARR+1)*N_ARR*32-1:0]  sh_v;  // shadow chain (S2), all zero when EN_DBUF = 0
+    /* verilator lint_on UNUSEDSIGNAL */
+    assign sh_v[N_ARR*N_ARR*32 +: N_ARR*32] = {N_ARR*32{1'b0}};
 
     genvar i, j, s;
     generate
@@ -66,7 +76,7 @@ module systolic_array #(
         for (i = 0; i < N_ARR; i = i + 1) begin : g_row
             assign a_h[(i*W)*8 +: 8] = a_left[i*8 +: 8];
             for (j = 0; j < N_ARR; j = j + 1) begin : g_col
-                pe u_pe (
+                pe #(.EN_DBUF(EN_DBUF)) u_pe (
                     .clk    (clk),
                     .rst    (rst),
                     .clr    (clr),
@@ -76,12 +86,16 @@ module systolic_array #(
                     .acc_in (acc_v[((i+1)*N_ARR + j)*32 +: 32]),
                     .a_out  (a_h[(i*W + j + 1)*8 +: 8]),
                     .b_out  (b_v[((i+1)*N_ARR + j)*8 +: 8]),
-                    .acc    (acc_v[(i*N_ARR + j)*32 +: 32])
+                    .acc    (acc_v[(i*N_ARR + j)*32 +: 32]),
+                    .cap    (cap),
+                    .dshift (dshift),
+                    .sh_in  (sh_v[((i+1)*N_ARR + j)*32 +: 32]),
+                    .sh_out (sh_v[(i*N_ARR + j)*32 +: 32])
                 );
             end
         end
     endgenerate
 
-    assign acc_top = acc_v[0 +: N_ARR*32];
+    assign acc_top = (EN_DBUF != 0) ? sh_v[0 +: N_ARR*32] : acc_v[0 +: N_ARR*32];
 endmodule
 `default_nettype wire

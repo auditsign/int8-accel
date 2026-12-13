@@ -3,7 +3,7 @@
 Source of truth for where the work stands. Plan: `PROJECT_B_PLAN.md`. Decisions: `DECISIONS.md`.
 
 **Current phase:** 8 (synthesis)
-**Next step:** S2: copy build/s2/{pe,systolic_array,controller,accel_top}.v into rtl/ (they include S1), restore the full model from build/cycle_model_full.py (has dbuf + gemm_perf_ws; strip gemm_perf_ws for the S2 commit), tb_top EN_DBUF, make stretch-s2, regress, commit phase 10.S2. S3 stash: build/stash/.
+**Next step:** S3: restore nothing from build/stash (regenerate): make stretch-s3 (ml/cifar.py reuses ml/checkpoints/cifar_fp32.pt, scripts/stretch_s3.py), commit with ml/cifar.py, ml/quantize.py, host/run_network.py, .gitignore. Then S4 (build/s4, model full copy build/cycle_model_full.py has gemm_perf_ws), S5.
 **Open issues:** none
 
 ## Environment
@@ -73,7 +73,7 @@ Source of truth for where the work stands. Plan: `PROJECT_B_PLAN.md`. Decisions:
 
 ### Phase 10: Stretch goals
 - [x] S1 hardware im2col + maxpool (EN_HWIM2COL; make stretch-s1: N4 10, N8 50, N16 10 images bit-exact, model exact; bus words 7756 -> 3669; N8 accel cycles 7451 -> 9443, end-to-end 15207 -> 13112)
-- [ ] S2 double buffering (scratch build/s2/, EN_DBUF; scripts/stretch_s2.py; model dbuf=True; 40 GEMMs + MNIST bit-exact and model-exact at N4/8/16; N8 7451 -> 6316 cycles)
+- [x] S2 double buffering (EN_DBUF; make stretch-s2: 100 GEMMs/size + MNIST bit-exact and model exact; MNIST cycles N4 21585 -> 18858, N8 7451 -> 6316, N16 3830 -> 2951)
 - [ ] S3 CIFAR-10 (ml/cifar.py, quantize.build(plan=), run_network images/labels; FP32 70.38 / INT8 67.72; RTL 20/20 bit-exact N8, 32022 cycles; results/stretch_s3.json)
 - [ ] S4 weight-stationary variant (scratch build/s4/, DATAFLOW=1, ws_*.v, sram_dp.v; gemm_perf_ws; 33 GEMMs per size + MNIST N8 bit-exact/model-exact, 8137 vs 7451 cycles; needs syn/ecp5_ws.ys + accel_wrap DATAFLOW param; scripts/stretch_s4.py)
 - [ ] S5 comparison with Project A (scripts/stretch_s5.py, reads xqdot_mnist.json/xqdot_synth.json only)

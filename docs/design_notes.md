@@ -99,3 +99,24 @@ cycle count is unchanged (checked by `make regress`).
 - MNIST flow: conv1 is an ordinary GEMM (host im2col; a 1-channel map would waste 3 of 4 bytes
   per word) with POOL; conv2 uses IM2COL + POOL; the FC layer runs as a 5x5 'convolution' over
   the pooled 5x5x16 map with IM2COL and RAW output, so the host reads back only the logits.
+
+## Stretch goal S2: double-buffered drain (EN_DBUF = 1)
+
+Default off; with EN_DBUF = 0 the shadow registers and the drain engine do not exist and every
+Project B result and cycle count is unchanged (`make regress`).
+
+- **Shadow accumulators.** Each PE gets a second 32-bit register. `cap` copies every finished
+  accumulator into its shadow in one cycle; `dshift` moves the shadows up one row per cycle, so the
+  top row of shadows feeds the PPU exactly as the accumulator chain does in Project B. The next
+  tile's TILE_SETUP clears the accumulators but never the shadows.
+- **Drain engine.** A second counter in the controller replays the Project B DRAIN timing
+  (r*m_t + PPU_STAGES cycles, rows in cycles 0..m_t-1, or every 4th cycle for RAW) while the main
+  FSM runs the next tile's SETUP, STREAM and FLUSH. The DRAIN state becomes a 1-cycle CAPTURE that
+  waits only if the previous drain is still running. The C writer starts each tile at `cap`, while
+  c_tptr still points at the captured tile.
+- **Where the overlap stops.** NEXT_TILE waits for the drain before leaving an N tile, because
+  LOAD_PARAMS rewrites the PPU's per-channel parameters (and POOL reads C, and DONE ends the
+  command). So the overlap only helps layers with several M tiles per N tile. A GEMM with one M
+  tile per N tile (the MNIST fc layer) gets 1 cycle slower per N tile (the CAPTURE cycle).
+- **Cycle model:** CAPTURE = 1 + max(0, D_prev - (SETUP + k_steps + m_t + n_t + 2)), NEXT_TILE =
+  D + 1 after the last M tile of an N tile, otherwise 1 (D = r*m_t + PPU_STAGES). Exact in RTL.

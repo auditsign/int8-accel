@@ -1,0 +1,152 @@
+{
+ "id": "S2",
+ "name": "Double buffering (drain overlaps the next tile)",
+ "status": "done",
+ "pass": true,
+ "params": {
+  "EN_DBUF": 1
+ },
+ "sizes": {
+  "4": {
+   "gemm": {
+    "count": 100,
+    "bitexact": 100,
+    "model_exact": 100,
+    "total_cycles_base_model": 41910,
+    "total_cycles_dbuf_rtl": 31685
+   },
+   "mnist": {
+    "images": 10,
+    "bitexact": true,
+    "logits_match": 10,
+    "model_exact": true,
+    "layers": [
+     {
+      "name": "conv1",
+      "cycles_base": 9145,
+      "cycles_dbuf": 7131,
+      "utilisation_base": 0.3326407873154729,
+      "utilisation_dbuf": 0.4265881363062684,
+      "model_exact": true
+     },
+     {
+      "name": "conv2",
+      "cycles_base": 11173,
+      "cycles_dbuf": 10457,
+      "utilisation_base": 0.7797368656582834,
+      "utilisation_dbuf": 0.8331261356029454,
+      "model_exact": true
+     },
+     {
+      "name": "fc",
+      "cycles_base": 1267,
+      "cycles_dbuf": 1270,
+      "utilisation_base": 0.19731649565903708,
+      "utilisation_dbuf": 0.1968503937007874,
+      "model_exact": true
+     }
+    ],
+    "cycles_base": 21585,
+    "cycles_dbuf": 18858,
+    "utilisation_base": 0.5561269400046328,
+    "utilisation_dbuf": 0.636546823629229,
+    "speedup": 1.1446070633153038
+   }
+  },
+  "8": {
+   "gemm": {
+    "count": 100,
+    "bitexact": 100,
+    "model_exact": 100,
+    "total_cycles_base_model": 19282,
+    "total_cycles_dbuf_rtl": 16803
+   },
+   "mnist": {
+    "images": 20,
+    "bitexact": true,
+    "logits_match": 20,
+    "model_exact": true,
+    "layers": [
+     {
+      "name": "conv1",
+      "cycles_base": 3325,
+      "cycles_dbuf": 2486,
+      "utilisation_base": 0.2287218045112782,
+      "utilisation_dbuf": 0.3059131134352373,
+      "model_exact": true
+     },
+     {
+      "name": "conv2",
+      "cycles_base": 3271,
+      "cycles_dbuf": 2973,
+      "utilisation_base": 0.6658514215836135,
+      "utilisation_dbuf": 0.7325933400605449,
+      "model_exact": true
+     },
+     {
+      "name": "fc",
+      "cycles_base": 855,
+      "cycles_dbuf": 857,
+      "utilisation_base": 0.07309941520467836,
+      "utilisation_dbuf": 0.07292882147024504,
+      "model_exact": true
+     }
+    ],
+    "cycles_base": 7451,
+    "cycles_dbuf": 6316,
+    "utilisation_base": 0.40276472956650117,
+    "utilisation_dbuf": 0.47514249525015834,
+    "speedup": 1.1797023432552247
+   }
+  },
+  "16": {
+   "gemm": {
+    "count": 100,
+    "bitexact": 100,
+    "model_exact": 100,
+    "total_cycles_base_model": 19675,
+    "total_cycles_dbuf_rtl": 18016
+   },
+   "mnist": {
+    "images": 10,
+    "bitexact": true,
+    "logits_match": 10,
+    "model_exact": true,
+    "layers": [
+     {
+      "name": "conv1",
+      "cycles_base": 2359,
+      "cycles_dbuf": 1604,
+      "utilisation_base": 0.0805955913522679,
+      "utilisation_dbuf": 0.11853179551122195,
+      "model_exact": true
+     },
+     {
+      "name": "conv2",
+      "cycles_base": 1028,
+      "cycles_dbuf": 903,
+      "utilisation_base": 0.5296692607003891,
+      "utilisation_dbuf": 0.6029900332225914,
+      "model_exact": true
+     },
+     {
+      "name": "fc",
+      "cycles_base": 443,
+      "cycles_dbuf": 444,
+      "utilisation_base": 0.03527088036117382,
+      "utilisation_dbuf": 0.03519144144144144,
+      "model_exact": true
+     }
+    ],
+    "cycles_base": 3830,
+    "cycles_dbuf": 2951,
+    "utilisation_base": 0.19588772845953004,
+    "utilisation_dbuf": 0.2542358522534734,
+    "speedup": 1.2978651304642495
+   }
+  }
+ },
+ "cost": "one 32-bit shadow register per PE plus a drain counter (see results/synth_logs for Project B's default build; S2 is not synthesised)",
+ "latency_note": "accelerator cycles only; host im2col/pooling and bus transfers not included",
+ "summary": "MNIST N_ARR=8: 7451 -> 6316 cycles/inference (1.179x), utilisation 40.2% -> 47.5%; bit-exact and cycle model exact at N_ARR = 4, 8, 16"
+}
