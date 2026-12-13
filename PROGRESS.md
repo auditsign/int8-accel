@@ -2,13 +2,16 @@
 
 Source of truth for where the work stands. Plan: `PROJECT_B_PLAN.md`. Decisions: `DECISIONS.md`.
 
-**Current phase:** 5 (whole-network inference)
-**Next step:** fix results/ overwrite by regressions (make regress), then im2col, tiling, run_network
+**Current phase:** 6 (analytical model)
+**Next step:** Phase 6 analytical model (model/cycle_model.py, make model-check)
 **Open issues:** none
 
 ## Environment
 - Intel Mac x86_64, 16 cores; Python 3.12.16, torch 2.2.2, torchvision 0.17.2, numpy 1.26.4
 - Yosys 0.71+211, nextpnr-0.11.1-146, Icarus 14.0 (devel), Verilator 5.055 devel (OSS CAD Suite linked from ../riscv-pipeline)
+
+## Regression
+`make regress` (unit + lint + gemm COUNT=50 for N=4,8,16 vs committed results) plus the previous phase's acceptance before every commit.
 
 ## Checklist
 
@@ -45,10 +48,10 @@ Source of truth for where the work stands. Plan: `PROJECT_B_PLAN.md`. Decisions:
 - [x] acceptance: make gemm COUNT=300 for N=4,8,16 (300/300 each); make xcheck 20/20 each; lint clean
 
 ### Phase 5: Whole-network inference
-- [ ] host/im2col.py, host/tiling.py, host/run_network.py
-- [ ] layer-by-layer bit-exact
-- [ ] make net N_ARR=8 IMAGES=200 -> results/net_N8.json; N=4,16 IMAGES=50
-- [ ] acceptance: 200/200 N8, 50/50 N4 and N16
+- [x] host/im2col.py, host/tiling.py, host/run_network.py (+ scripts/test_tiling.py forced splits, all sizes)
+- [x] layer-by-layer bit-exact (A, C, pooled per layer)
+- [x] make net N_ARR=8 IMAGES=200 -> results/net_N8.json; N=4,16 IMAGES=50
+- [x] acceptance: 200/200 N8, 50/50 N4 and N16 (cycles/inference: N4 21585, N8 7451, N16 3830)
 
 ### Phase 6: Analytical model
 - [ ] model/cycle_model.py (closed form, bytes, utilisation)

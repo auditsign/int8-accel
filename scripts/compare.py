@@ -1,8 +1,12 @@
 """Bit-exact comparisons of simulator output with the integer reference (and between simulators).
 
   compare.py gemm   --n-arr N   RTL C of every GEMM test vs int_ref (requant / raw_out of
-                                int_ref.gemm); writes results/gemm_N<N>.json (also used by the
-                                Phase 6 model check: dims, mode and PERF counters per test).
+                                int_ref.gemm). With --publish (the full 300-test run) writes
+                                results/gemm_N<N>.json (also used by the Phase 6 model check).
+                                Otherwise (regression) writes build/gemm_N<N>/regress.json and
+                                also requires every PERF counter to equal the committed
+                                results/gemm_N<N>.json entry of the same test (same seed, so the
+                                first k tests are the same GEMMs).
   compare.py xcheck --n-arr N   Icarus vs Verilator on the cross-check subset: C and every PERF
                                 counter must be identical; writes results/xcheck_N<N>.json.
 No tolerances anywhere: a single differing bit is a failure.
@@ -33,7 +37,7 @@ def load_results(path):
     return out
 
 
-def cmd_gemm(n_arr):
+def cmd_gemm(n_arr, publish=False):
     d = f"build/gemm_N{n_arr}"
     specs = load_tests(f"{d}/tests.npz")
     res = load_results(f"{d}/results_verilator.npz")
@@ -50,10 +54,27 @@ def cmd_gemm(n_arr):
         recs.append(rec)
         if not rec["pass"]:
             fails.append(rec)
+    perf_diff = 0
+    if not publish:
+        with open(f"results/gemm_N{n_arr}.json") as f:
+            ref = {t["tag"]: t for t in json.load(f)["tests"]}
+        for rec in recs:
+            r0 = ref.get(rec["tag"])
+            same = r0 is not None and all(r0[k] == rec[k] for k in ("M", "N", "K", "mode", "cycles",
+                                                                   "mac_active", "stalls"))
+            rec["same_as_committed"] = same
+            if not same:
+                perf_diff += 1
+                rec["pass"] = False
+                fails.append(rec)
     summary = {"n_arr": n_arr, "count": len(recs), "passed": len(recs) - len(fails),
                "pass": not fails and len(recs) > 0, "tests": recs}
-    with open(f"results/gemm_N{n_arr}.json", "w") as f:
+    out = f"results/gemm_N{n_arr}.json" if publish else f"{d}/regress.json"
+    with open(out, "w") as f:
         json.dump(summary, f, indent=1)
+    if not publish:
+        print(f"  regression: {len(recs) - perf_diff}/{len(recs)} tests with cycles, MACs and stalls "
+              f"identical to the committed results/gemm_N{n_arr}.json")
     for r in fails[:5]:
         print(f"  FAIL {r['tag']} M={r['M']} N={r['N']} K={r['K']} mode={r['mode']}: "
               f"{r['mismatches']} mismatches, {r['result']}, mac_ok={r['mac_ok']}")
@@ -86,8 +107,9 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("what", choices=["gemm", "xcheck"])
     ap.add_argument("--n-arr", type=int, required=True)
+    ap.add_argument("--publish", action="store_true")
     args = ap.parse_args()
-    ok = cmd_gemm(args.n_arr) if args.what == "gemm" else cmd_xcheck(args.n_arr)
+    ok = cmd_gemm(args.n_arr, args.publish) if args.what == "gemm" else cmd_xcheck(args.n_arr)
     sys.exit(0 if ok else 1)
 
 

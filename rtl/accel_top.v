@@ -25,6 +25,15 @@ module accel_top #(
     output reg         bus_rvalid,
     output wire        irq_done
 );
+    // The A feeder's conflict-free bank argument needs NB to divide 4, and the bank indices in
+    // feed_a, feed_b and c_writer are 2 bits wide: only N_ARR = 4, 8, 16 are supported.
+    // Any other value fails at elaboration (the module below does not exist).
+    generate
+        if (N_ARR != 4 && N_ARR != 8 && N_ARR != 16) begin : g_bad_n_arr
+            unsupported_N_ARR_must_be_4_8_or_16 u_stop ();
+        end
+    endgenerate
+
     localparam NB     = N_ARR / 4;
     localparam ABW    = $clog2(A_BYTES / 4 / NB);
     localparam BBW    = $clog2(B_BYTES / 4 / NB);

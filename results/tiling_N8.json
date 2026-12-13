@@ -1,0 +1,23 @@
+{
+ "n_arr": 8,
+ "pass": true,
+ "net_words": {
+  "A": 600,
+  "B": 800,
+  "C": 300,
+  "P": 512
+ },
+ "net_gemms_per_image": {
+  "conv1": 5,
+  "conv2": 4,
+  "fc": 2
+ },
+ "net_pass": true,
+ "random_gemm": {
+  "M": 40,
+  "N": 60,
+  "K": 300,
+  "sub_gemms": 20,
+  "bitexact": true
+ }
+}

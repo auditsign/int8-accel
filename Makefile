@@ -15,7 +15,7 @@ JOBS   := $(shell sysctl -n hw.ncpu)
 
 BUILD := build
 
-.PHONY: all check-tools train quant lint unit gemm xcheck net model-check sweep ablate \
+.PHONY: all check-tools train quant lint unit gemm xcheck regress net gemm-all xcheck-all net-all model-check sweep ablate \
         synth waves results clean help
 
 help:
@@ -112,11 +112,14 @@ $(IV_DIR)/tb_top.vvp: $(RTL) rtl/accel_defines.vh tb/tb_top.sv
 	  || { echo "icarus build failed, see $(IV_DIR)/build.log"; exit 1; }
 
 # ------------------------------------------------------------------ GEMM tests
+# COUNT=300 (GEMM_FULL) publishes results/gemm_N<n>.json; any other COUNT is a regression run
+# that must reproduce the committed C and PERF counters of the same tests.
+GEMM_FULL := 300
 gemm: $(BUILD)/export/mnist_int8.npz
 	@$(PY) scripts/test_regs.py --n-arr $(N_ARR)
 	@$(PY) scripts/gen_gemm_tests.py --n-arr $(N_ARR) --count $(COUNT) --seed $(SEED)
 	@$(PY) scripts/run_gemm_tests.py --n-arr $(N_ARR)
-	@$(PY) scripts/compare.py gemm --n-arr $(N_ARR)
+	@$(PY) scripts/compare.py gemm --n-arr $(N_ARR) $(if $(filter $(GEMM_FULL),$(COUNT)),--publish)
 
 # Icarus vs Verilator on the first XCOUNT tests of the last `make gemm` (C and PERF identical).
 XCOUNT ?= 20
@@ -124,8 +127,10 @@ xcheck:
 	@$(PY) scripts/run_gemm_tests.py --n-arr $(N_ARR) --sim icarus --subset $(XCOUNT)
 	@$(PY) scripts/compare.py xcheck --n-arr $(N_ARR)
 
-net:
-	@echo "net: not implemented yet (phase 5)"; exit 1
+# Whole-network inference vs int_ref (layer by layer) and the forced-split tiling test.
+net: $(BUILD)/export/mnist_int8.npz
+	@$(PY) scripts/test_tiling.py --n-arr $(N_ARR)
+	@$(PY) host/run_network.py --n-arr $(N_ARR) --images $(IMAGES)
 
 model-check:
 	@echo "model-check: not implemented yet (phase 6)"; exit 1
@@ -142,8 +147,28 @@ waves:
 results:
 	@echo "results: not implemented yet (phase 9)"; exit 1
 
+# ------------------------------------------------------------------ regression
+# Run before every commit from Phase 4 on (plus the previous phase's acceptance). This is also
+# the regression the follow-on projects run with their extension parameters at default.
+regress: $(BUILD)/export/mnist_int8.npz
+	@$(MAKE) --no-print-directory unit
+	@$(MAKE) --no-print-directory lint
+	@for n in 4 8 16; do $(MAKE) --no-print-directory gemm N_ARR=$$n COUNT=50 || exit 1; done
+	@$(PY) host/run_network.py --n-arr 8 --images 20
+	@echo "regress: PASS"
+
 # ------------------------------------------------------------------ everything
-all: check-tools train quant lint unit gemm net model-check sweep ablate synth waves results
+# Full verification over the three array sizes (plan acceptance counts).
+gemm-all:
+	@for n in 4 8 16; do $(MAKE) --no-print-directory gemm N_ARR=$$n COUNT=300 || exit 1; done
+xcheck-all:
+	@for n in 4 8 16; do $(MAKE) --no-print-directory xcheck N_ARR=$$n || exit 1; done
+net-all:
+	@$(MAKE) --no-print-directory net N_ARR=8 IMAGES=200
+	@$(MAKE) --no-print-directory net N_ARR=4 IMAGES=50
+	@$(MAKE) --no-print-directory net N_ARR=16 IMAGES=50
+
+all: check-tools train quant lint unit gemm-all xcheck-all net-all model-check sweep ablate synth waves results
 
 clean:
 	rm -rf build
