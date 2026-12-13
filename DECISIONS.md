@@ -8,3 +8,9 @@ One line per decision: date | phase | decision | reason.
 - 2026-12-14 | P1 | Shared checkpoint ../riscv-pipeline/model/xqdot/checkpoints/mnist_fp32.pt copied (section 2.1); loads strictly into ml/model.py; kept unchanged as ml/checkpoints/mnist_fp32_shared.pt | plan prefers one network across projects
 - 2026-12-14 | P1 | Shared checkpoint scored 98.29% (< 98.5%), so the Phase 1 fallback ran: 4 more epochs at lr 5e-4 on MPS -> 98.63%; ml/checkpoints/mnist_fp32.pt is this fine-tuned net, so it differs from Project 2's network | O1 acceptance requires >= 98.5%; plan's own fallback
 - 2026-12-14 | P1 | Python files run as `python ml/x.py` with PYTHONPATH = repo root (set in Makefile); modules import fully qualified (ml.model, not model) | avoids ml/model.py shadowing the top-level model/ package
+- 2026-12-14 | P2 | Activation calibration on the post-ReLU conv outputs (before pooling), first 1,000 training images, P99.99 | that is the tensor requantised; pooling is exact on INT8
+- 2026-12-14 | P2 | PTQ suffices: INT8 98.45% vs FP32 98.63% (drop 0.18 points); QAT not needed in Phase 2 (still run in Phase 7) | O2 threshold 0.5 points
+- 2026-12-14 | P2 | Input quantised in integers as (254p + 255) // 510 for uint8 pixels p; identical to round(x*127) on all 10,000 test images (no ties exist) | exact, no float dependence
+- 2026-12-14 | P2 | m/sh from frexp: sh = 15 - e, m = round(f * 2^15), renormalised if m hits 2^15; FC (raw INT32) stores m = sh = 0 | exact range [2^14, 2^15) by construction
+- 2026-12-14 | P2 | Fake-quant agreement metric uses float bias and the exact float multiplier (99.55% agreement) | it is a reference PyTorch model, not a second integer model
+- 2026-12-14 | P2 | Overflow proof: with 16 KiB A/B buffers K <= 16384, so |acc| <= 16384*128*128 = 2^28 < 2^31 for every legal GEMM; MNIST layer bounds are 99,845 / 461,146 / 1,308,105 | INT32 accumulators never wrap

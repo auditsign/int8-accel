@@ -2,8 +2,8 @@
 
 Source of truth for where the work stands. Plan: `PROJECT_B_PLAN.md`. Decisions: `DECISIONS.md`.
 
-**Current phase:** 2 (quantisation and integer reference)
-**Next step:** write ml/quantize.py, ml/int_ref.py, ml/export.py
+**Current phase:** 3 (RTL building blocks)
+**Next step:** pe_mul.v, pe.v, ppu.v, sram_sp.v, buffers.v, accel_defines.vh + Icarus unit TBs
 **Open issues:** none
 
 ## Environment
@@ -25,13 +25,13 @@ Source of truth for where the work stands. Plan: `PROJECT_B_PLAN.md`. Decisions:
 - [x] acceptance: test accuracy >= 98.5% (98.63%)
 
 ### Phase 2: Quantisation and integer reference
-- [ ] ml/quantize.py (calibration, per-channel scales, b_q, m/sh with asserts)
-- [ ] ml/int_ref.py (gemm, requant, layer_params, run_network; int64)
-- [ ] evaluate on 10,000 images: FP32, INT8, agreement with fake-quant
-- [ ] QAT if drop > 0.5 points
-- [ ] ml/export.py -> build/export/mnist_int8.npz, results/quant_mnist.json
-- [ ] requant self-test, 100,000 vectors + extremes
-- [ ] acceptance: INT8 within 0.5 points of FP32; self-test passes
+- [x] ml/quantize.py (calibration, per-channel scales, b_q, m/sh with asserts)
+- [x] ml/int_ref.py (gemm, requant, layer_params, run_network; int64)
+- [x] evaluate on 10,000 images: FP32 98.63, INT8 98.45, fake-quant agreement 99.55%
+- [x] QAT if drop > 0.5 points (not needed, drop 0.18; ml/qat.py written for Phase 7)
+- [x] ml/export.py -> build/export/mnist_int8.npz, results/quant_mnist.json
+- [x] requant self-test, 102,584 vectors + extremes (ml/test_requant.py)
+- [x] acceptance: INT8 within 0.5 points of FP32; self-test passes (make quant)
 
 ### Phase 3: RTL building blocks
 - [ ] pe_mul.v, pe.v, ppu.v, sram_sp.v, buffers.v, accel_defines.vh

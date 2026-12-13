@@ -1,0 +1,61 @@
+{
+  "fp32_test_acc": 98.63,
+  "calibration": "first 1,000 training images, P99.99 of |post-ReLU conv output|",
+  "ptq": {
+    "int8_test_acc": 98.45,
+    "drop": 0.1799999999999926,
+    "fakequant_agreement": 99.55000000000001,
+    "fakequant_test_acc": 98.63,
+    "act_scales": {
+      "conv1": 0.024994838894821528,
+      "conv2": 0.08793084086019151
+    }
+  },
+  "method": "ptq",
+  "int8_test_acc": 98.45,
+  "drop_points": 0.1799999999999926,
+  "fakequant_agreement": 99.55000000000001,
+  "pass": true,
+  "clamp_notes": [],
+  "layers": [
+    {
+      "name": "conv1",
+      "m_min": 18817,
+      "m_max": 32662,
+      "sh_min": 23,
+      "sh_max": 24,
+      "b_q_absmax": 4440,
+      "w_absmax": 127,
+      "s_in": 0.007874015748031496,
+      "s_out": 0.024994838894821528,
+      "acc_bound": 99845,
+      "acc_bound_ok": true
+    },
+    {
+      "name": "conv2",
+      "m_min": 17062,
+      "m_max": 29337,
+      "sh_min": 24,
+      "sh_max": 25,
+      "b_q_absmax": 2869,
+      "w_absmax": 127,
+      "s_in": 0.024994838894821528,
+      "s_out": 0.08793084086019151,
+      "acc_bound": 461146,
+      "acc_bound_ok": true
+    },
+    {
+      "name": "fc",
+      "m_min": 0,
+      "m_max": 0,
+      "sh_min": 0,
+      "sh_max": 0,
+      "b_q_absmax": 202,
+      "w_absmax": 127,
+      "s_in": 0.08793084086019151,
+      "s_out": null,
+      "acc_bound": 1308105,
+      "acc_bound_ok": true
+    }
+  ]
+}

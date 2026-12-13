@@ -42,8 +42,12 @@ train:
 	@$(PY) ml/train.py --force $(FORCE)
 	@$(PY) -c "import json,sys; d=json.load(open('results/train_mnist.json')); print('train: test acc %.2f%%' % d['final_test_acc']); sys.exit(0 if d['pass'] else 1)"
 
-quant:
-	@echo "quant: not implemented yet (phase 2)"; exit 1
+quant: $(BUILD)/export/mnist_int8.npz
+	@$(PY) ml/test_requant.py
+
+# The export depends on the checkpoint and the quantisation code.
+$(BUILD)/export/mnist_int8.npz: ml/checkpoints/mnist_fp32.pt ml/quantize.py ml/int_ref.py ml/export.py ml/qat.py
+	@$(PY) ml/export.py
 
 ablate:
 	@echo "ablate: not implemented yet (phase 7)"; exit 1
