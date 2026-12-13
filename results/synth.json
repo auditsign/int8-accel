@@ -1,0 +1,301 @@
+{
+ "device": "Lattice LFE5U-85F, CABGA381, speed grade 6",
+ "fmax_label": "nextpnr post-route estimate (Lattice ECP5-85F, speed grade 6), 5 seeds, --freq 100 target",
+ "xc7_label": "Yosys synthesis estimate, no place and route (synth_xilinx -family xc7)",
+ "lut4_definition": "nextpnr TRELLIS_COMB used (LUT4s, including those in CCU2C carry cells)",
+ "derived_label": "at the median Fmax; accelerator compute only unless 'with bus' (one 32-bit bus word per cycle); host im2col/pooling not included",
+ "sizes": {
+  "4": {
+   "ecp5": {
+    "fits": true,
+    "seeds_placed": 5,
+    "seed_errors": {},
+    "lut4": 6015,
+    "flip_flops": 2793,
+    "mult18x18d": 26,
+    "dsp_total": 26,
+    "ebr": 25,
+    "io": 88,
+    "nextpnr_utilisation": {
+     "DCCA": 1,
+     "DP16KD": 25,
+     "GND": 1,
+     "MULT18X18D": 26,
+     "TRELLIS_COMB": 6015,
+     "TRELLIS_FF": 2793,
+     "TRELLIS_IO": 88,
+     "VCC": 1
+    },
+    "utilisation_same_all_seeds": true,
+    "yosys_cells": {
+     "$scopeinfo": 45,
+     "CCU2C": 964,
+     "DP16KD": 25,
+     "L6MUX21": 131,
+     "LUT4": 3769,
+     "MULT18X18D": 26,
+     "PFUMX": 551,
+     "TRELLIS_FF": 2793
+    },
+    "multipliers": "DSP (MULT18X18D)",
+    "dsp_fallback": null,
+    "fmax_mhz_per_seed": {
+     "1": 72.81199645996094,
+     "2": 75.1879653930664,
+     "3": 72.30657958984375,
+     "4": 74.88954162597656,
+     "5": 72.51105499267578
+    },
+    "fmax_mhz_median": 72.81199645996094,
+    "fmax_mhz_best": 75.1879653930664,
+    "fmax_mhz_worst": 72.30657958984375,
+    "meets_100mhz": [
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "critical_path_seed1": {
+     "from": "u_top.u_ppu.g_lane[0].sh_in_TRELLIS_FF_Q_2",
+     "to": "u_top.ppu_y_TRELLIS_FF_Q_101",
+     "delay_ns": 13.733999945223331
+    }
+   },
+   "xc7": {
+    "lut": 3062,
+    "flip_flops": 2124,
+    "dsp48e1": 26,
+    "ramb36e1": 12,
+    "ramb18e1": 1,
+    "carry4": 235,
+    "yosys_cells": {
+     "$scopeinfo": 45,
+     "BUFG": 1,
+     "CARRY4": 235,
+     "DSP48E1": 26,
+     "FDRE": 2124,
+     "IBUF": 54,
+     "INV": 52,
+     "LUT2": 427,
+     "LUT3": 1037,
+     "LUT4": 492,
+     "LUT5": 745,
+     "LUT6": 361,
+     "OBUF": 34,
+     "RAMB18E1": 1,
+     "RAMB36E1": 12
+    }
+   },
+   "derived": {
+    "cycles_per_inference": 21585,
+    "macs_per_inference": 192064,
+    "bus_words_per_inference": 7756,
+    "peak_gops": 2.32998388671875,
+    "achieved_gops_mnist": 1.2957668091809995,
+    "inferences_per_s_compute": 3373.268309472362,
+    "inferences_per_s_with_bus": 2481.578557648374,
+    "latency_us_compute": 296.44840204140695,
+    "latency_us_with_bus": 402.9693103681687,
+    "peak_gops_per_klut": 0.38736224218100584,
+    "achieved_gops_per_klut": 0.2154225784174563,
+    "mac_utilisation_mnist": 0.5561269400046328
+   }
+  },
+  "8": {
+   "ecp5": {
+    "fits": true,
+    "seeds_placed": 5,
+    "seed_errors": {},
+    "lut4": 13211,
+    "flip_flops": 7104,
+    "mult18x18d": 85,
+    "dsp_total": 85,
+    "ebr": 25,
+    "io": 88,
+    "nextpnr_utilisation": {
+     "DCCA": 1,
+     "DP16KD": 25,
+     "GND": 1,
+     "MULT18X18D": 85,
+     "TRELLIS_COMB": 13211,
+     "TRELLIS_FF": 7104,
+     "TRELLIS_IO": 88,
+     "VCC": 1
+    },
+    "utilisation_same_all_seeds": true,
+    "yosys_cells": {
+     "$scopeinfo": 144,
+     "CCU2C": 2219,
+     "DP16KD": 25,
+     "L6MUX21": 287,
+     "LUT4": 8121,
+     "MULT18X18D": 85,
+     "PFUMX": 1114,
+     "TRELLIS_FF": 7104
+    },
+    "multipliers": "DSP (MULT18X18D)",
+    "dsp_fallback": null,
+    "fmax_mhz_per_seed": {
+     "1": 71.55635070800781,
+     "2": 69.00834655761719,
+     "3": 62.104087829589844,
+     "4": 68.68603515625,
+     "5": 63.967247009277344
+    },
+    "fmax_mhz_median": 68.68603515625,
+    "fmax_mhz_best": 71.55635070800781,
+    "fmax_mhz_worst": 62.104087829589844,
+    "meets_100mhz": [
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "critical_path_seed1": {
+     "from": "u_top.u_ppu.g_lane[2].sh_in_TRELLIS_FF_Q",
+     "to": "u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6",
+     "delay_ns": 13.975000061094761
+    }
+   },
+   "xc7": {
+    "lut": 6638,
+    "flip_flops": 5303,
+    "dsp48e1": 85,
+    "ramb36e1": 12,
+    "ramb18e1": 1,
+    "carry4": 378,
+    "yosys_cells": {
+     "$scopeinfo": 144,
+     "BUFG": 1,
+     "CARRY4": 378,
+     "DSP48E1": 85,
+     "FDRE": 5303,
+     "IBUF": 54,
+     "INV": 90,
+     "LUT2": 705,
+     "LUT3": 3057,
+     "LUT4": 939,
+     "LUT5": 1408,
+     "LUT6": 529,
+     "OBUF": 34,
+     "RAMB18E1": 1,
+     "RAMB36E1": 12
+    }
+   },
+   "derived": {
+    "cycles_per_inference": 7451,
+    "macs_per_inference": 192064,
+    "bus_words_per_inference": 7756,
+    "peak_gops": 8.7918125,
+    "achieved_gops_mnist": 3.5410319839618847,
+    "inferences_per_s_compute": 9218.364670010737,
+    "inferences_per_s_with_bus": 4516.738025662524,
+    "latency_us_compute": 108.47911053608115,
+    "latency_us_with_bus": 221.39871613504042,
+    "peak_gops_per_klut": 0.6654918249943229,
+    "achieved_gops_per_klut": 0.2680366349225558,
+    "mac_utilisation_mnist": 0.40276472956650117
+   }
+  },
+  "16": {
+   "ecp5": {
+    "fits": true,
+    "seeds_placed": 5,
+    "seed_errors": {},
+    "lut4": 67911,
+    "flip_flops": 22235,
+    "mult18x18d": 32,
+    "dsp_total": 32,
+    "ebr": 25,
+    "io": 88,
+    "nextpnr_utilisation": {
+     "DCCA": 1,
+     "DP16KD": 25,
+     "GND": 1,
+     "MULT18X18D": 32,
+     "TRELLIS_COMB": 67911,
+     "TRELLIS_FF": 22235,
+     "TRELLIS_IO": 88,
+     "VCC": 1
+    },
+    "utilisation_same_all_seeds": true,
+    "yosys_cells": {
+     "$scopeinfo": 534,
+     "CCU2C": 8348,
+     "DP16KD": 25,
+     "L6MUX21": 396,
+     "LUT4": 48467,
+     "MULT18X18D": 32,
+     "PFUMX": 3319,
+     "TRELLIS_FF": 22235
+    },
+    "multipliers": "PE multipliers in LUTs (Booth), PPU multipliers on MULT18X18D (syn/ecp5_hybrid.ys)",
+    "dsp_fallback": "default mapping needs 300 MULT18X18D, more than the 156 of the LFE5U-85F: resynthesised with syn/ecp5_hybrid.ys (PPU multipliers on DSPs, the 8x8 PE multipliers in LUTs, Yosys 'booth' pass)",
+    "fmax_mhz_per_seed": {
+     "1": 64.72911071777344,
+     "2": 58.41462707519531,
+     "3": 60.470458984375,
+     "4": 53.7143440246582,
+     "5": 61.3911247253418
+    },
+    "fmax_mhz_median": 60.470458984375,
+    "fmax_mhz_best": 64.72911071777344,
+    "fmax_mhz_worst": 53.7143440246582,
+    "meets_100mhz": [
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "critical_path_seed1": {
+     "from": "u_top.u_ctrl.lk_TRELLIS_FF_Q_5",
+     "to": "u_top.u_buf.g_bank[0].u_a.mem.0.1",
+     "delay_ns": 15.448999851942062
+    }
+   },
+   "xc7": {
+    "lut": 16928,
+    "flip_flops": 16633,
+    "dsp48e1": 300,
+    "ramb36e1": 12,
+    "ramb18e1": 1,
+    "carry4": 665,
+    "yosys_cells": {
+     "$scopeinfo": 534,
+     "BUFG": 1,
+     "CARRY4": 665,
+     "DSP48E1": 300,
+     "FDRE": 16633,
+     "IBUF": 54,
+     "INV": 139,
+     "LUT2": 1180,
+     "LUT3": 10220,
+     "LUT4": 1844,
+     "LUT5": 2669,
+     "LUT6": 1015,
+     "OBUF": 34,
+     "RAMB18E1": 1,
+     "RAMB36E1": 12
+    }
+   },
+   "derived": {
+    "cycles_per_inference": 3830,
+    "macs_per_inference": 192064,
+    "bus_words_per_inference": 7756,
+    "peak_gops": 30.960875,
+    "achieved_gops_mnist": 6.064855474869452,
+    "inferences_per_s_compute": 15788.63158860966,
+    "inferences_per_s_with_bus": 5219.26972072976,
+    "latency_us_compute": 63.33671125250821,
+    "latency_us_with_bus": 191.59768578891908,
+    "peak_gops_per_klut": 0.4559036827612611,
+    "achieved_gops_per_klut": 0.08930593681243763,
+    "mac_utilisation_mnist": 0.19588772845953004
+   }
+  }
+ },
+ "pass": true
+}

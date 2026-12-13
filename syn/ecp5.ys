@@ -1,0 +1,7 @@
+# Lattice ECP5 synthesis of accel_wrap (run from the repository root).
+# Template: scripts/run_synth.py replaces @RTL@ (rtl/*.v), @N_ARR@, @OPTS@ (empty, or -nodsp when
+# the design needs more MULT18X18D than the LFE5U-85F has) and @OUT@ (output prefix).
+read_verilog -Irtl @RTL@ syn/accel_wrap.v
+chparam -set N_ARR @N_ARR@ accel_wrap
+synth_ecp5 -top accel_wrap @OPTS@ -json @OUT@.json
+tee -q -o @OUT@_stat.txt stat

@@ -68,6 +68,8 @@ lint:
 	    $(VLINT) --top-module $$t -GN_ARR=$$n > $(BUILD)/lint/$$t.N$$n.log 2>&1 \
 	      && echo "  clean  $$t N_ARR=$$n" || { echo "  WARN   $$t N_ARR=$$n (see $(BUILD)/lint/$$t.N$$n.log)"; fail=1; }; \
 	  done; \
+	  $(VLINT) syn/accel_wrap.v --top-module accel_wrap -GN_ARR=$$n > $(BUILD)/lint/accel_wrap.N$$n.log 2>&1 \
+	    && echo "  clean  accel_wrap N_ARR=$$n" || { echo "  WARN   accel_wrap N_ARR=$$n"; fail=1; }; \
 	  for st in 2 3; do \
 	    $(VLINT) --top-module ppu -GN_ARR=$$n -GPPU_STAGES=$$st > $(BUILD)/lint/ppu.N$$n.S$$st.log 2>&1 \
 	      && echo "  clean  ppu N_ARR=$$n PPU_STAGES=$$st" || { echo "  WARN   ppu N_ARR=$$n PPU_STAGES=$$st"; fail=1; }; \
@@ -141,14 +143,17 @@ model-check: $(BUILD)/export/mnist_int8.npz
 sweep: $(BUILD)/export/mnist_int8.npz
 	@$(PY) scripts/run_sweep.py
 
+# ECP5 (Yosys + nextpnr, seeds 1-5) and xc7 (Yosys estimate) for N = 4, 8, 16 -> results/synth.json
 synth:
-	@echo "synth: not implemented yet (phase 8)"; exit 1
+	@$(PY) scripts/run_synth.py
 
+# Waveform PNGs of a 2x2x2 GEMM on a 4x4 array (traced Verilator build) -> docs/wave_*.png
 waves:
-	@echo "waves: not implemented yet (phase 9)"; exit 1
+	@$(PY) scripts/vcd_to_png.py
 
+# Regenerate every number in README.md and RESULTS.md from results/*.json.
 results:
-	@echo "results: not implemented yet (phase 9)"; exit 1
+	@$(PY) scripts/make_results.py
 
 # ------------------------------------------------------------------ regression
 # Run before every commit from Phase 4 on (plus the previous phase's acceptance). This is also

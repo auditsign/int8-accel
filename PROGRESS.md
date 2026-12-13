@@ -3,7 +3,7 @@
 Source of truth for where the work stands. Plan: `PROJECT_B_PLAN.md`. Decisions: `DECISIONS.md`.
 
 **Current phase:** 8 (synthesis)
-**Next step:** syn/accel_wrap.v, Yosys+nextpnr ECP5 N=4,8,16 seeds 1-5, Yosys xc7; advisor before commit
+**Next step:** commit phase 8 (explicit paths), then phase 9 with results/stretch_s3.json and results/cifar_model.json moved aside so RESULTS shows no stretch goal yet. Then S1..S5 in order (scratch RTL in build/s1, build/s2, build/s4). After S1 and after S4 land in rtl/, rerun make synth in the background and compare N4/N8 cell counts with the committed synth.json (defaults must not change the netlist much). In make all, run stretch S4/S5 after synth.
 **Open issues:** none
 
 ## Environment
@@ -63,19 +63,20 @@ Source of truth for where the work stands. Plan: `PROJECT_B_PLAN.md`. Decisions:
 - [x] ml/ablate.py: FP32, INT8 PTQ, INT8 QAT, INT4 PTQ/QAT, pruning 50/75/90 -> results/ablation.json
 
 ### Phase 8: Synthesis
-- [ ] syn/accel_wrap.v, ECP5 (5 seeds) and xc7 for N=4,8,16
-- [ ] derived GOPS, inf/s, GOPS per kLUT -> results/synth.json, results/synth_logs/
+- [x] syn/accel_wrap.v, ECP5 (5 seeds) and xc7 for N=4,8,16 (N16: syn/ecp5_hybrid.ys, PE multipliers in LUTs with booth, PPU on DSP)
+- [x] derived GOPS, inf/s, GOPS per kLUT -> results/synth.json, results/synth_logs/
+- [x] acceptance: all three sizes have results (median Fmax N4 72.81, N8 68.68, N16 60.47 MHz; LUT4 6,015 / 13,211 / 67,911)
 
 ### Phase 9: Waveforms, diagrams, README
 - [ ] scripts/vcd_to_png.py, make waves -> docs/wave_systolic.png, docs/wave_control.png
 - [ ] README.md, scripts/make_results.py
 
 ### Phase 10: Stretch goals
-- [ ] S1 hardware im2col + maxpool
-- [ ] S2 double buffering
-- [ ] S3 CIFAR-10
-- [ ] S4 weight-stationary variant
-- [ ] S5 comparison with Project A
+- [ ] S1 hardware im2col + maxpool (scratch build/s1/ passes N4/8/16 2 images; scripts/stretch_s1.py, host/hw_im2col.py, model im2col/pool terms; tb_top must forward EN_HWIM2COL/PPU_STAGES)
+- [ ] S2 double buffering (scratch build/s2/, EN_DBUF; scripts/stretch_s2.py; model dbuf=True; 40 GEMMs + MNIST bit-exact and model-exact at N4/8/16; N8 7451 -> 6316 cycles)
+- [ ] S3 CIFAR-10 (ml/cifar.py, quantize.build(plan=), run_network images/labels; FP32 70.38 / INT8 67.72; RTL 20/20 bit-exact N8, 32022 cycles; results/stretch_s3.json)
+- [ ] S4 weight-stationary variant (scratch build/s4/, DATAFLOW=1, ws_*.v, sram_dp.v; gemm_perf_ws; 33 GEMMs per size + MNIST N8 bit-exact/model-exact, 8137 vs 7451 cycles; needs syn/ecp5_ws.ys + accel_wrap DATAFLOW param; scripts/stretch_s4.py)
+- [ ] S5 comparison with Project A (scripts/stretch_s5.py, reads xqdot_mnist.json/xqdot_synth.json only)
 
 ### Phase 11: Final report
 - [ ] make clean && make all

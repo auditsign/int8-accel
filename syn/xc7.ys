@@ -1,0 +1,6 @@
+# Xilinx 7-series synthesis estimate of accel_wrap (Yosys only, no place and route).
+# Template: scripts/run_synth.py replaces @RTL@, @N_ARR@ and @OUT@.
+read_verilog -Irtl @RTL@ syn/accel_wrap.v
+chparam -set N_ARR @N_ARR@ accel_wrap
+synth_xilinx -family xc7 -flatten -top accel_wrap
+tee -q -o @OUT@_stat.txt stat

@@ -1,0 +1,23 @@
+
+27. Printing statistics.
+
+=== accel_wrap ===
+
+        +----------Local Count, excluding submodules.
+        | 
+    66259 wires
+   140281 wire bits
+    66259 public wires
+   140281 public wire bits
+        9 ports
+       88 port bits
+    83356 cells
+      534   $scopeinfo
+     8348   CCU2C
+       25   DP16KD
+      396   L6MUX21
+    48467   LUT4
+       32   MULT18X18D
+     3319   PFUMX
+    22235   TRELLIS_FF
+
