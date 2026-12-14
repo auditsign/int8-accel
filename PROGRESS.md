@@ -3,8 +3,8 @@
 Source of truth for where the work stands. Decisions: `DECISIONS.md`. One section per project.
 
 **Active project:** Project 1, runtime-reconfigurable mixed-precision PE (`MIXPREC_PLAN.md`)
-**Current phase:** MP8 committed
-**Next step:** MP9: add mp-all to make all, make clean && make all, diff Project B results, tag project-1-final
+**Current phase:** Project 1 complete (tag project-1-final). MP8 stretch goals S1, S2, S3 all done
+**Next step:** none for Project 1. Push with `git push` and `git push --tags` (owner). Next project: Project 3 (APPROX_PLAN.md)
 **Open issues:** none
 
 ## Project 1: mixed-precision PE (MIXPREC_PLAN.md)
@@ -59,8 +59,8 @@ Regression before every commit from MP2 on: `make regress` (Project B unit, lint
 - [x] S3 CIFAR-10 27-configuration search: QAT for 27 configurations (ml/checkpoints/mp_cifar/), integer accuracy on 10,000 test images, Pareto front from the split-aware cycle model, RTL bit-exact 20/20 images for 4/4/4 and 2/2/2 with RTL cycles = model -> results/mp_stretch_s3.json
 
 ### MP9: Final
-- [ ] make clean && make all (Project B and Project 1 targets)
-- [ ] PROGRESS done, Project 1 push notes in RESULTS.md; commit `mp phase 9: final`, tag project-1-final
+- [x] make clean && make all (Project B and Project 1 targets): all PASS; every results/*.json identical except the regenerated `summary` strings of stretch_s4/s5 (rounding, DECISIONS MP9); synthesis logs differ only in run times (restored)
+- [x] PROGRESS done, Project 1 push notes in RESULTS.md; commit `mp phase 9: final`, tag project-1-final
 
 ## Project B: INT8 systolic-array CNN accelerator (PROJECT_B_PLAN.md), complete (tag project-b-final)
 

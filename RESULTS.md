@@ -566,3 +566,6 @@ From this folder, with the remote of Project B's push notes already set up:
 git push
 git push --tags
 ```
+
+`git push` sends the commits `mp phase 0` to `mp phase 9`; `git push --tags` sends the tag `project-1-final`
+(and `project-b-final`, if it was not pushed before).

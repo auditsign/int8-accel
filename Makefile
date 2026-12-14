@@ -308,7 +308,8 @@ net-all:
 	@$(MAKE) --no-print-directory net N_ARR=4 IMAGES=50
 	@$(MAKE) --no-print-directory net N_ARR=16 IMAGES=50
 
-all: check-tools train quant lint unit gemm-all xcheck-all net-all model-check sweep ablate synth stretch waves results
+# Project B's targets, then Project 1's (MIXPREC_PLAN.md section 4: mp-all after Project B's targets)
+all: check-tools train quant lint unit gemm-all xcheck-all net-all model-check sweep ablate synth stretch waves results mp-all
 
 clean:
 	rm -rf build

@@ -171,5 +171,5 @@
  },
  "fmax_label": "nextpnr post-route estimate (LFE5U-85F, speed 6), median of 5 seeds",
  "latency_note": "accelerator cycles only; host im2col/pooling and bus transfers not included",
- "summary": "N_ARR=8 MNIST: OS 7451 vs WS 8137 cycles/inference (utilisation 40.2% vs 36.8%); ECP5 LUT4 13328 vs 12133, FF 7104 vs 7478, EBR 25 vs 41, Fmax 65.78 vs 67.95 MHz"
+ "summary": "N_ARR=8 MNIST: OS 7451 vs WS 8137 cycles/inference (utilisation 40.3% vs 36.9%); ECP5 LUT4 13328 vs 12133, FF 7104 vs 7478, EBR 25 vs 41, Fmax 65.78 vs 67.96 MHz"
 }
