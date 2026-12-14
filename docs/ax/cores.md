@@ -14,12 +14,22 @@ integers.
 `pe_mul` keeps Project B's interface: signed 8-bit `a`, `b` in, signed 16-bit `p` out.
 
 1. `ma = |a|`, `mb = |b|`, each 0..128, as 8-bit unsigned values (`|-128| = 128 = 8'b1000_0000`).
-2. `mag = core(ma, mb)`, the unsigned core below (16 bits).
+2. `mag = (ma = 0 or mb = 0) ? 0 : core(ma, mb)`, the unsigned core below (16 bits). **Zero rule:**
+   a zero operand always gives a zero product, whatever the core.
 3. `s = sign(a) XOR sign(b)`, where `sign(v)` is the sign bit `v[7]` (so `sign(0) = 0`).
 4. `p = s ? -mag : mag` in 16-bit two's complement. A magnitude of 0 gives `p = 0` (the negation
    of 0 is 0, so there is never a "-0").
 
-Only the core approximates; steps 1, 3 and 4 are exact. For operands 0..128 every core below
+Only the core approximates; steps 1 to 4 around it are exact.
+
+**Why the zero rule.** The systolic array has no valid signal per PE: every PE adds its product
+register to its accumulator on every cycle of a tile, and Project B makes the idle cycles neutral
+with zero operands (cleared registers, B forced to 0 outside 0 <= k < K and in columns past a
+partial tile, the zero-filled A wavefront, the FLUSH cycles). An approximate multiplier must
+therefore map a zero operand to 0, or each accumulator would also collect a position- and
+tile-dependent sum of `p(0, 0)` terms that no K-term GEMM describes. MITCHELL and DRUMk already
+give 0 for a zero operand; the rule changes only TRUNCt, whose constant `C_t` would otherwise be
+added for `x = 0` or `y = 0`. For operands 0..128 every core below
 returns `mag <= 25,600 < 2^15`, so step 4 never overflows 16 signed bits (checked exhaustively by
 `ml/ax/test_cores.py`). `EXACT` is not wrapped: it is Project B's `p = a * b`.
 
@@ -44,7 +54,8 @@ bit with probability 1/4), rounded to the nearest integer:
 | 8 | 1793/4 = 448.25 | 448 |
 
 There are no ties to round. The RTL stores `C_t` as a localparam (`mul_trunc.v`, `COMP`).
-There is no zero-operand bypass: `TRUNCt(0, y) = C_t` (see "Choices").
+The core alone gives `TRUNCt(0, y) = C_t`; the wrapper's zero rule (section 1) makes the
+multiplier's product 0 whenever an operand is 0.
 
 ### MITCHELL
 
@@ -106,7 +117,8 @@ Columns: multiplier, signed operands a and b, the result p, and the working.
 | DRUM4 | 15 | 0 | 0 | 0 (w 0) passes; 15 * 0 = 0 |
 | TRUNC4 | 13 | 11 | 124 | x = 1101, y = 1011, exact 143; dropped bits in columns 0..3: (0,0) 1, (0,1) 2, (0,3) 8, (2,0) 4, (2,1) 8, (3,0) 8 = 31; 143 - 31 + 12 = 124 |
 | TRUNC6 | -128 | -128 | 16464 | 128 * 128: one partial-product bit, x_7 y_7 in column 14 >= 6, nothing dropped; 16384 + 80 = 16464 |
-| TRUNC8 | 0 | -1 | -448 | exact 0, nothing to drop; 0 + 448 = 448; sign(0) = 0, sign(-1) = 1, so -448 |
+| TRUNC8 | 0 | -1 | 0 | zero rule: an operand is 0, so the product is 0 (the core alone would give 0 + 448) |
+| TRUNC8 | 1 | -1 | -448 | x = y = 1: one partial-product bit, column 0 < 8, dropped; 1 - 1 + 448 = 448; signs differ |
 | TRUNC4 | 3 | 5 | 12 | x = 11, y = 101: partial products 1 (0,0), 4 (0,2), 2 (1,0), 8 (1,2) are all in columns < 4; 15 - 15 + 12 = 12 |
 | MITCHELL | 100 | 57 | 5504 | k1 = 6, f1 = 36 << 1 = 72; k2 = 5, f2 = 25 << 2 = 100; s = 172 >= 128: mant = 172, e = 12; (172 << 12) >> 7 = 5504 |
 | MITCHELL | 3 | -3 | -8 | k = 1, f = 1 << 6 = 64 each; s = 128: mant = 128, e = 3; (128 << 3) >> 7 = 8; signs differ |
@@ -118,11 +130,12 @@ Columns: multiplier, signed operands a and b, the result p, and the working.
 
 ## 4. Choices
 
-- **TRUNC zero operand.** The plan defines TRUNCt as the truncated array plus a constant, with no
-  zero test (unlike MITCHELL, where "either operand 0 gives 0"). It is implemented literally, so a
-  zero activation times any weight gives `+-C_t` (the sign of the weight). This is a real property
-  of constant-compensated truncation and shows up in the error metrics and accuracy; a zero bypass
-  would be a different multiplier.
+- **Zero rule (zero operand gives 0).** The plan defines TRUNCt as the truncated array plus a
+  constant and gives the "operand 0 gives 0" rule only to MITCHELL. Taken literally, a zero
+  operand would give `+-C_t`, and the accelerator could not be bit-exact against any GEMM model,
+  because the array relies on zero operands being neutral (section 1). The wrapper therefore
+  forces a zero product for a zero operand, for every core (exact logic; it changes only TRUNC).
+  The core definitions themselves are unchanged.
 - **TRUNC compensation distribution.** "Uniform independent inputs" is taken over the unsigned
   core's own input range 0..255 (every operand bit independent with probability 1/2), not over the
   magnitudes 0..128 the signed wrapper produces.

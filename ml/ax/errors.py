@@ -13,7 +13,7 @@ Two weightings:
               B's integer network (build/export/mnist_int8.npz, int_ref) performs on the first 1,000
               training images: per layer, A operand (im2col of the layer input) x B (weights).
               Also given per layer.
-  core_unsigned  the unsigned core alone over all 8-bit pairs x, y in 0..255 (65,536 pairs; NMED
+  core_unsigned  the unsigned core with the zero rule over all 8-bit pairs x, y in 0..255 (65,536 pairs; NMED
               normalised by 255 * 255): the signed views above are sign-symmetric, so their bias
               nearly cancels; this view shows each core's own bias, as the literature reports it.
 Writes results/ax_errors.json (with the self-test record build/ax/test_cores.json) and the histogram
@@ -79,7 +79,8 @@ def core_metrics(name, k):
     x = np.arange(256, dtype=np.int64)[:, None]
     y = np.arange(256, dtype=np.int64)[None, :]
     ex = x * y
-    e = (cores.core(name, x, y, k) - ex).astype(np.float64)
+    approx = np.where((x == 0) | (y == 0), 0, cores.core(name, x, y, k))     # with the wrapper's zero rule
+    e = (approx - ex).astype(np.float64)
     nz = ex != 0
     med = float(np.abs(e).mean())
     return {"med": med, "mred": float((np.abs(e[nz]) / ex[nz]).mean()), "nmed": med / (255 * 255),
@@ -105,7 +106,7 @@ def main():
         "nmed": "MED / 16384 (max |a b|)", "max_abs": "max |e| over pairs with non-zero weight",
         "bias": "mean e", "error_rate": "fraction of pairs with e != 0",
         "exhaustive": "all 65,536 signed pairs, equal weight",
-        "core_unsigned": "the unsigned core over x, y in 0..255 (65,536 pairs), NMED / (255 * 255)",
+        "core_unsigned": "the unsigned core with the zero rule over x, y in 0..255 (65,536 pairs), NMED / (255 * 255)",
         "mnist": f"joint (activation, weight) histogram of every MAC of Project B's integer network "
                  f"(build/export/mnist_int8.npz) on the first {N_IMAGES:,} MNIST training images"},
         "operands": {

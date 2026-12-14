@@ -10,7 +10,7 @@
                 digit to 1, refill with zeros
      DRUM_RC  - the masking form (x AND NOT (2^t - 1)) OR 2^t of docs/ax/cores.md
 2. The hand-worked examples table of docs/ax/cores.md is parsed and every row checked against both.
-3. Properties: magnitudes < 2^15; DRUM_RC at k = 5, 4, 3 equals DRUM5, DRUM4, DRUM3 and at k = 8
+3. Properties: every table's zero row and column are 0 (the array relies on it); magnitudes < 2^15; DRUM_RC at k = 5, 4, 3 equals DRUM5, DRUM4, DRUM3 and at k = 8
    equals EXACT; MITCHELL never overestimates (all 8-bit unsigned pairs) and is exact when both
    operands are powers of two; DRUMk is exact when both operands have at most k bits; C_t = 12, 80,
    448; the RTL hex export round-trips.
@@ -89,7 +89,7 @@ def ref_core(name, x, y, k=None):
 
 
 def ref_signed(name, a, b, k=None):
-    if name == "EXACT":
+    if name == "EXACT" or a == 0 or b == 0:       # zero rule: an operand 0 gives 0
         return a * b
     mag = ref_core(name, abs(a), abs(b), k)
     neg = (a < 0) != (b < 0)
@@ -146,6 +146,8 @@ def check_properties():
     y = np.arange(256)[None, :]
     p["c_t"] = {t: cores.trunc_comp(t) for t in (4, 6, 8)}
     p["c_t_ok"] = p["c_t"] == {4: 12, 6: 80, 8: 448} and all(cores.trunc_comp(t) == ref_comp(t) for t in (4, 6, 8))
+    p["zero_row_and_column"] = all(not cores.table(n, k)[128, :].any() and not cores.table(n, k)[:, 128].any()
+                                   for n, k in variants())
     p["magnitude_below_2^15"] = all(int(np.abs(cores.table(n, k)).max()) < (1 << 15)
                                     for n, k in variants() if n != "EXACT")
     p["rc_equals_fixed"] = all(np.array_equal(cores.table("DRUM_RC", k), cores.table(cores.rc_name(k)))

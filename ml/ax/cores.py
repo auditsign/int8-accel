@@ -10,8 +10,10 @@ Public API:
     AXK_K, K_AXK               MODE[7:6] code -> k and back (00 -> 8, 01 -> 5, 10 -> 4, 11 -> 3)
     RC_KS                      DRUM_RC's k settings (8, 5, 4, 3)
     trunc_comp(t)              TRUNCt's compensation constant C_t
-    core(name, x, y, k=None)   unsigned core magnitude (DRUM_RC needs k)
-    table(name, k=None)        256 x 256 signed product table, T[a + 128, b + 128] = p(a, b)
+    core(name, x, y, k=None)   unsigned core magnitude (DRUM_RC needs k); the core alone
+    table(name, k=None)        256 x 256 signed product table, T[a + 128, b + 128] = p(a, b): the
+                               sign-magnitude wrapper around the core, with the zero rule (an
+                               operand 0 gives 0; docs/ax/cores.md section 1)
     rc_name(k)                 the fixed multiplier DRUM_RC equals at setting k (EXACT for k = 8)
     table_for(name, axk=0)     table of a multiplier at an AXK code (AXK only matters for DRUM_RC)
     to_hex_lines(T)            RTL export: one 16-bit hex word per pair, index (a & 255) * 256 + (b & 255)
@@ -114,7 +116,7 @@ def _table(name, k):
     b = SIGNED[None, :]
     if name == "EXACT":
         return a * b
-    mag = core(name, np.abs(a), np.abs(b), k)
+    mag = np.where((a == 0) | (b == 0), 0, core(name, np.abs(a), np.abs(b), k))   # zero rule
     assert mag.max() < (1 << 15), f"{name}: magnitude exceeds 15 bits"
     s = (a < 0) ^ (b < 0)
     return np.where(s, -mag, mag)
