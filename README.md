@@ -305,6 +305,165 @@ Later projects build on these without changing Project B's default behaviour:
 - The network is a small MNIST CNN; accuracy figures come from the integer reference, which matches
   the RTL bit for bit on every simulated image.
 
+## Project 1: runtime-reconfigurable mixed-precision PE
+
+Project 1 (`MIXPREC_PLAN.md`) makes the PE's multiplier switch at run time between one signed INT8
+pair (P8), two unsigned-4 x signed-4 pairs (P4) and four unsigned-2 x signed-2 pairs (P2) per cycle.
+The precision is a per-GEMM register field, so every layer of a network can run at its own width. The
+whole feature sits behind the `MP_IMPL` parameter (`NONE`, the default, is Project B's PE). With
+the default, every Project B result and cycle count is unchanged; `make regress` checks this before
+every commit. Accuracy comes from the integer golden model on the full MNIST test set; RTL
+bit-exactness covers the stated samples. Fmax is a nextpnr post-route estimate. There are no power
+numbers, and nothing ran on hardware.
+
+<!-- BEGIN:mp_headline -->
+- **Accuracy vs cycles (27 configurations, integer model on 10,000 MNIST test images):** 8/8/8 98.49% at 7,451 cycles per inference (N_ARR = 8), 4/4/4 98.19% at 5,559, 2/2/2 96.28% at 4,613 (a 1.62x cycle speed-up over 8/8/8); 10 configurations on the Pareto front; most accurate: 8/4/8 98.51%.
+- **Bit-exact:** 3,600/3,600 random GEMMs (P8, P4, P2; MUX and BRICK; N_ARR = 4, 8, 16) and 600/600 full-network inferences (6 configurations x 100 images, N_ARR = 8, BRICK), layer by layer against `ml/mp/int_mp.py`; cycle model max error 0.000%.
+- **PE area (one PE, ECP5, nextpnr LUT4, -nodsp):** NONE 374, MUX 526 (1.41x), BRICK 799 (2.14x). Full accelerator N_ARR = 8 with the PE multipliers in LUTs in both (hybrid flow): NONE 21,845 LUT4 at 71.5 MHz, BRICK 66,803 LUT4 (3.06x) at 50.7 MHz; NONE with one DSP per PE: 13,249 LUT4 + 85 DSP at 68.0 MHz (nextpnr post-route estimates, median of 5 seeds).
+<!-- END:mp_headline -->
+
+### Precision modes and lane packing
+
+| `MODE[3:2]` PREC | Lanes per byte | A lane (activation) | B lane (weight) | k_steps per GEMM |
+| --- | --- | --- | --- | --- |
+| 00 P8 | 1 | signed INT8 | signed INT8 | K |
+| 01 P4 | 2 | unsigned 0..15 | signed -8..7 (the network uses -7..7) | ceil(K / 2) |
+| 10 P2 | 4 | unsigned 0..3 | signed -2..1 (the network uses ternary -1, 0, 1) | ceil(K / 4) |
+| 11 | reserved: the GEMM completes with all-zero C and sets STATUS.ERR | | | K |
+
+The host packs consecutive K values into one byte, lane j in bits [j*b + b - 1 : j*b], lane 0 holding
+the lowest K; K is padded with zeros to a whole byte, and DIM_K stays the logical K. A PE byte step
+therefore performs `pairs` multiply-accumulates of the same dot product, so the lanes are summed into
+the existing 16-bit product register and 32-bit accumulator. `MODE[5:4]` OUT_PREC sets the ReLU
+clamp ceiling (127, 15 or 3) to the next layer's activation width; the final FC layer stays raw
+INT32. The A/B buses, buffers, feeders and systolic skew are Project B's, unchanged.
+
+```mermaid
+flowchart LR
+  K["K = k0 k1 k2 k3 (P2, 2-bit lanes)"] --> B["byte = k3 | k2 | k1 | k0  (bits 7..6 | 5..4 | 3..2 | 1..0)"]
+  B --> PE["PE: 4 lane products summed -> 16-bit product register -> INT32 accumulator"]
+```
+
+### The bit-brick PE (`MP_IMPL = BRICK`)
+
+Each operand byte is split into four radix-4 digits, a = sum_i a_i 4^i and b = sum_j b_j 4^j. A
+digit is extended to 3 bits, signed or unsigned by mode: the top A digit is signed only in P8 (A
+lanes are unsigned in P4 and P2); the top B digit is signed in P8, the top digit of each B nibble in
+P4, and every B digit in P2. Sixteen bricks compute brick(i, j) = a_i x b_j (3-bit signed x 3-bit
+signed), and three shift-and-add trees, selected by PREC, combine them:
+
+- P8: p = sum over all 16 (i, j) of brick(i, j) * 4^(i + j) = a * b
+- P4: lane L (digits 2L, 2L + 1) = sum over i, j in {2L, 2L + 1} of brick(i, j) * 4^((i - 2L) + (j - 2L)); p = lane 0 + lane 1
+- P2: lane L = brick(L, L) (the diagonal); p = the sum of the four lanes
+
+`MP_IMPL = MUX` builds the same function from three separate multiplier groups (one 8 x 8, two
+u4 x s4, four u2 x s2) and a mux. Both keep Project B's 2-stage PE pipeline.
+
+### Relation to Bit Fusion
+
+The closest well-known design is Bit Fusion (Sharma et al., ISCA 2018), whose fusion units also
+compose 2-bit bricks. Bit Fusion widens the operand datapath so that every brick stays busy at
+every width, and its throughput grows with the square of the bit-width reduction (16 two-bit
+products per unit). This design keeps Project B's 8-bit A and B buses, so a PE gets 8 bits of each
+operand per cycle and throughput grows linearly: 2 pairs at 4 bits and 4 at 2 bits. The buffers,
+feeders and bus need no change, and the reduced work shows up as fewer K steps. Stretch goal S1
+models the wider-lane alternative and the buffer bandwidth it needs (see the table below).
+
+### Verification ladder
+
+<!-- BEGIN:mp_verification -->
+| Level | What | Result |
+| --- | --- | --- |
+| Golden model vs Project B | `int_mp` with 8/8/8 vs `int_ref.run_network`: logits identical on 10,000 images; `quant_mp` 8/8/8 export identical to Project B's | PASS |
+| Lane semantics self-test | random vectors vs an independent Python-integer formulation: P8 100,000 vectors, 0 mismatches, P4 100,000 vectors, 0 mismatches, P2 100,000 vectors, 0 mismatches | PASS |
+| Exhaustive multiplier, MUX | all 65,536 (a, b) pairs in each of P8, P4, P2 and the reserved 11: P8 0, P4 0, P2 0, reserved_11 0 mismatches | PASS |
+| Exhaustive multiplier, BRICK | all 65,536 (a, b) pairs in each of P8, P4, P2 and the reserved 11: P8 0, P4 0, P2 0, reserved_11 0 mismatches | PASS |
+| Random GEMMs | 3,600/3,600 bit-exact: 200 per mode x 3 modes x N_ARR = 4, 8, 16 x MUX, BRICK; K not a multiple of the packing factor in 1,842 of the 2,400 P4/P2 tests; random ReLU, RAW and OUT_PREC (incl. the reserved 11) | PASS |
+| Directed PREC = 11 / STATUS.ERR | 6/6 builds: all-zero C in INT8 and RAW over pre-filled C, ERR set / W1C / cleared by START and SOFT_RESET, next legal GEMM bit-exact | PASS |
+| Icarus vs Verilator | 20/20 + 20/20 mixed-mode GEMMs (MUX, BRICK at N_ARR = 8): C and PERF identical | PASS |
+| Full network | 600/600 inferences bit-exact layer by layer (A, C, pooled output, logits): 6 configurations x 100 images, N_ARR = 8, BRICK | PASS |
+| Cycle model | 3,600/3,600 GEMMs and 18/18 network layers exact (cycles, MAC_ACTIVE, stalls); max error 0.000% (limit 2%) | PASS |
+<!-- END:mp_verification -->
+
+### Accuracy against cycles
+
+![Pareto front](docs/mp/pareto.png)
+
+Every configuration b_conv1/b_conv2/b_fc, its QAT accuracy, weight bytes and cycles per inference:
+[RESULTS.md](RESULTS.md#project-1-runtime-reconfigurable-mixed-precision-pe).
+
+### Synthesis
+
+![PE area](docs/mp/pe_area.png)
+
+<!-- BEGIN:mp_synth -->
+| PE | Flow | LUT4 | FF | MULT18X18D | Fmax MHz (median) | LUT4 vs NONE (-nodsp) |
+| --- | --- | --- | --- | --- | --- | --- |
+| NONE | DSPs allowed | 69 | 115 | 1 | 138.6 |  |
+| NONE | -nodsp | 374 | 115 | 0 | 115.2 | 1.00x |
+| MUX | DSPs allowed | 167 | 117 | 6 | 79.7 |  |
+| MUX | -nodsp | 526 | 117 | 0 | 74.7 | 1.41x |
+| BRICK | DSPs allowed | 583 | 117 | 16 | 50.2 |  |
+| BRICK | -nodsp | 799 | 117 | 0 | 69.4 | 2.14x |
+
+| Accelerator N_ARR = 8 | LUT4 | FF | MULT18X18D | EBR | Fmax MHz (median) | Seed range | DSP mapping | LUT4 vs NONE hybrid |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| NONE | 13,249 | 7,104 | 85 | 25 | 68.0 | 61.4-70.2 | default (PE multipliers on DSPs) |  |
+| NONE (hybrid flow forced) | 21,845 | 7,104 | 16 | 25 | 71.5 | 67.1-72.9 | hybrid: PE multipliers in LUTs | 1.00x |
+| BRICK | 66,803 | 7,113 | 16 | 25 | 50.7 | 50.3-51.0 | hybrid: PE multipliers in LUTs | 3.06x |
+
+| Accelerator | Mode | Peak GOPS (2 N^2 pairs Fmax) |
+| --- | --- | --- |
+| NONE | P8 | 8.71 |
+| BRICK | P8 | 6.49 |
+| BRICK | P4 | 12.97 |
+| BRICK | P2 | 25.95 |
+
+| Front configuration (BRICK, N_ARR = 8) | Inferences / s |
+| --- | --- |
+| 2/2/2 | 10,985 |
+| 4/2/2 | 10,595 |
+| 2/2/4 | 10,529 |
+| 4/2/4 | 10,169 |
+| 2/2/8 | 9,721 |
+| 4/2/8 | 9,414 |
+| 2/4/4 | 9,403 |
+| 2/4/8 | 8,753 |
+| 4/4/8 | 8,504 |
+| 8/4/8 | 8,045 |
+
+- Fmax: nextpnr post-route estimate (Lattice ECP5-85F, speed grade 6), median of 5 seeds, --freq 100 target.
+- Peak GOPS and inferences/s: at the median Fmax of the N_ARR = 8 accelerator build; one MAC = 2 operations; accelerator compute only (host im2col, pooling, repacking and bus transfers not included).
+- Source: working-tree RTL (Project 1); Project B's published synthesis numbers come from the project-b-final sources (results/synth.json).
+<!-- END:mp_synth -->
+
+The `-nodsp` rows measure logic honestly: with DSPs allowed, Yosys also maps the small lane and
+brick multipliers to MULT18X18D blocks (the MULT18X18D column), which hides multiplier area. PE area
+conclusions use the `-nodsp` rows. The accelerator rows use Project B's Phase 8 flow: BRICK
+needs more DSPs than the LFE5U-85F has, so its PE multipliers go to LUTs (hybrid mapping) while
+NONE keeps one DSP per PE. NONE is therefore also built with the hybrid flow forced; that row is the
+like-for-like logic comparison with BRICK.
+
+### Stretch goals (Project 1)
+
+<!-- BEGIN:mp_stretch -->
+(no stretch results)
+<!-- END:mp_stretch -->
+
+### Limitations (Project 1)
+
+- One network (the small MNIST CNN) and one dataset; accuracy is the integer model's on the full test
+  set, and RTL bit-exactness covers 100 images for each of 6 configurations.
+- Cycle counts are accelerator cycles only (host im2col, pooling, repacking and bus transfers are
+  not included), and every image reloads its weights.
+- Lanes stay 8 bits wide per operand: lower precision shortens K but does not widen the array's
+  operand bandwidth (see the Bit Fusion paragraph).
+- Activations at 4 and 2 bits are unsigned with zero point 0, and 2-bit weights are ternary, so the
+  P4/P2 operand ranges the network uses are narrower than the lanes allow.
+- Project B's published synthesis numbers are built from the `project-b-final` sources; Project 1's
+  NONE rows are a separate build of the current RTL, because Yosys/ABC mapping changes with
+  incidental source naming (DECISIONS.md, MP2).
+
 ## Reproduce on macOS
 
 ```
@@ -315,3 +474,5 @@ bash scripts/setup_macos.sh && make all
 quantisation, lint, unit tests, GEMM tests and cross-simulator checks at N_ARR = 4, 8, 16,
 whole-network runs, the model check, the sweep, the ablations, synthesis, waveforms and these
 tables (`make results`). `make regress` is the quick regression run before every commit.
+Project 1 adds `make mp-all` (QAT for the 27 configurations from committed checkpoints, unit tests,
+random GEMMs, network runs, model check, synthesis and its tables), which `make all` runs last.

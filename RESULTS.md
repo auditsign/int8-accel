@@ -354,3 +354,167 @@ git branch -M main
 git push -u origin main
 git push origin project-b-final
 ```
+
+## Project 1: runtime-reconfigurable mixed-precision PE
+
+Same rules as Project B: every number is generated from `results/mp_*.json` by `make results`;
+accuracy is the integer golden model (`ml/mp/int_mp.py`) on the 10,000 MNIST test images, and RTL
+bit-exactness covers the stated samples; cycles are accelerator cycles only (host im2col, pooling,
+repacking and bus transfers not included); Fmax is a nextpnr post-route estimate (median of 5
+seeds). No power numbers. Nothing ran on hardware.
+
+### Headline
+
+<!-- BEGIN:mp_headline -->
+- **Accuracy vs cycles (27 configurations, integer model on 10,000 MNIST test images):** 8/8/8 98.49% at 7,451 cycles per inference (N_ARR = 8), 4/4/4 98.19% at 5,559, 2/2/2 96.28% at 4,613 (a 1.62x cycle speed-up over 8/8/8); 10 configurations on the Pareto front; most accurate: 8/4/8 98.51%.
+- **Bit-exact:** 3,600/3,600 random GEMMs (P8, P4, P2; MUX and BRICK; N_ARR = 4, 8, 16) and 600/600 full-network inferences (6 configurations x 100 images, N_ARR = 8, BRICK), layer by layer against `ml/mp/int_mp.py`; cycle model max error 0.000%.
+- **PE area (one PE, ECP5, nextpnr LUT4, -nodsp):** NONE 374, MUX 526 (1.41x), BRICK 799 (2.14x). Full accelerator N_ARR = 8 with the PE multipliers in LUTs in both (hybrid flow): NONE 21,845 LUT4 at 71.5 MHz, BRICK 66,803 LUT4 (3.06x) at 50.7 MHz; NONE with one DSP per PE: 13,249 LUT4 + 85 DSP at 68.0 MHz (nextpnr post-route estimates, median of 5 seeds).
+<!-- END:mp_headline -->
+
+### All 27 configurations (b_conv1/b_conv2/b_fc), sorted by cycles at N_ARR = 8
+
+QAT: 3 epochs from the FP32 checkpoint (Adam, lr 1e-4, seed 0); configurations with a 2-bit layer
+get 3 more epochs once if validation accuracy (training images 55,000 to 59,999) is below 95%.
+Cycles per inference come from the cycle model, which is exact against the RTL (below). Weight bytes
+are the B-buffer bytes the driver writes, word padding included.
+
+<!-- BEGIN:mp_configs -->
+| b1/b2/b3 | Accuracy | QAT epochs | Weight bytes | Cycles N4 | Cycles N8 | Cycles N16 | vs 8/8/8 (N8) | Bytes / inference | Front |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2/2/2 | 96.28% | 3 | 1,512 | 11,961 | 4,613 | 2,840 | 1.62x | 14,392 | yes |
+| 4/2/2 | 96.68% | 3 | 1,528 | 12,637 | 4,783 | 2,926 | 1.56x | 17,112 | yes |
+| 2/2/4 | 97.93% | 3 | 2,712 | 12,261 | 4,813 | 2,940 | 1.55x | 15,692 | yes |
+| 4/2/4 | 97.96% | 3 | 2,728 | 12,937 | 4,983 | 3,026 | 1.50x | 18,412 | yes |
+| 8/2/2 | 96.66% | 3 | 1,560 | 13,989 | 5,123 | 3,098 | 1.45x | 19,848 |  |
+| 2/4/2 | 97.13% | 3 | 1,800 | 14,193 | 5,189 | 2,984 | 1.44x | 16,616 |  |
+| 2/2/8 | 98.20% | 3 | 5,112 | 12,861 | 5,213 | 3,140 | 1.43x | 18,292 | yes |
+| 8/2/4 | 98.07% | 3 | 2,760 | 14,289 | 5,323 | 3,198 | 1.40x | 21,148 |  |
+| 4/4/2 | 97.34% | 3 | 1,816 | 14,869 | 5,359 | 3,070 | 1.39x | 19,336 |  |
+| 4/2/8 | 98.22% | 3 | 5,128 | 13,537 | 5,383 | 3,226 | 1.38x | 21,012 | yes |
+| 2/4/4 | 98.25% | 3 | 3,000 | 14,493 | 5,389 | 3,084 | 1.38x | 17,916 | yes |
+| 4/4/4 | 98.19% | 3 | 3,016 | 15,169 | 5,559 | 3,170 | 1.34x | 20,636 |  |
+| 8/4/2 | 97.41% | 3 | 1,848 | 16,221 | 5,699 | 3,242 | 1.31x | 22,072 |  |
+| 8/2/8 | 98.24% | 3 | 5,160 | 14,889 | 5,723 | 3,398 | 1.30x | 23,748 |  |
+| 2/4/8 | 98.37% | 3 | 5,400 | 15,093 | 5,789 | 3,284 | 1.29x | 20,516 | yes |
+| 8/4/4 | 98.29% | 3 | 3,048 | 16,521 | 5,899 | 3,342 | 1.26x | 23,372 |  |
+| 4/4/8 | 98.45% | 3 | 5,416 | 15,769 | 5,959 | 3,370 | 1.25x | 23,236 | yes |
+| 8/4/8 | 98.51% | 3 | 5,448 | 17,121 | 6,299 | 3,542 | 1.18x | 25,972 | yes |
+| 2/8/2 | 97.22% | 3 | 2,376 | 18,657 | 6,341 | 3,272 | 1.18x | 21,548 |  |
+| 4/8/2 | 97.48% | 3 | 2,392 | 19,333 | 6,511 | 3,358 | 1.14x | 24,268 |  |
+| 2/8/4 | 98.12% | 3 | 3,576 | 18,957 | 6,541 | 3,372 | 1.14x | 22,848 |  |
+| 4/8/4 | 98.35% | 3 | 3,592 | 19,633 | 6,711 | 3,458 | 1.11x | 25,568 |  |
+| 8/8/2 | 97.50% | 3 | 2,424 | 20,685 | 6,851 | 3,530 | 1.09x | 27,004 |  |
+| 2/8/8 | 98.40% | 3 | 5,976 | 19,557 | 6,941 | 3,572 | 1.07x | 25,448 |  |
+| 8/8/4 | 98.31% | 3 | 3,624 | 20,985 | 7,051 | 3,630 | 1.06x | 28,304 |  |
+| 4/8/8 | 98.46% | 3 | 5,992 | 20,233 | 7,111 | 3,658 | 1.05x | 28,168 |  |
+| 8/8/8 | 98.49% | 3 | 6,024 | 21,585 | 7,451 | 3,830 | 1.00x | 30,904 |  |
+<!-- END:mp_configs -->
+
+### Full-network RTL inference (N_ARR = 8, BRICK, first 100 test images)
+
+<!-- BEGIN:mp_net -->
+| b1/b2/b3 | Bit-exact (layer by layer) | Predictions = int_mp | Correct on sample | RTL cycles / inference | Model | Bytes / inference |
+| --- | --- | --- | --- | --- | --- | --- |
+| 8/8/8 | 100/100 | 100/100 | 98/100 | 7,451 | 7,451 | 30,904 |
+| 4/4/4 | 100/100 | 100/100 | 98/100 | 5,559 | 5,559 | 20,636 |
+| 2/2/2 | 100/100 | 100/100 | 98/100 | 4,613 | 4,613 | 14,392 |
+| 4/2/2 | 100/100 | 100/100 | 97/100 | 4,783 | 4,783 | 17,112 |
+| 2/2/4 | 100/100 | 100/100 | 99/100 | 4,813 | 4,813 | 15,692 |
+| 4/2/4 | 100/100 | 100/100 | 97/100 | 4,983 | 4,983 | 18,412 |
+<!-- END:mp_net -->
+
+### Verification summary
+
+<!-- BEGIN:mp_verification -->
+| Level | What | Result |
+| --- | --- | --- |
+| Golden model vs Project B | `int_mp` with 8/8/8 vs `int_ref.run_network`: logits identical on 10,000 images; `quant_mp` 8/8/8 export identical to Project B's | PASS |
+| Lane semantics self-test | random vectors vs an independent Python-integer formulation: P8 100,000 vectors, 0 mismatches, P4 100,000 vectors, 0 mismatches, P2 100,000 vectors, 0 mismatches | PASS |
+| Exhaustive multiplier, MUX | all 65,536 (a, b) pairs in each of P8, P4, P2 and the reserved 11: P8 0, P4 0, P2 0, reserved_11 0 mismatches | PASS |
+| Exhaustive multiplier, BRICK | all 65,536 (a, b) pairs in each of P8, P4, P2 and the reserved 11: P8 0, P4 0, P2 0, reserved_11 0 mismatches | PASS |
+| Random GEMMs | 3,600/3,600 bit-exact: 200 per mode x 3 modes x N_ARR = 4, 8, 16 x MUX, BRICK; K not a multiple of the packing factor in 1,842 of the 2,400 P4/P2 tests; random ReLU, RAW and OUT_PREC (incl. the reserved 11) | PASS |
+| Directed PREC = 11 / STATUS.ERR | 6/6 builds: all-zero C in INT8 and RAW over pre-filled C, ERR set / W1C / cleared by START and SOFT_RESET, next legal GEMM bit-exact | PASS |
+| Icarus vs Verilator | 20/20 + 20/20 mixed-mode GEMMs (MUX, BRICK at N_ARR = 8): C and PERF identical | PASS |
+| Full network | 600/600 inferences bit-exact layer by layer (A, C, pooled output, logits): 6 configurations x 100 images, N_ARR = 8, BRICK | PASS |
+| Cycle model | 3,600/3,600 GEMMs and 18/18 network layers exact (cycles, MAC_ACTIVE, stalls); max error 0.000% (limit 2%) | PASS |
+<!-- END:mp_verification -->
+
+### Synthesis (Lattice ECP5-85F, speed grade 6)
+
+<!-- BEGIN:mp_synth -->
+| PE | Flow | LUT4 | FF | MULT18X18D | Fmax MHz (median) | LUT4 vs NONE (-nodsp) |
+| --- | --- | --- | --- | --- | --- | --- |
+| NONE | DSPs allowed | 69 | 115 | 1 | 138.6 |  |
+| NONE | -nodsp | 374 | 115 | 0 | 115.2 | 1.00x |
+| MUX | DSPs allowed | 167 | 117 | 6 | 79.7 |  |
+| MUX | -nodsp | 526 | 117 | 0 | 74.7 | 1.41x |
+| BRICK | DSPs allowed | 583 | 117 | 16 | 50.2 |  |
+| BRICK | -nodsp | 799 | 117 | 0 | 69.4 | 2.14x |
+
+| Accelerator N_ARR = 8 | LUT4 | FF | MULT18X18D | EBR | Fmax MHz (median) | Seed range | DSP mapping | LUT4 vs NONE hybrid |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| NONE | 13,249 | 7,104 | 85 | 25 | 68.0 | 61.4-70.2 | default (PE multipliers on DSPs) |  |
+| NONE (hybrid flow forced) | 21,845 | 7,104 | 16 | 25 | 71.5 | 67.1-72.9 | hybrid: PE multipliers in LUTs | 1.00x |
+| BRICK | 66,803 | 7,113 | 16 | 25 | 50.7 | 50.3-51.0 | hybrid: PE multipliers in LUTs | 3.06x |
+
+| Accelerator | Mode | Peak GOPS (2 N^2 pairs Fmax) |
+| --- | --- | --- |
+| NONE | P8 | 8.71 |
+| BRICK | P8 | 6.49 |
+| BRICK | P4 | 12.97 |
+| BRICK | P2 | 25.95 |
+
+| Front configuration (BRICK, N_ARR = 8) | Inferences / s |
+| --- | --- |
+| 2/2/2 | 10,985 |
+| 4/2/2 | 10,595 |
+| 2/2/4 | 10,529 |
+| 4/2/4 | 10,169 |
+| 2/2/8 | 9,721 |
+| 4/2/8 | 9,414 |
+| 2/4/4 | 9,403 |
+| 2/4/8 | 8,753 |
+| 4/4/8 | 8,504 |
+| 8/4/8 | 8,045 |
+
+- Fmax: nextpnr post-route estimate (Lattice ECP5-85F, speed grade 6), median of 5 seeds, --freq 100 target.
+- Peak GOPS and inferences/s: at the median Fmax of the N_ARR = 8 accelerator build; one MAC = 2 operations; accelerator compute only (host im2col, pooling, repacking and bus transfers not included).
+- Source: working-tree RTL (Project 1); Project B's published synthesis numbers come from the project-b-final sources (results/synth.json).
+<!-- END:mp_synth -->
+
+### Stretch goals (MP8)
+
+<!-- BEGIN:mp_stretch -->
+(no stretch results)
+<!-- END:mp_stretch -->
+
+### Limitations
+
+- One small MNIST CNN. Accuracy is the integer model on the full test set; the RTL is bit-exact on
+  100 images for each of 6 configurations, not on all 10,000 for all 27.
+- The 8-bit lanes keep Project B's operand bandwidth, so lower precision shortens K steps only;
+  skew, drain and requantisation cycles do not shrink, which limits the speed-up of small layers.
+- With DSPs allowed the PE comparison is distorted by DSP mapping; the `-nodsp` PE rows are the
+  logic comparison. At accelerator level BRICK needs the hybrid flow (PE multipliers in LUTs), so the
+  LUT ratio is taken against NONE built with the hybrid flow forced, not against default NONE.
+- Project 1's NONE builds come from the current RTL and can differ from Project B's published numbers
+  (built from `project-b-final`), because Yosys/ABC mapping depends on incidental source naming.
+
+### Resume bullet options
+
+Measured numbers only, generated from `results/mp_*.json`:
+
+<!-- BEGIN:mp_resume -->
+1. Designed a runtime-reconfigurable 8/4/2-bit PE for a systolic-array accelerator in Verilog (a bit-brick array of 16 2-bit multipliers, and a muxed alternative); exhaustively verified, and bit-exact on 3,600 random GEMMs and 600 full MNIST inferences; 1.62x fewer accelerator cycles per inference at 2/2/2 than at 8/8/8 (N_ARR = 8).
+2. Ran mixed-precision QAT over all 27 per-layer 8/4/2-bit configurations of an MNIST CNN (TWN ternary weights at 2 bits) and built the accuracy-versus-cycles Pareto front from a cycle model that is exact against the RTL (0.000% max error over 3,600 GEMMs and every network layer); 4/4/4 98.19% vs 8/8/8 98.49%.
+3. Measured the area cost of runtime precision on Lattice ECP5 (Yosys + nextpnr, -nodsp): one PE grows from 374 LUT4 (INT8 only) to 526 (muxed) and 799 (bit-brick).
+<!-- END:mp_resume -->
+
+### Push to GitHub (Project 1)
+
+From this folder, with the remote of Project B's push notes already set up:
+
+```
+git push
+git push --tags
+```

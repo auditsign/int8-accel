@@ -271,8 +271,10 @@ mp-model-check:
 # BRICK) on ECP5, nextpnr seeds 1-5; peak GOPS per mode and inferences/s -> results/mp_synth.json.
 mp-synth:
 	@$(PY) scripts/mp_synth.py
+# MP7: Project 1 plots (docs/mp/) and every generated block of README.md / RESULTS.md (make results).
 mp-results:
-	$(MP_STUB)
+	@$(PY) scripts/mp_results.py
+	@$(PY) scripts/make_results.py
 mp-all: mp-qat mp-unit mp-gemm mp-net mp-model-check mp-synth mp-results
 
 # ------------------------------------------------------------------ everything

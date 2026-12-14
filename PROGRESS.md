@@ -3,8 +3,8 @@
 Source of truth for where the work stands. Decisions: `DECISIONS.md`. One section per project.
 
 **Active project:** Project 1, runtime-reconfigurable mixed-precision PE (`MIXPREC_PLAN.md`)
-**Current phase:** MP6 committed
-**Next step:** MP7: make mp-results (plots, README and RESULTS sections)
+**Current phase:** MP7 committed
+**Next step:** MP8 stretch goals: S1 and S2 done in the working tree, S3 CIFAR QAT running (make mp-stretch-s3)
 **Open issues:** none
 
 ## Project 1: mixed-precision PE (MIXPREC_PLAN.md)
@@ -49,9 +49,9 @@ Regression before every commit from MP2 on: `make regress` (Project B unit, lint
 - [x] peak GOPS per mode, inferences/s for the Pareto configurations -> results/mp_synth.json; Project B's Yosys stats all reproduce through the tag path (DECISIONS MP6)
 
 ### MP7: Plots, README and results
-- [ ] docs/mp/pareto.png, docs/mp/pe_area.png
-- [ ] README section (lane packing, brick formula, Bit Fusion paragraph, verification ladder, limitations)
-- [ ] RESULTS.md section, 3 resume bullets; make results extended
+- [x] docs/mp/pareto.png, docs/mp/pe_area.png (scripts/mp_results.py)
+- [x] README section (lane packing table + Mermaid, brick formula, Bit Fusion paragraph, verification ladder, synthesis, limitations)
+- [x] RESULTS.md section, 3 resume bullets; make results extended (mp_* blocks from results/mp_*.json; Project B blocks unchanged)
 
 ### MP8: Stretch goals (3 h each, skip any that fails twice)
 - [ ] S1 Bit Fusion-style double-width lanes (model first, then BRICK RTL if time allows)

@@ -7,6 +7,7 @@ results/toolchain.json (tool and package versions, queried from the installed to
 Every figure is rounded half up to the digits shown (scripts/fmt.py), favourable or not; integer
 means round to the nearest integer. Stretch-goal summaries are rebuilt from the stored values
 (scripts/summaries.py). Accuracies on the 10,000-image test set are exact at two decimals.
+Project 1's blocks (`mp_*`) come from scripts/mp_results.py and read only results/mp_*.json.
 """
 import glob
 import json
@@ -16,7 +17,7 @@ import re
 import subprocess
 import sys
 
-from scripts import summaries
+from scripts import mp_results, summaries
 from scripts.fmt import num, pct, rnd
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -388,6 +389,8 @@ BLOCKS = {"headline": b_headline, "verification": b_verification, "accuracy": b_
           "layers_n8": b_layers_n8, "model": b_model, "synth": b_synth, "toolchain": b_toolchain,
           "resume": b_resume, "stretch": b_stretch, "headline_table": b_headline_table, "stretch_s1": b_s1, "stretch_s2": b_s2, "stretch_s3": b_s3,
           "stretch_s4": b_s4, "stretch_s5": b_s5}
+# Project 1 blocks take the mp_* results (d["mp"]), loaded only when a document uses them
+BLOCKS.update({name: (lambda f: lambda d: f(d["mp"]))(fn) for name, fn in mp_results.BLOCKS.items()})
 
 
 def main():
@@ -395,7 +398,7 @@ def main():
          "gemm": {n: R(f"gemm_N{n}.json") for n in SIZES}, "xcheck": {n: R(f"xcheck_N{n}.json") for n in SIZES},
          "tiling": {n: R(f"tiling_N{n}.json") for n in SIZES}, "net": {n: R(f"net_N{n}.json") for n in SIZES},
          "model": R("model_check.json"), "sweep": R("sweep.json"), "ablation": R("ablation.json"),
-         "synth": R("synth.json"), "toolchain": toolchain()}
+         "synth": R("synth.json"), "toolchain": toolchain(), "mp": mp_results.load()}
     filled, missing = 0, []
     for doc in ("README.md", "RESULTS.md"):
         path = os.path.join(ROOT, doc)
