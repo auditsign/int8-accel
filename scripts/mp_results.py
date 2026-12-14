@@ -37,7 +37,8 @@ def cfgs(key):
 
 def load():
     return {k: R(f"mp_{k}.json") for k in ("configs", "golden", "unit", "gemm", "net", "pareto", "model_check",
-                                            "synth", "stretch_s1", "stretch_s2", "stretch_s3", "pe_serial")}
+                                            "synth", "stretch_s1", "stretch_s2", "stretch_s3", "pe_serial")} | \
+        {"pb_cifar": R("stretch_s3.json")}     # Project B's CIFAR-10 S3 (INT8 PTQ reference)
 
 
 # ----------------------------------------------------------------------------- plots
@@ -201,7 +202,7 @@ def b_mp_synth(d):
     for i in IMPLS:
         for flow, lab in (("dsp", "DSPs allowed"), ("nodsp", "-nodsp")):
             e = pe[i][flow]
-            # the ratio is shown only for -nodsp: with DSPs allowed the DSP counts differ (1 / 6 / 16)
+            # the ratio is shown only for -nodsp: with DSPs allowed each PE uses a different number of DSPs
             rows.append((i, lab, num(e["lut4"]), num(e["flip_flops"]), e["mult18x18d"], rnd(e["fmax_mhz_median"]),
                          rnd(e["lut4_vs_none"], 2) + "x" if flow == "nodsp" else ""))
     t1 = table(("PE", "Flow", "LUT4", "FF", "MULT18X18D", "Fmax MHz (median)", "LUT4 vs NONE (-nodsp)"), rows)
@@ -273,8 +274,71 @@ def b_mp_stretch(d):
     return table(("#", "Goal", "Status", "Result"), rows) if rows else "(no stretch results)"
 
 
+def b_mp_stretch_detail(d):
+    out = []
+    s1 = d.get("stretch_s1")
+    if s1:
+        rows = []
+        for k in ("888", "444", "222", "424", "224"):
+            e = s1["configs"][k]
+            rows.append((cfgs(k), acc(e["test_acc"]),
+                         *(num(e[x]["8"]["cycles"]) for x in ("lane8", "lane16", "fusion")),
+                         rnd(e["speedup_fusion_vs_lane8"]["8"], 2) + "x",
+                         *(num(e[x]["8"]["bytes"]) for x in ("lane8", "fusion")),
+                         *(f"{e[x]['8']['peak_stream_bw_bytes_per_cycle']}" for x in ("lane8", "lane16", "fusion"))))
+        out.append("**S1, Bit Fusion-style lanes (model only, N_ARR = 8).** lane8 is the built design (pairs 1/2/4); "
+                   "lane16 has 16-bit A and B lanes (pairs 1/4/8); fusion has pairs 1/4/16, which needs 32-bit lanes "
+                   "at P2. Stream bandwidth = peak A+B buffer bytes per cycle while streaming.\n\n" + table(
+            ("b1/b2/b3", "Accuracy", "Cycles lane8", "Cycles lane16", "Cycles fusion", "fusion vs lane8",
+             "Bytes lane8", "Bytes fusion", "B/cycle lane8", "B/cycle lane16", "B/cycle fusion"), rows))
+    s2 = d.get("stretch_s2")
+    if s2:
+        pes = s2["pe_nodsp"]
+        rows = [(k, num(v["lut4"]), rnd(v["fmax_mhz_median"])) for k, v in pes.items()]
+        t = table(("PE (-nodsp)", "LUT4", "Fmax MHz (median)"), rows)
+        rows = []
+        for k in ("888", "444", "222"):
+            e = s2["configs"][k]
+            rows.append((cfgs(k), num(e["cycles_brick"]), num(e["cycles_serial"]), rnd(e["serial_over_brick"], 2) + "x",
+                         num(e["lut4_cycles_brick"]), num(e["lut4_cycles_serial"])))
+        u = s2["unit_test"]["modes"]
+        out.append("**S2, bit-serial PE (weights walked MSB plane first).** Unit test: " + ", ".join(
+            f"{m} {num(v['products'])} products + {num(v['dots'])} dot products, "
+            f"{v['product_mismatches'] + v['dot_mismatches']} mismatches" for m, v in u.items())
+            + ". Area is the PE alone; cycles are modelled (k_steps = b x K), not simulated in an array.\n\n" + t
+            + "\n\n" + table(("b1/b2/b3", "Cycles BRICK (N8)", "Cycles serial (N8)", "Serial / BRICK",
+                              "PE LUT4 x cycles, BRICK", "PE LUT4 x cycles, serial"), rows))
+    s3 = d.get("stretch_s3")
+    if s3:
+        c = s3["configs"]
+        rows = [(cfgs(k), acc(c[k]["test_acc"]), c[k]["epochs"], num(c[k]["cycles_N8"])) for k in s3["front_N8"]]
+        rtl = "; ".join(f"{cfgs(k)}: {r['logits_match']}/{s3['rtl_images']} logits match, {r['cycles_per_inference']:,} "
+                        f"cycles (model {r['model_cycles']:,})" for k, r in s3["rtl"].items())
+        u = {k: c[k] for k in ("888", "444", "222")}
+        pb = d.get("pb_cifar") or {}
+        pb_txt = f"; Project B's INT8 PTQ of the same network: {acc(pb['int8_test_acc'])}" if pb else ""
+        e0 = min(v["epochs"] for v in c.values())
+        ext = [k for k, v in c.items() if v["epochs"] > e0]
+        low = [k for k, v in c.items() if v["collapsed"]]
+        out.append(f"**S3, CIFAR-10 ({s3['mapping']}).** 8/8/8 {acc(u['888']['test_acc'])}, 4/4/4 "
+                   f"{acc(u['444']['test_acc'])}, 2/2/2 {acc(u['222']['test_acc'])} (integer model, 10,000 test images"
+                   f"{pb_txt}). QAT ran {e0} epochs per configuration; the MNIST extra-epoch rule, applied unchanged "
+                   f"(integer validation accuracy below 95% with a 2-bit layer), gave {len(ext)} configurations "
+                   f"{max(v['epochs'] for v in c.values())} epochs"
+                   + (", every configuration with a 2-bit layer. " if set(ext) == {k for k in c if "2" in k} else ". ")
+                   + (f"{len(low)} configurations stay below 50% ({', '.join(cfgs(k) for k in low)}). " if low else "")
+                   + (f"8/8/8 at N_ARR = 8 takes {num(u['888']['cycles_N8'])} cycles per inference, the same as "
+                      "Project B's INT8 CIFAR-10 run. " if pb and pb["per_inference"]["cycles"] == u["888"]["cycles_N8"]
+                      else "")
+                   + f"RTL (N_ARR = {s3['n_arr']}, BRICK, first {s3['rtl_images']} test images): {rtl}. conv1 and "
+                   "conv2 do not fit the default buffers and run as two sub-GEMMs each. Front at N_ARR = 8:\n\n"
+                   + table(("b1/b2/b3", "Accuracy", "QAT epochs", "Cycles N8 (model)"), rows))
+    return "\n\n".join(out) if out else "(no stretch results)"
+
+
 BLOCKS = {"mp_headline": b_mp_headline, "mp_verification": b_mp_verification, "mp_configs": b_mp_configs,
-          "mp_net": b_mp_net, "mp_synth": b_mp_synth, "mp_resume": b_mp_resume, "mp_stretch": b_mp_stretch}
+          "mp_net": b_mp_net, "mp_synth": b_mp_synth, "mp_resume": b_mp_resume, "mp_stretch": b_mp_stretch,
+          "mp_stretch_detail": b_mp_stretch_detail}
 
 
 def main():

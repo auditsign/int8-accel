@@ -1,0 +1,2161 @@
+{
+ "note": "Project 1 stretch goal S1 (MIXPREC_PLAN.md MP8): Bit Fusion-style double-width lanes, model only.",
+ "designs": {
+  "lane8": {
+   "pairs": {
+    "8": 1,
+    "4": 2,
+    "2": 4
+   },
+   "lane_bits": 8
+  },
+  "lane16": {
+   "pairs": {
+    "8": 1,
+    "4": 4,
+    "2": 8
+   },
+   "lane_bits": 16
+  },
+  "fusion": {
+   "pairs": {
+    "8": 1,
+    "4": 4,
+    "2": 16
+   },
+   "lane_bits": null
+  }
+ },
+ "label": "model only (model/cycle_model.gemm_perf, exact for the measured 8-bit-lane design); accelerator cycles, host work and bus transfers not included",
+ "configs": {
+  "888": {
+   "cfg": [
+    8,
+    8,
+    8
+   ],
+   "test_acc": 98.49,
+   "lane8": {
+    "4": {
+     "cycles": 21585,
+     "bytes": 30904,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 8
+    },
+    "8": {
+     "cycles": 7451,
+     "bytes": 30904,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 16
+    },
+    "16": {
+     "cycles": 3830,
+     "bytes": 30904,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 32
+    }
+   },
+   "lane16": {
+    "4": {
+     "cycles": 21585,
+     "bytes": 30904,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 8
+    },
+    "8": {
+     "cycles": 7451,
+     "bytes": 30904,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 16
+    },
+    "16": {
+     "cycles": 3830,
+     "bytes": 30904,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 32
+    }
+   },
+   "fusion": {
+    "4": {
+     "cycles": 21585,
+     "bytes": 30904,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 8
+    },
+    "8": {
+     "cycles": 7451,
+     "bytes": 30904,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 16
+    },
+    "16": {
+     "cycles": 3830,
+     "bytes": 30904,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 32
+    }
+   },
+   "speedup_lane16_vs_lane8": {
+    "4": 1.0,
+    "8": 1.0,
+    "16": 1.0
+   },
+   "speedup_fusion_vs_lane8": {
+    "4": 1.0,
+    "8": 1.0,
+    "16": 1.0
+   }
+  },
+  "884": {
+   "cfg": [
+    8,
+    8,
+    4
+   ],
+   "test_acc": 98.31,
+   "lane8": {
+    "4": {
+     "cycles": 20985,
+     "bytes": 28304,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 8
+    },
+    "8": {
+     "cycles": 7051,
+     "bytes": 28304,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 16
+    },
+    "16": {
+     "cycles": 3630,
+     "bytes": 28304,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 32
+    }
+   },
+   "lane16": {
+    "4": {
+     "cycles": 20685,
+     "bytes": 27904,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 16
+    },
+    "8": {
+     "cycles": 6851,
+     "bytes": 27904,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 32
+    },
+    "16": {
+     "cycles": 3530,
+     "bytes": 27904,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 64
+    }
+   },
+   "fusion": {
+    "4": {
+     "cycles": 20685,
+     "bytes": 27904,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 16
+    },
+    "8": {
+     "cycles": 6851,
+     "bytes": 27904,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 32
+    },
+    "16": {
+     "cycles": 3530,
+     "bytes": 27904,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 64
+    }
+   },
+   "speedup_lane16_vs_lane8": {
+    "4": 1.0145032632342277,
+    "8": 1.0291928185666326,
+    "16": 1.028328611898017
+   },
+   "speedup_fusion_vs_lane8": {
+    "4": 1.0145032632342277,
+    "8": 1.0291928185666326,
+    "16": 1.028328611898017
+   }
+  },
+  "882": {
+   "cfg": [
+    8,
+    8,
+    2
+   ],
+   "test_acc": 97.5,
+   "lane8": {
+    "4": {
+     "cycles": 20685,
+     "bytes": 27004,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 8
+    },
+    "8": {
+     "cycles": 6851,
+     "bytes": 27004,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 16
+    },
+    "16": {
+     "cycles": 3530,
+     "bytes": 27004,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 32
+    }
+   },
+   "lane16": {
+    "4": {
+     "cycles": 20535,
+     "bytes": 26804,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 16
+    },
+    "8": {
+     "cycles": 6751,
+     "bytes": 26804,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 32
+    },
+    "16": {
+     "cycles": 3480,
+     "bytes": 26804,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 64
+    }
+   },
+   "fusion": {
+    "4": {
+     "cycles": 20460,
+     "bytes": 26804,
+     "max_lane_bits": 32,
+     "peak_stream_bw_bytes_per_cycle": 32
+    },
+    "8": {
+     "cycles": 6701,
+     "bytes": 26804,
+     "max_lane_bits": 32,
+     "peak_stream_bw_bytes_per_cycle": 64
+    },
+    "16": {
+     "cycles": 3455,
+     "bytes": 26804,
+     "max_lane_bits": 32,
+     "peak_stream_bw_bytes_per_cycle": 128
+    }
+   },
+   "speedup_lane16_vs_lane8": {
+    "4": 1.0073046018991965,
+    "8": 1.0148126203525403,
+    "16": 1.014367816091954
+   },
+   "speedup_fusion_vs_lane8": {
+    "4": 1.0109970674486803,
+    "8": 1.0223847186987016,
+    "16": 1.0217076700434153
+   }
+  },
+  "848": {
+   "cfg": [
+    8,
+    4,
+    8
+   ],
+   "test_acc": 98.50999999999999,
+   "lane8": {
+    "4": {
+     "cycles": 17121,
+     "bytes": 25972,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 8
+    },
+    "8": {
+     "cycles": 6299,
+     "bytes": 25972,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 16
+    },
+    "16": {
+     "cycles": 3542,
+     "bytes": 25972,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 32
+    }
+   },
+   "lane16": {
+    "4": {
+     "cycles": 14889,
+     "bytes": 25972,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 16
+    },
+    "8": {
+     "cycles": 5723,
+     "bytes": 25972,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 32
+    },
+    "16": {
+     "cycles": 3398,
+     "bytes": 25972,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 64
+    }
+   },
+   "fusion": {
+    "4": {
+     "cycles": 14889,
+     "bytes": 25972,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 16
+    },
+    "8": {
+     "cycles": 5723,
+     "bytes": 25972,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 32
+    },
+    "16": {
+     "cycles": 3398,
+     "bytes": 25972,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 64
+    }
+   },
+   "speedup_lane16_vs_lane8": {
+    "4": 1.1499093290348579,
+    "8": 1.1006465140660493,
+    "16": 1.0423778693349028
+   },
+   "speedup_fusion_vs_lane8": {
+    "4": 1.1499093290348579,
+    "8": 1.1006465140660493,
+    "16": 1.0423778693349028
+   }
+  },
+  "844": {
+   "cfg": [
+    8,
+    4,
+    4
+   ],
+   "test_acc": 98.29,
+   "lane8": {
+    "4": {
+     "cycles": 16521,
+     "bytes": 23372,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 8
+    },
+    "8": {
+     "cycles": 5899,
+     "bytes": 23372,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 16
+    },
+    "16": {
+     "cycles": 3342,
+     "bytes": 23372,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 32
+    }
+   },
+   "lane16": {
+    "4": {
+     "cycles": 13989,
+     "bytes": 22972,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 16
+    },
+    "8": {
+     "cycles": 5123,
+     "bytes": 22972,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 32
+    },
+    "16": {
+     "cycles": 3098,
+     "bytes": 22972,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 64
+    }
+   },
+   "fusion": {
+    "4": {
+     "cycles": 13989,
+     "bytes": 22972,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 16
+    },
+    "8": {
+     "cycles": 5123,
+     "bytes": 22972,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 32
+    },
+    "16": {
+     "cycles": 3098,
+     "bytes": 22972,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 64
+    }
+   },
+   "speedup_lane16_vs_lane8": {
+    "4": 1.180999356637358,
+    "8": 1.1514737458520399,
+    "16": 1.078760490639122
+   },
+   "speedup_fusion_vs_lane8": {
+    "4": 1.180999356637358,
+    "8": 1.1514737458520399,
+    "16": 1.078760490639122
+   }
+  },
+  "842": {
+   "cfg": [
+    8,
+    4,
+    2
+   ],
+   "test_acc": 97.41,
+   "lane8": {
+    "4": {
+     "cycles": 16221,
+     "bytes": 22072,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 8
+    },
+    "8": {
+     "cycles": 5699,
+     "bytes": 22072,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 16
+    },
+    "16": {
+     "cycles": 3242,
+     "bytes": 22072,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 32
+    }
+   },
+   "lane16": {
+    "4": {
+     "cycles": 13839,
+     "bytes": 21872,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 16
+    },
+    "8": {
+     "cycles": 5023,
+     "bytes": 21872,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 32
+    },
+    "16": {
+     "cycles": 3048,
+     "bytes": 21872,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 64
+    }
+   },
+   "fusion": {
+    "4": {
+     "cycles": 13764,
+     "bytes": 21872,
+     "max_lane_bits": 32,
+     "peak_stream_bw_bytes_per_cycle": 32
+    },
+    "8": {
+     "cycles": 4973,
+     "bytes": 21872,
+     "max_lane_bits": 32,
+     "peak_stream_bw_bytes_per_cycle": 64
+    },
+    "16": {
+     "cycles": 3023,
+     "bytes": 21872,
+     "max_lane_bits": 32,
+     "peak_stream_bw_bytes_per_cycle": 128
+    }
+   },
+   "speedup_lane16_vs_lane8": {
+    "4": 1.1721222631693042,
+    "8": 1.1345809277324308,
+    "16": 1.0636482939632546
+   },
+   "speedup_fusion_vs_lane8": {
+    "4": 1.1785091543156059,
+    "8": 1.1459883370199075,
+    "16": 1.0724445914654317
+   }
+  },
+  "828": {
+   "cfg": [
+    8,
+    2,
+    8
+   ],
+   "test_acc": 98.24000000000001,
+   "lane8": {
+    "4": {
+     "cycles": 14889,
+     "bytes": 23748,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 8
+    },
+    "8": {
+     "cycles": 5723,
+     "bytes": 23748,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 16
+    },
+    "16": {
+     "cycles": 3398,
+     "bytes": 23748,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 32
+    }
+   },
+   "lane16": {
+    "4": {
+     "cycles": 13773,
+     "bytes": 23748,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 16
+    },
+    "8": {
+     "cycles": 5435,
+     "bytes": 23748,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 32
+    },
+    "16": {
+     "cycles": 3326,
+     "bytes": 23748,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 64
+    }
+   },
+   "fusion": {
+    "4": {
+     "cycles": 13277,
+     "bytes": 23780,
+     "max_lane_bits": 32,
+     "peak_stream_bw_bytes_per_cycle": 32
+    },
+    "8": {
+     "cycles": 5307,
+     "bytes": 23780,
+     "max_lane_bits": 32,
+     "peak_stream_bw_bytes_per_cycle": 64
+    },
+    "16": {
+     "cycles": 3294,
+     "bytes": 23780,
+     "max_lane_bits": 32,
+     "peak_stream_bw_bytes_per_cycle": 128
+    }
+   },
+   "speedup_lane16_vs_lane8": {
+    "4": 1.081028098453496,
+    "8": 1.052989880404784,
+    "16": 1.0216476247745039
+   },
+   "speedup_fusion_vs_lane8": {
+    "4": 1.121412969797394,
+    "8": 1.0783870359902017,
+    "16": 1.03157255616272
+   }
+  },
+  "824": {
+   "cfg": [
+    8,
+    2,
+    4
+   ],
+   "test_acc": 98.07000000000001,
+   "lane8": {
+    "4": {
+     "cycles": 14289,
+     "bytes": 21148,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 8
+    },
+    "8": {
+     "cycles": 5323,
+     "bytes": 21148,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 16
+    },
+    "16": {
+     "cycles": 3198,
+     "bytes": 21148,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 32
+    }
+   },
+   "lane16": {
+    "4": {
+     "cycles": 12873,
+     "bytes": 20748,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 16
+    },
+    "8": {
+     "cycles": 4835,
+     "bytes": 20748,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 32
+    },
+    "16": {
+     "cycles": 3026,
+     "bytes": 20748,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 64
+    }
+   },
+   "fusion": {
+    "4": {
+     "cycles": 12377,
+     "bytes": 20780,
+     "max_lane_bits": 32,
+     "peak_stream_bw_bytes_per_cycle": 32
+    },
+    "8": {
+     "cycles": 4707,
+     "bytes": 20780,
+     "max_lane_bits": 32,
+     "peak_stream_bw_bytes_per_cycle": 64
+    },
+    "16": {
+     "cycles": 2994,
+     "bytes": 20780,
+     "max_lane_bits": 32,
+     "peak_stream_bw_bytes_per_cycle": 128
+    }
+   },
+   "speedup_lane16_vs_lane8": {
+    "4": 1.1099976695408995,
+    "8": 1.1009307135470527,
+    "16": 1.0568407138136153
+   },
+   "speedup_fusion_vs_lane8": {
+    "4": 1.154480084026824,
+    "8": 1.130868918631825,
+    "16": 1.0681362725450902
+   }
+  },
+  "822": {
+   "cfg": [
+    8,
+    2,
+    2
+   ],
+   "test_acc": 96.66,
+   "lane8": {
+    "4": {
+     "cycles": 13989,
+     "bytes": 19848,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 8
+    },
+    "8": {
+     "cycles": 5123,
+     "bytes": 19848,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 16
+    },
+    "16": {
+     "cycles": 3098,
+     "bytes": 19848,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 32
+    }
+   },
+   "lane16": {
+    "4": {
+     "cycles": 12723,
+     "bytes": 19648,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 16
+    },
+    "8": {
+     "cycles": 4735,
+     "bytes": 19648,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 32
+    },
+    "16": {
+     "cycles": 2976,
+     "bytes": 19648,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 64
+    }
+   },
+   "fusion": {
+    "4": {
+     "cycles": 12152,
+     "bytes": 19680,
+     "max_lane_bits": 32,
+     "peak_stream_bw_bytes_per_cycle": 32
+    },
+    "8": {
+     "cycles": 4557,
+     "bytes": 19680,
+     "max_lane_bits": 32,
+     "peak_stream_bw_bytes_per_cycle": 64
+    },
+    "16": {
+     "cycles": 2919,
+     "bytes": 19680,
+     "max_lane_bits": 32,
+     "peak_stream_bw_bytes_per_cycle": 128
+    }
+   },
+   "speedup_lane16_vs_lane8": {
+    "4": 1.0995048337656212,
+    "8": 1.0819429778247096,
+    "16": 1.040994623655914
+   },
+   "speedup_fusion_vs_lane8": {
+    "4": 1.1511685319289007,
+    "8": 1.1242045205178846,
+    "16": 1.0613223706748887
+   }
+  },
+  "488": {
+   "cfg": [
+    4,
+    8,
+    8
+   ],
+   "test_acc": 98.46000000000001,
+   "lane8": {
+    "4": {
+     "cycles": 20233,
+     "bytes": 28168,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 8
+    },
+    "8": {
+     "cycles": 7111,
+     "bytes": 28168,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 16
+    },
+    "16": {
+     "cycles": 3658,
+     "bytes": 28168,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 32
+    }
+   },
+   "lane16": {
+    "4": {
+     "cycles": 19557,
+     "bytes": 28176,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 16
+    },
+    "8": {
+     "cycles": 6941,
+     "bytes": 28176,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 32
+    },
+    "16": {
+     "cycles": 3572,
+     "bytes": 28176,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 64
+    }
+   },
+   "fusion": {
+    "4": {
+     "cycles": 19557,
+     "bytes": 28176,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 16
+    },
+    "8": {
+     "cycles": 6941,
+     "bytes": 28176,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 32
+    },
+    "16": {
+     "cycles": 3572,
+     "bytes": 28176,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 64
+    }
+   },
+   "speedup_lane16_vs_lane8": {
+    "4": 1.0345656286751548,
+    "8": 1.0244921481054603,
+    "16": 1.0240761478163494
+   },
+   "speedup_fusion_vs_lane8": {
+    "4": 1.0345656286751548,
+    "8": 1.0244921481054603,
+    "16": 1.0240761478163494
+   }
+  },
+  "484": {
+   "cfg": [
+    4,
+    8,
+    4
+   ],
+   "test_acc": 98.35000000000001,
+   "lane8": {
+    "4": {
+     "cycles": 19633,
+     "bytes": 25568,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 8
+    },
+    "8": {
+     "cycles": 6711,
+     "bytes": 25568,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 16
+    },
+    "16": {
+     "cycles": 3458,
+     "bytes": 25568,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 32
+    }
+   },
+   "lane16": {
+    "4": {
+     "cycles": 18657,
+     "bytes": 25176,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 16
+    },
+    "8": {
+     "cycles": 6341,
+     "bytes": 25176,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 32
+    },
+    "16": {
+     "cycles": 3272,
+     "bytes": 25176,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 64
+    }
+   },
+   "fusion": {
+    "4": {
+     "cycles": 18657,
+     "bytes": 25176,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 16
+    },
+    "8": {
+     "cycles": 6341,
+     "bytes": 25176,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 32
+    },
+    "16": {
+     "cycles": 3272,
+     "bytes": 25176,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 64
+    }
+   },
+   "speedup_lane16_vs_lane8": {
+    "4": 1.0523128048453663,
+    "8": 1.0583504179151553,
+    "16": 1.0568459657701712
+   },
+   "speedup_fusion_vs_lane8": {
+    "4": 1.0523128048453663,
+    "8": 1.0583504179151553,
+    "16": 1.0568459657701712
+   }
+  },
+  "482": {
+   "cfg": [
+    4,
+    8,
+    2
+   ],
+   "test_acc": 97.48,
+   "lane8": {
+    "4": {
+     "cycles": 19333,
+     "bytes": 24268,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 8
+    },
+    "8": {
+     "cycles": 6511,
+     "bytes": 24268,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 16
+    },
+    "16": {
+     "cycles": 3358,
+     "bytes": 24268,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 32
+    }
+   },
+   "lane16": {
+    "4": {
+     "cycles": 18507,
+     "bytes": 24076,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 16
+    },
+    "8": {
+     "cycles": 6241,
+     "bytes": 24076,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 32
+    },
+    "16": {
+     "cycles": 3222,
+     "bytes": 24076,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 64
+    }
+   },
+   "fusion": {
+    "4": {
+     "cycles": 18432,
+     "bytes": 24076,
+     "max_lane_bits": 32,
+     "peak_stream_bw_bytes_per_cycle": 32
+    },
+    "8": {
+     "cycles": 6191,
+     "bytes": 24076,
+     "max_lane_bits": 32,
+     "peak_stream_bw_bytes_per_cycle": 64
+    },
+    "16": {
+     "cycles": 3197,
+     "bytes": 24076,
+     "max_lane_bits": 32,
+     "peak_stream_bw_bytes_per_cycle": 128
+    }
+   },
+   "speedup_lane16_vs_lane8": {
+    "4": 1.0446317609553142,
+    "8": 1.0432622977087005,
+    "16": 1.042209807572936
+   },
+   "speedup_fusion_vs_lane8": {
+    "4": 1.0488823784722223,
+    "8": 1.051687934097884,
+    "16": 1.0503597122302157
+   }
+  },
+  "448": {
+   "cfg": [
+    4,
+    4,
+    8
+   ],
+   "test_acc": 98.45,
+   "lane8": {
+    "4": {
+     "cycles": 15769,
+     "bytes": 23236,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 8
+    },
+    "8": {
+     "cycles": 5959,
+     "bytes": 23236,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 16
+    },
+    "16": {
+     "cycles": 3370,
+     "bytes": 23236,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 32
+    }
+   },
+   "lane16": {
+    "4": {
+     "cycles": 12861,
+     "bytes": 23244,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 16
+    },
+    "8": {
+     "cycles": 5213,
+     "bytes": 23244,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 32
+    },
+    "16": {
+     "cycles": 3140,
+     "bytes": 23244,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 64
+    }
+   },
+   "fusion": {
+    "4": {
+     "cycles": 12861,
+     "bytes": 23244,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 16
+    },
+    "8": {
+     "cycles": 5213,
+     "bytes": 23244,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 32
+    },
+    "16": {
+     "cycles": 3140,
+     "bytes": 23244,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 64
+    }
+   },
+   "speedup_lane16_vs_lane8": {
+    "4": 1.2261099447943395,
+    "8": 1.1431037790140035,
+    "16": 1.0732484076433122
+   },
+   "speedup_fusion_vs_lane8": {
+    "4": 1.2261099447943395,
+    "8": 1.1431037790140035,
+    "16": 1.0732484076433122
+   }
+  },
+  "444": {
+   "cfg": [
+    4,
+    4,
+    4
+   ],
+   "test_acc": 98.19,
+   "lane8": {
+    "4": {
+     "cycles": 15169,
+     "bytes": 20636,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 8
+    },
+    "8": {
+     "cycles": 5559,
+     "bytes": 20636,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 16
+    },
+    "16": {
+     "cycles": 3170,
+     "bytes": 20636,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 32
+    }
+   },
+   "lane16": {
+    "4": {
+     "cycles": 11961,
+     "bytes": 20244,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 16
+    },
+    "8": {
+     "cycles": 4613,
+     "bytes": 20244,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 32
+    },
+    "16": {
+     "cycles": 2840,
+     "bytes": 20244,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 64
+    }
+   },
+   "fusion": {
+    "4": {
+     "cycles": 11961,
+     "bytes": 20244,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 16
+    },
+    "8": {
+     "cycles": 4613,
+     "bytes": 20244,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 32
+    },
+    "16": {
+     "cycles": 2840,
+     "bytes": 20244,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 64
+    }
+   },
+   "speedup_lane16_vs_lane8": {
+    "4": 1.2682049995819749,
+    "8": 1.205072620854108,
+    "16": 1.1161971830985915
+   },
+   "speedup_fusion_vs_lane8": {
+    "4": 1.2682049995819749,
+    "8": 1.205072620854108,
+    "16": 1.1161971830985915
+   }
+  },
+  "442": {
+   "cfg": [
+    4,
+    4,
+    2
+   ],
+   "test_acc": 97.34,
+   "lane8": {
+    "4": {
+     "cycles": 14869,
+     "bytes": 19336,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 8
+    },
+    "8": {
+     "cycles": 5359,
+     "bytes": 19336,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 16
+    },
+    "16": {
+     "cycles": 3070,
+     "bytes": 19336,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 32
+    }
+   },
+   "lane16": {
+    "4": {
+     "cycles": 11811,
+     "bytes": 19144,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 16
+    },
+    "8": {
+     "cycles": 4513,
+     "bytes": 19144,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 32
+    },
+    "16": {
+     "cycles": 2790,
+     "bytes": 19144,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 64
+    }
+   },
+   "fusion": {
+    "4": {
+     "cycles": 11736,
+     "bytes": 19144,
+     "max_lane_bits": 32,
+     "peak_stream_bw_bytes_per_cycle": 32
+    },
+    "8": {
+     "cycles": 4463,
+     "bytes": 19144,
+     "max_lane_bits": 32,
+     "peak_stream_bw_bytes_per_cycle": 64
+    },
+    "16": {
+     "cycles": 2765,
+     "bytes": 19144,
+     "max_lane_bits": 32,
+     "peak_stream_bw_bytes_per_cycle": 128
+    }
+   },
+   "speedup_lane16_vs_lane8": {
+    "4": 1.2589111844890357,
+    "8": 1.1874584533569688,
+    "16": 1.1003584229390682
+   },
+   "speedup_fusion_vs_lane8": {
+    "4": 1.2669563735514655,
+    "8": 1.2007618194039884,
+    "16": 1.1103074141048825
+   }
+  },
+  "428": {
+   "cfg": [
+    4,
+    2,
+    8
+   ],
+   "test_acc": 98.22,
+   "lane8": {
+    "4": {
+     "cycles": 13537,
+     "bytes": 21012,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 8
+    },
+    "8": {
+     "cycles": 5383,
+     "bytes": 21012,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 16
+    },
+    "16": {
+     "cycles": 3226,
+     "bytes": 21012,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 32
+    }
+   },
+   "lane16": {
+    "4": {
+     "cycles": 11745,
+     "bytes": 21020,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 16
+    },
+    "8": {
+     "cycles": 4925,
+     "bytes": 21020,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 32
+    },
+    "16": {
+     "cycles": 3068,
+     "bytes": 21020,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 64
+    }
+   },
+   "fusion": {
+    "4": {
+     "cycles": 11249,
+     "bytes": 21052,
+     "max_lane_bits": 32,
+     "peak_stream_bw_bytes_per_cycle": 32
+    },
+    "8": {
+     "cycles": 4797,
+     "bytes": 21052,
+     "max_lane_bits": 32,
+     "peak_stream_bw_bytes_per_cycle": 64
+    },
+    "16": {
+     "cycles": 3036,
+     "bytes": 21052,
+     "max_lane_bits": 32,
+     "peak_stream_bw_bytes_per_cycle": 128
+    }
+   },
+   "speedup_lane16_vs_lane8": {
+    "4": 1.152575564069817,
+    "8": 1.092994923857868,
+    "16": 1.0514993481095176
+   },
+   "speedup_fusion_vs_lane8": {
+    "4": 1.2033958574095476,
+    "8": 1.122159683135293,
+    "16": 1.0625823451910408
+   }
+  },
+  "424": {
+   "cfg": [
+    4,
+    2,
+    4
+   ],
+   "test_acc": 97.96000000000001,
+   "lane8": {
+    "4": {
+     "cycles": 12937,
+     "bytes": 18412,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 8
+    },
+    "8": {
+     "cycles": 4983,
+     "bytes": 18412,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 16
+    },
+    "16": {
+     "cycles": 3026,
+     "bytes": 18412,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 32
+    }
+   },
+   "lane16": {
+    "4": {
+     "cycles": 10845,
+     "bytes": 18020,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 16
+    },
+    "8": {
+     "cycles": 4325,
+     "bytes": 18020,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 32
+    },
+    "16": {
+     "cycles": 2768,
+     "bytes": 18020,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 64
+    }
+   },
+   "fusion": {
+    "4": {
+     "cycles": 10349,
+     "bytes": 18052,
+     "max_lane_bits": 32,
+     "peak_stream_bw_bytes_per_cycle": 32
+    },
+    "8": {
+     "cycles": 4197,
+     "bytes": 18052,
+     "max_lane_bits": 32,
+     "peak_stream_bw_bytes_per_cycle": 64
+    },
+    "16": {
+     "cycles": 2736,
+     "bytes": 18052,
+     "max_lane_bits": 32,
+     "peak_stream_bw_bytes_per_cycle": 128
+    }
+   },
+   "speedup_lane16_vs_lane8": {
+    "4": 1.1928999538958045,
+    "8": 1.1521387283236995,
+    "16": 1.0932080924855492
+   },
+   "speedup_fusion_vs_lane8": {
+    "4": 1.2500724707701227,
+    "8": 1.187276626161544,
+    "16": 1.1059941520467835
+   }
+  },
+  "422": {
+   "cfg": [
+    4,
+    2,
+    2
+   ],
+   "test_acc": 96.67999999999999,
+   "lane8": {
+    "4": {
+     "cycles": 12637,
+     "bytes": 17112,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 8
+    },
+    "8": {
+     "cycles": 4783,
+     "bytes": 17112,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 16
+    },
+    "16": {
+     "cycles": 2926,
+     "bytes": 17112,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 32
+    }
+   },
+   "lane16": {
+    "4": {
+     "cycles": 10695,
+     "bytes": 16920,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 16
+    },
+    "8": {
+     "cycles": 4225,
+     "bytes": 16920,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 32
+    },
+    "16": {
+     "cycles": 2718,
+     "bytes": 16920,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 64
+    }
+   },
+   "fusion": {
+    "4": {
+     "cycles": 10124,
+     "bytes": 16952,
+     "max_lane_bits": 32,
+     "peak_stream_bw_bytes_per_cycle": 32
+    },
+    "8": {
+     "cycles": 4047,
+     "bytes": 16952,
+     "max_lane_bits": 32,
+     "peak_stream_bw_bytes_per_cycle": 64
+    },
+    "16": {
+     "cycles": 2661,
+     "bytes": 16952,
+     "max_lane_bits": 32,
+     "peak_stream_bw_bytes_per_cycle": 128
+    }
+   },
+   "speedup_lane16_vs_lane8": {
+    "4": 1.181580177653109,
+    "8": 1.1320710059171597,
+    "16": 1.0765268579838116
+   },
+   "speedup_fusion_vs_lane8": {
+    "4": 1.2482220466218885,
+    "8": 1.1818631084754139,
+    "16": 1.099586621570838
+   }
+  },
+  "288": {
+   "cfg": [
+    2,
+    8,
+    8
+   ],
+   "test_acc": 98.4,
+   "lane8": {
+    "4": {
+     "cycles": 19557,
+     "bytes": 25448,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 8
+    },
+    "8": {
+     "cycles": 6941,
+     "bytes": 25448,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 16
+    },
+    "16": {
+     "cycles": 3572,
+     "bytes": 25448,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 32
+    }
+   },
+   "lane16": {
+    "4": {
+     "cycles": 19219,
+     "bytes": 25456,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 16
+    },
+    "8": {
+     "cycles": 6856,
+     "bytes": 25456,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 32
+    },
+    "16": {
+     "cycles": 3529,
+     "bytes": 25456,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 64
+    }
+   },
+   "fusion": {
+    "4": {
+     "cycles": 18881,
+     "bytes": 25456,
+     "max_lane_bits": 32,
+     "peak_stream_bw_bytes_per_cycle": 32
+    },
+    "8": {
+     "cycles": 6771,
+     "bytes": 25456,
+     "max_lane_bits": 32,
+     "peak_stream_bw_bytes_per_cycle": 64
+    },
+    "16": {
+     "cycles": 3486,
+     "bytes": 25456,
+     "max_lane_bits": 32,
+     "peak_stream_bw_bytes_per_cycle": 128
+    }
+   },
+   "speedup_lane16_vs_lane8": {
+    "4": 1.0175867630990165,
+    "8": 1.0123978996499416,
+    "16": 1.0121847548880702
+   },
+   "speedup_fusion_vs_lane8": {
+    "4": 1.0358031883904455,
+    "8": 1.0251070742874022,
+    "16": 1.0246701090074584
+   }
+  },
+  "284": {
+   "cfg": [
+    2,
+    8,
+    4
+   ],
+   "test_acc": 98.11999999999999,
+   "lane8": {
+    "4": {
+     "cycles": 18957,
+     "bytes": 22848,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 8
+    },
+    "8": {
+     "cycles": 6541,
+     "bytes": 22848,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 16
+    },
+    "16": {
+     "cycles": 3372,
+     "bytes": 22848,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 32
+    }
+   },
+   "lane16": {
+    "4": {
+     "cycles": 18319,
+     "bytes": 22456,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 16
+    },
+    "8": {
+     "cycles": 6256,
+     "bytes": 22456,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 32
+    },
+    "16": {
+     "cycles": 3229,
+     "bytes": 22456,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 64
+    }
+   },
+   "fusion": {
+    "4": {
+     "cycles": 17981,
+     "bytes": 22456,
+     "max_lane_bits": 32,
+     "peak_stream_bw_bytes_per_cycle": 32
+    },
+    "8": {
+     "cycles": 6171,
+     "bytes": 22456,
+     "max_lane_bits": 32,
+     "peak_stream_bw_bytes_per_cycle": 64
+    },
+    "16": {
+     "cycles": 3186,
+     "bytes": 22456,
+     "max_lane_bits": 32,
+     "peak_stream_bw_bytes_per_cycle": 128
+    }
+   },
+   "speedup_lane16_vs_lane8": {
+    "4": 1.034827228560511,
+    "8": 1.0455562659846547,
+    "16": 1.0442861567048622
+   },
+   "speedup_fusion_vs_lane8": {
+    "4": 1.0542795172682276,
+    "8": 1.0599578674444985,
+    "16": 1.0583804143126176
+   }
+  },
+  "282": {
+   "cfg": [
+    2,
+    8,
+    2
+   ],
+   "test_acc": 97.22,
+   "lane8": {
+    "4": {
+     "cycles": 18657,
+     "bytes": 21548,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 8
+    },
+    "8": {
+     "cycles": 6341,
+     "bytes": 21548,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 16
+    },
+    "16": {
+     "cycles": 3272,
+     "bytes": 21548,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 32
+    }
+   },
+   "lane16": {
+    "4": {
+     "cycles": 18169,
+     "bytes": 21356,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 16
+    },
+    "8": {
+     "cycles": 6156,
+     "bytes": 21356,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 32
+    },
+    "16": {
+     "cycles": 3179,
+     "bytes": 21356,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 64
+    }
+   },
+   "fusion": {
+    "4": {
+     "cycles": 17756,
+     "bytes": 21356,
+     "max_lane_bits": 32,
+     "peak_stream_bw_bytes_per_cycle": 32
+    },
+    "8": {
+     "cycles": 6021,
+     "bytes": 21356,
+     "max_lane_bits": 32,
+     "peak_stream_bw_bytes_per_cycle": 64
+    },
+    "16": {
+     "cycles": 3111,
+     "bytes": 21356,
+     "max_lane_bits": 32,
+     "peak_stream_bw_bytes_per_cycle": 128
+    }
+   },
+   "speedup_lane16_vs_lane8": {
+    "4": 1.0268589355495625,
+    "8": 1.0300519818063678,
+    "16": 1.0292544825416798
+   },
+   "speedup_fusion_vs_lane8": {
+    "4": 1.0507434106780806,
+    "8": 1.0531473177213087,
+    "16": 1.0517518482802957
+   }
+  },
+  "248": {
+   "cfg": [
+    2,
+    4,
+    8
+   ],
+   "test_acc": 98.37,
+   "lane8": {
+    "4": {
+     "cycles": 15093,
+     "bytes": 20516,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 8
+    },
+    "8": {
+     "cycles": 5789,
+     "bytes": 20516,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 16
+    },
+    "16": {
+     "cycles": 3284,
+     "bytes": 20516,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 32
+    }
+   },
+   "lane16": {
+    "4": {
+     "cycles": 12523,
+     "bytes": 20524,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 16
+    },
+    "8": {
+     "cycles": 5128,
+     "bytes": 20524,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 32
+    },
+    "16": {
+     "cycles": 3097,
+     "bytes": 20524,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 64
+    }
+   },
+   "fusion": {
+    "4": {
+     "cycles": 12185,
+     "bytes": 20524,
+     "max_lane_bits": 32,
+     "peak_stream_bw_bytes_per_cycle": 32
+    },
+    "8": {
+     "cycles": 5043,
+     "bytes": 20524,
+     "max_lane_bits": 32,
+     "peak_stream_bw_bytes_per_cycle": 64
+    },
+    "16": {
+     "cycles": 3054,
+     "bytes": 20524,
+     "max_lane_bits": 32,
+     "peak_stream_bw_bytes_per_cycle": 128
+    }
+   },
+   "speedup_lane16_vs_lane8": {
+    "4": 1.2052223908009263,
+    "8": 1.1289001560062402,
+    "16": 1.0603810138844043
+   },
+   "speedup_fusion_vs_lane8": {
+    "4": 1.2386540828887977,
+    "8": 1.1479278207416221,
+    "16": 1.0753110674525213
+   }
+  },
+  "244": {
+   "cfg": [
+    2,
+    4,
+    4
+   ],
+   "test_acc": 98.25,
+   "lane8": {
+    "4": {
+     "cycles": 14493,
+     "bytes": 17916,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 8
+    },
+    "8": {
+     "cycles": 5389,
+     "bytes": 17916,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 16
+    },
+    "16": {
+     "cycles": 3084,
+     "bytes": 17916,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 32
+    }
+   },
+   "lane16": {
+    "4": {
+     "cycles": 11623,
+     "bytes": 17524,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 16
+    },
+    "8": {
+     "cycles": 4528,
+     "bytes": 17524,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 32
+    },
+    "16": {
+     "cycles": 2797,
+     "bytes": 17524,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 64
+    }
+   },
+   "fusion": {
+    "4": {
+     "cycles": 11285,
+     "bytes": 17524,
+     "max_lane_bits": 32,
+     "peak_stream_bw_bytes_per_cycle": 32
+    },
+    "8": {
+     "cycles": 4443,
+     "bytes": 17524,
+     "max_lane_bits": 32,
+     "peak_stream_bw_bytes_per_cycle": 64
+    },
+    "16": {
+     "cycles": 2754,
+     "bytes": 17524,
+     "max_lane_bits": 32,
+     "peak_stream_bw_bytes_per_cycle": 128
+    }
+   },
+   "speedup_lane16_vs_lane8": {
+    "4": 1.2469242020132496,
+    "8": 1.1901501766784452,
+    "16": 1.1026099392205935
+   },
+   "speedup_fusion_vs_lane8": {
+    "4": 1.284271156402304,
+    "8": 1.2129191987395904,
+    "16": 1.1198257080610021
+   }
+  },
+  "242": {
+   "cfg": [
+    2,
+    4,
+    2
+   ],
+   "test_acc": 97.13000000000001,
+   "lane8": {
+    "4": {
+     "cycles": 14193,
+     "bytes": 16616,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 8
+    },
+    "8": {
+     "cycles": 5189,
+     "bytes": 16616,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 16
+    },
+    "16": {
+     "cycles": 2984,
+     "bytes": 16616,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 32
+    }
+   },
+   "lane16": {
+    "4": {
+     "cycles": 11473,
+     "bytes": 16424,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 16
+    },
+    "8": {
+     "cycles": 4428,
+     "bytes": 16424,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 32
+    },
+    "16": {
+     "cycles": 2747,
+     "bytes": 16424,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 64
+    }
+   },
+   "fusion": {
+    "4": {
+     "cycles": 11060,
+     "bytes": 16424,
+     "max_lane_bits": 32,
+     "peak_stream_bw_bytes_per_cycle": 32
+    },
+    "8": {
+     "cycles": 4293,
+     "bytes": 16424,
+     "max_lane_bits": 32,
+     "peak_stream_bw_bytes_per_cycle": 64
+    },
+    "16": {
+     "cycles": 2679,
+     "bytes": 16424,
+     "max_lane_bits": 32,
+     "peak_stream_bw_bytes_per_cycle": 128
+    }
+   },
+   "speedup_lane16_vs_lane8": {
+    "4": 1.237078357883727,
+    "8": 1.1718608852755195,
+    "16": 1.0862759373862396
+   },
+   "speedup_fusion_vs_lane8": {
+    "4": 1.2832730560578662,
+    "8": 1.2087118565105988,
+    "16": 1.1138484509145203
+   }
+  },
+  "228": {
+   "cfg": [
+    2,
+    2,
+    8
+   ],
+   "test_acc": 98.2,
+   "lane8": {
+    "4": {
+     "cycles": 12861,
+     "bytes": 18292,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 8
+    },
+    "8": {
+     "cycles": 5213,
+     "bytes": 18292,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 16
+    },
+    "16": {
+     "cycles": 3140,
+     "bytes": 18292,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 32
+    }
+   },
+   "lane16": {
+    "4": {
+     "cycles": 11407,
+     "bytes": 18300,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 16
+    },
+    "8": {
+     "cycles": 4840,
+     "bytes": 18300,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 32
+    },
+    "16": {
+     "cycles": 3025,
+     "bytes": 18300,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 64
+    }
+   },
+   "fusion": {
+    "4": {
+     "cycles": 10573,
+     "bytes": 18332,
+     "max_lane_bits": 32,
+     "peak_stream_bw_bytes_per_cycle": 32
+    },
+    "8": {
+     "cycles": 4627,
+     "bytes": 18332,
+     "max_lane_bits": 32,
+     "peak_stream_bw_bytes_per_cycle": 64
+    },
+    "16": {
+     "cycles": 2950,
+     "bytes": 18332,
+     "max_lane_bits": 32,
+     "peak_stream_bw_bytes_per_cycle": 128
+    }
+   },
+   "speedup_lane16_vs_lane8": {
+    "4": 1.1274655913035856,
+    "8": 1.0770661157024792,
+    "16": 1.0380165289256198
+   },
+   "speedup_fusion_vs_lane8": {
+    "4": 1.216400264825499,
+    "8": 1.1266479360276638,
+    "16": 1.064406779661017
+   }
+  },
+  "224": {
+   "cfg": [
+    2,
+    2,
+    4
+   ],
+   "test_acc": 97.92999999999999,
+   "lane8": {
+    "4": {
+     "cycles": 12261,
+     "bytes": 15692,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 8
+    },
+    "8": {
+     "cycles": 4813,
+     "bytes": 15692,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 16
+    },
+    "16": {
+     "cycles": 2940,
+     "bytes": 15692,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 32
+    }
+   },
+   "lane16": {
+    "4": {
+     "cycles": 10507,
+     "bytes": 15300,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 16
+    },
+    "8": {
+     "cycles": 4240,
+     "bytes": 15300,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 32
+    },
+    "16": {
+     "cycles": 2725,
+     "bytes": 15300,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 64
+    }
+   },
+   "fusion": {
+    "4": {
+     "cycles": 9673,
+     "bytes": 15332,
+     "max_lane_bits": 32,
+     "peak_stream_bw_bytes_per_cycle": 32
+    },
+    "8": {
+     "cycles": 4027,
+     "bytes": 15332,
+     "max_lane_bits": 32,
+     "peak_stream_bw_bytes_per_cycle": 64
+    },
+    "16": {
+     "cycles": 2650,
+     "bytes": 15332,
+     "max_lane_bits": 32,
+     "peak_stream_bw_bytes_per_cycle": 128
+    }
+   },
+   "speedup_lane16_vs_lane8": {
+    "4": 1.1669363281621776,
+    "8": 1.1351415094339623,
+    "16": 1.0788990825688074
+   },
+   "speedup_fusion_vs_lane8": {
+    "4": 1.2675488473069367,
+    "8": 1.1951825180034765,
+    "16": 1.109433962264151
+   }
+  },
+  "222": {
+   "cfg": [
+    2,
+    2,
+    2
+   ],
+   "test_acc": 96.28,
+   "lane8": {
+    "4": {
+     "cycles": 11961,
+     "bytes": 14392,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 8
+    },
+    "8": {
+     "cycles": 4613,
+     "bytes": 14392,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 16
+    },
+    "16": {
+     "cycles": 2840,
+     "bytes": 14392,
+     "max_lane_bits": 8,
+     "peak_stream_bw_bytes_per_cycle": 32
+    }
+   },
+   "lane16": {
+    "4": {
+     "cycles": 10357,
+     "bytes": 14200,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 16
+    },
+    "8": {
+     "cycles": 4140,
+     "bytes": 14200,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 32
+    },
+    "16": {
+     "cycles": 2675,
+     "bytes": 14200,
+     "max_lane_bits": 16,
+     "peak_stream_bw_bytes_per_cycle": 64
+    }
+   },
+   "fusion": {
+    "4": {
+     "cycles": 9448,
+     "bytes": 14232,
+     "max_lane_bits": 32,
+     "peak_stream_bw_bytes_per_cycle": 32
+    },
+    "8": {
+     "cycles": 3877,
+     "bytes": 14232,
+     "max_lane_bits": 32,
+     "peak_stream_bw_bytes_per_cycle": 64
+    },
+    "16": {
+     "cycles": 2575,
+     "bytes": 14232,
+     "max_lane_bits": 32,
+     "peak_stream_bw_bytes_per_cycle": 128
+    }
+   },
+   "speedup_lane16_vs_lane8": {
+    "4": 1.1548711016703679,
+    "8": 1.1142512077294686,
+    "16": 1.0616822429906543
+   },
+   "speedup_fusion_vs_lane8": {
+    "4": 1.265982218458933,
+    "8": 1.1898375032241424,
+    "16": 1.1029126213592233
+   }
+  }
+ },
+ "summary": {
+  "222_N8_cycles": {
+   "lane8": 4613,
+   "lane16": 4140,
+   "fusion": 3877
+  },
+  "444_N8_cycles": {
+   "lane8": 5559,
+   "lane16": 4613,
+   "fusion": 4613
+  },
+  "888_N8_cycles": {
+   "lane8": 7451,
+   "lane16": 7451,
+   "fusion": 7451
+  },
+  "222_N8_peak_stream_bw": {
+   "lane8": 16,
+   "lane16": 32,
+   "fusion": 64
+  },
+  "max_speedup_fusion_vs_lane8_N8": 1.2129191987395904
+ }
+}

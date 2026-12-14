@@ -212,7 +212,7 @@ MP_IMPL ?= NONE
 CFG     ?= 8,8,8
 MP_STUB  = @echo "$@: not implemented yet (MIXPREC_PLAN.md)"; exit 1
 
-.PHONY: mp-qat mp-unit mp-gemm mp-net mp-model-check mp-synth mp-results mp-all
+.PHONY: mp-qat mp-unit mp-gemm mp-net mp-model-check mp-synth mp-stretch mp-stretch-s1 mp-stretch-s2 mp-stretch-s3 mp-results mp-all
 # MP1: QAT for the 27 configurations (cached per configuration in ml/checkpoints/mp/, FORCE=1
 # retrains), integer export to build/mp/export/, results/mp_configs.json; then the golden-model
 # cross-check (int_mp 8/8/8 == int_ref) and the lane self-test -> results/mp_golden.json.
@@ -271,11 +271,31 @@ mp-model-check:
 # BRICK) on ECP5, nextpnr seeds 1-5; peak GOPS per mode and inferences/s -> results/mp_synth.json.
 mp-synth:
 	@$(PY) scripts/mp_synth.py
+# MP8 stretch goals (each standalone: no accelerator default changes).
+# S1: Bit Fusion-style wider lanes, cycle and traffic model only -> results/mp_stretch_s1.json.
+mp-stretch-s1:
+	@$(PY) scripts/mp_stretch_s1.py
+# S2: bit-serial PE (rtl/stretch/pe_serial.v): unit test (every product + 3,000 dot products per
+# mode), lint, PE synthesis with the MP6 flow, cycles from the model -> results/mp_stretch_s2.json.
+mp-stretch-s2:
+	@mkdir -p $(UB) $(BUILD)/lint
+	@$(IVERILOG) -o $(UB)/tb_pe_serial.vvp tb/unit/tb_pe_serial.sv rtl/stretch/pe_serial.v > $(UB)/pe_serial_build.log 2>&1
+	@vvp -n $(UB)/tb_pe_serial.vvp > $(UB)/pe_serial_sim.log 2>&1
+	@$(PY) scripts/check_pe_serial.py
+	@verilator --lint-only -Wall rtl/stretch/pe_serial.v syn/pe_serial_wrap.v --top-module pe_serial_wrap \
+	  > $(BUILD)/lint/pe_serial_wrap.log 2>&1 || { echo "lint pe_serial_wrap failed"; exit 1; }
+	@$(PY) scripts/mp_stretch_s2.py
+# S3: CIFAR-10 27-configuration search (QAT cached in ml/checkpoints/mp_cifar/, FORCE=1 retrains),
+# model Pareto front, RTL check on 20 images for 2 configurations -> results/mp_stretch_s3.json.
+mp-stretch-s3:
+	@$(PY) scripts/mp_stretch_s3.py $(if $(filter 1,$(FORCE)),--force 1)
+mp-stretch: mp-stretch-s1 mp-stretch-s2 mp-stretch-s3
+
 # MP7: Project 1 plots (docs/mp/) and every generated block of README.md / RESULTS.md (make results).
 mp-results:
 	@$(PY) scripts/mp_results.py
 	@$(PY) scripts/make_results.py
-mp-all: mp-qat mp-unit mp-gemm mp-net mp-model-check mp-synth mp-results
+mp-all: mp-qat mp-unit mp-gemm mp-net mp-model-check mp-synth mp-stretch mp-results
 
 # ------------------------------------------------------------------ everything
 # Full verification over the three array sizes (plan acceptance counts).

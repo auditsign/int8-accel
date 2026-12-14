@@ -447,7 +447,11 @@ like-for-like logic comparison with BRICK.
 ### Stretch goals (Project 1)
 
 <!-- BEGIN:mp_stretch -->
-(no stretch results)
+| # | Goal | Status | Result |
+| --- | --- | --- | --- |
+| S1 | Bit Fusion-style wider lanes (model only) | done (model) | 2/2/2 at N_ARR = 8: 4,613 cycles with 8-bit lanes, 4,140 with 16-bit lanes (8 P2 pairs), 3,877 with 16 P2 pairs, which need 64 B/cycle of A+B stream bandwidth vs 16 |
+| S2 | Bit-serial PE (weights walked bit by bit) | done (PE RTL + model) | PE 93 LUT4 vs BRICK 799 (-nodsp); N_ARR = 8 cycles serial / BRICK: 8/8/8 34,534 / 7,451, 2/2/2 11,320 / 4,613 |
+| S3 | CIFAR-10 configuration search | done | 8/8/8 69.27% at 32,022 cycles, 4/4/4 66.10% at 21,084, 2/2/2 47.30% at 15,502 (N_ARR = 8, model); front: 2/2/2, 2/2/4, 4/2/2, 4/2/4, 4/2/8, 2/4/4, 2/4/8, 4/4/2, 4/4/4, 4/4/8, 8/8/4, 8/8/8; RTL bit-exact on 20/20 images (444), 20/20 images (222) |
 <!-- END:mp_stretch -->
 
 ### Limitations (Project 1)

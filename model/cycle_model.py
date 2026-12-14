@@ -156,3 +156,19 @@ def layer_perf(M, N, K, n_arr, raw=False, words=None, ppu_stages=PPU_STAGES, dbu
     tot["gemms"] = len(boxes)
     tot["utilisation"] = tot["mac_active"] / (tot["cycles"] * n_arr * n_arr)
     return tot
+
+
+def mp_layer_perf(M, N, K, n_arr, bits=8, raw=False, words=None, ppu_stages=PPU_STAGES):
+    """Project 1: a layer at lane width bits as the host issues it, split by host/tiling.py exactly as
+    layer_perf (the split uses the logical K, as split_gemm does), each sub-GEMM costed by mp_perf."""
+    from host.tiling import sub_gemms
+    keys = ("cycles", "mac_active", "stalls", "bytes_a", "bytes_b", "bytes_p", "bytes_c", "bus_words", "macs")
+    tot = dict.fromkeys(keys, 0)
+    boxes = sub_gemms(M, N, K, MODE_RAW if raw else 0, words, n_arr)
+    for (r0, r1, c0, c1) in boxes:
+        p = mp_perf(r1 - r0, c1 - c0, K, n_arr, bits=bits, raw=raw, ppu_stages=ppu_stages)
+        for k in keys:
+            tot[k] += p[k]
+    tot["gemms"] = len(boxes)
+    tot["lane_utilisation"] = tot["macs"] / (tot["cycles"] * n_arr * n_arr * {8: 1, 4: 2, 2: 4}[bits])
+    return tot

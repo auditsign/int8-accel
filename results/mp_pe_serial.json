@@ -1,0 +1,23 @@
+{
+ "pass": true,
+ "modes": {
+  "P8": {
+   "products": 65536,
+   "product_mismatches": 0,
+   "dots": 3000,
+   "dot_mismatches": 0
+  },
+  "P4": {
+   "products": 256,
+   "product_mismatches": 0,
+   "dots": 3000,
+   "dot_mismatches": 0
+  },
+  "P2": {
+   "products": 16,
+   "product_mismatches": 0,
+   "dots": 3000,
+   "dot_mismatches": 0
+  }
+ }
+}

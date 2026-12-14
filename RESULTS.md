@@ -485,8 +485,56 @@ are the B-buffer bytes the driver writes, word padding included.
 ### Stretch goals (MP8)
 
 <!-- BEGIN:mp_stretch -->
-(no stretch results)
+| # | Goal | Status | Result |
+| --- | --- | --- | --- |
+| S1 | Bit Fusion-style wider lanes (model only) | done (model) | 2/2/2 at N_ARR = 8: 4,613 cycles with 8-bit lanes, 4,140 with 16-bit lanes (8 P2 pairs), 3,877 with 16 P2 pairs, which need 64 B/cycle of A+B stream bandwidth vs 16 |
+| S2 | Bit-serial PE (weights walked bit by bit) | done (PE RTL + model) | PE 93 LUT4 vs BRICK 799 (-nodsp); N_ARR = 8 cycles serial / BRICK: 8/8/8 34,534 / 7,451, 2/2/2 11,320 / 4,613 |
+| S3 | CIFAR-10 configuration search | done | 8/8/8 69.27% at 32,022 cycles, 4/4/4 66.10% at 21,084, 2/2/2 47.30% at 15,502 (N_ARR = 8, model); front: 2/2/2, 2/2/4, 4/2/2, 4/2/4, 4/2/8, 2/4/4, 2/4/8, 4/4/2, 4/4/4, 4/4/8, 8/8/4, 8/8/8; RTL bit-exact on 20/20 images (444), 20/20 images (222) |
 <!-- END:mp_stretch -->
+
+<!-- BEGIN:mp_stretch_detail -->
+**S1, Bit Fusion-style lanes (model only, N_ARR = 8).** lane8 is the built design (pairs 1/2/4); lane16 has 16-bit A and B lanes (pairs 1/4/8); fusion has pairs 1/4/16, which needs 32-bit lanes at P2. Stream bandwidth = peak A+B buffer bytes per cycle while streaming.
+
+| b1/b2/b3 | Accuracy | Cycles lane8 | Cycles lane16 | Cycles fusion | fusion vs lane8 | Bytes lane8 | Bytes fusion | B/cycle lane8 | B/cycle lane16 | B/cycle fusion |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 8/8/8 | 98.49% | 7,451 | 7,451 | 7,451 | 1.00x | 30,904 | 30,904 | 16 | 16 | 16 |
+| 4/4/4 | 98.19% | 5,559 | 4,613 | 4,613 | 1.21x | 20,636 | 20,244 | 16 | 32 | 32 |
+| 2/2/2 | 96.28% | 4,613 | 4,140 | 3,877 | 1.19x | 14,392 | 14,232 | 16 | 32 | 64 |
+| 4/2/4 | 97.96% | 4,983 | 4,325 | 4,197 | 1.19x | 18,412 | 18,052 | 16 | 32 | 64 |
+| 2/2/4 | 97.93% | 4,813 | 4,240 | 4,027 | 1.20x | 15,692 | 15,332 | 16 | 32 | 64 |
+
+**S2, bit-serial PE (weights walked MSB plane first).** Unit test: P8 65,536 products + 3,000 dot products, 0 mismatches, P4 256 products + 3,000 dot products, 0 mismatches, P2 16 products + 3,000 dot products, 0 mismatches. Area is the PE alone; cycles are modelled (k_steps = b x K), not simulated in an array.
+
+| PE (-nodsp) | LUT4 | Fmax MHz (median) |
+| --- | --- | --- |
+| NONE | 374 | 115.2 |
+| MUX | 526 | 74.7 |
+| BRICK | 799 | 69.4 |
+| SERIAL | 93 | 182.4 |
+
+| b1/b2/b3 | Cycles BRICK (N8) | Cycles serial (N8) | Serial / BRICK | PE LUT4 x cycles, BRICK | PE LUT4 x cycles, serial |
+| --- | --- | --- | --- | --- | --- |
+| 8/8/8 | 7,451 | 34,534 | 4.63x | 5,953,349 | 3,211,662 |
+| 4/4/4 | 5,559 | 19,058 | 3.43x | 4,441,641 | 1,772,394 |
+| 2/2/2 | 4,613 | 11,320 | 2.45x | 3,685,787 | 1,052,760 |
+
+**S3, CIFAR-10 (cfg b1/b2/b3 -> conv1 b1, conv2 = conv3 b2, fc b3).** 8/8/8 69.27%, 4/4/4 66.10%, 2/2/2 47.30% (integer model, 10,000 test images; Project B's INT8 PTQ of the same network: 67.72%). QAT ran 3 epochs per configuration; the MNIST extra-epoch rule, applied unchanged (integer validation accuracy below 95% with a 2-bit layer), gave 19 configurations 6 epochs, every configuration with a 2-bit layer. 2 configurations stay below 50% (2/2/8, 2/2/2). 8/8/8 at N_ARR = 8 takes 32,022 cycles per inference, the same as Project B's INT8 CIFAR-10 run. RTL (N_ARR = 8, BRICK, first 20 test images): 4/4/4: 20/20 logits match, 21,084 cycles (model 21,084); 2/2/2: 20/20 logits match, 15,502 cycles (model 15,502). conv1 and conv2 do not fit the default buffers and run as two sub-GEMMs each. Front at N_ARR = 8:
+
+| b1/b2/b3 | Accuracy | QAT epochs | Cycles N8 (model) |
+| --- | --- | --- | --- |
+| 2/2/2 | 47.30% | 6 | 15,502 |
+| 2/2/4 | 51.16% | 6 | 15,758 |
+| 4/2/2 | 53.14% | 6 | 17,084 |
+| 4/2/4 | 55.58% | 6 | 17,340 |
+| 4/2/8 | 56.84% | 6 | 17,852 |
+| 2/4/4 | 57.38% | 6 | 19,502 |
+| 2/4/8 | 58.32% | 6 | 20,014 |
+| 4/4/2 | 61.51% | 6 | 20,828 |
+| 4/4/4 | 66.10% | 3 | 21,084 |
+| 4/4/8 | 67.99% | 3 | 21,596 |
+| 8/8/4 | 68.83% | 3 | 31,510 |
+| 8/8/8 | 69.27% | 3 | 32,022 |
+<!-- END:mp_stretch_detail -->
 
 ### Limitations
 

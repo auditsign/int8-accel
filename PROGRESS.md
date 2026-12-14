@@ -3,8 +3,8 @@
 Source of truth for where the work stands. Decisions: `DECISIONS.md`. One section per project.
 
 **Active project:** Project 1, runtime-reconfigurable mixed-precision PE (`MIXPREC_PLAN.md`)
-**Current phase:** MP7 committed
-**Next step:** MP8 stretch goals: S1 and S2 done in the working tree, S3 CIFAR QAT running (make mp-stretch-s3)
+**Current phase:** MP8 committed
+**Next step:** MP9: add mp-all to make all, make clean && make all, diff Project B results, tag project-1-final
 **Open issues:** none
 
 ## Project 1: mixed-precision PE (MIXPREC_PLAN.md)
@@ -54,9 +54,9 @@ Regression before every commit from MP2 on: `make regress` (Project B unit, lint
 - [x] RESULTS.md section, 3 resume bullets; make results extended (mp_* blocks from results/mp_*.json; Project B blocks unchanged)
 
 ### MP8: Stretch goals (3 h each, skip any that fails twice)
-- [ ] S1 Bit Fusion-style double-width lanes (model first, then BRICK RTL if time allows)
-- [ ] S2 bit-serial comparison (Stripes-like)
-- [ ] S3 CIFAR-10 27-configuration search (Project B S3 exists)
+- [x] S1 Bit Fusion-style double-width lanes: model only (lane8 / lane16 / fusion; cycles, bytes, stream bandwidth) -> results/mp_stretch_s1.json; RTL not built (DECISIONS MP8)
+- [x] S2 bit-serial comparison: rtl/stretch/pe_serial.v unit-tested (0 mismatches), PE synthesised, array cycles modelled -> results/mp_stretch_s2.json
+- [x] S3 CIFAR-10 27-configuration search: QAT for 27 configurations (ml/checkpoints/mp_cifar/), integer accuracy on 10,000 test images, Pareto front from the split-aware cycle model, RTL bit-exact 20/20 images for 4/4/4 and 2/2/2 with RTL cycles = model -> results/mp_stretch_s3.json
 
 ### MP9: Final
 - [ ] make clean && make all (Project B and Project 1 targets)

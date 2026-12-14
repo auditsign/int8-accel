@@ -57,18 +57,22 @@ def quant_weight(w, b):
     return q, s_w.reshape(-1).astype(np.float64)
 
 
-def build(net, cfg, raw):
+def build(net, cfg, raw, plan=None):
     """Integer parameters for cfg from a (QAT-trained) float net and the calibrated raw activation
-    ranges. Returns (arrays for the npz, info) with info = m/sh ranges and clamp notes."""
+    ranges. Returns (arrays for the npz, info) with info = m/sh ranges and clamp notes.
+    plan: per-layer (name, kind, s_in, s_out, relu, raw, pool) for another network (stretch goal
+    S3, ml/mp/cifar_mp.py), with cfg giving each layer's width; None = the MNIST network."""
     cfg = tuple(int(b) for b in cfg)
     sd = {k: v.detach().cpu().numpy().astype(np.float64) for k, v in net.state_dict().items()}
-    sa = act_scales(raw, cfg)
-    plan = [  # name, kind, s_in, s_out (None: raw INT32), relu, raw, pool
-        ("conv1", "conv", 1.0 / act_hi(cfg[0]), sa["conv1"], True, False, True),
-        ("conv2", "conv", sa["conv1"], sa["conv2"], True, False, True),
-        ("fc", "fc", sa["conv2"], None, False, True, False),
-    ]
-    arrays, notes, ms, shs = {"names": np.array(LAYERS)}, [], [], []
+    if plan is None:
+        sa = act_scales(raw, cfg)
+        plan = [  # name, kind, s_in, s_out (None: raw INT32), relu, raw, pool
+            ("conv1", "conv", 1.0 / act_hi(cfg[0]), sa["conv1"], True, False, True),
+            ("conv2", "conv", sa["conv1"], sa["conv2"], True, False, True),
+            ("fc", "fc", sa["conv2"], None, False, True, False),
+        ]
+    assert len(plan) == len(cfg), "one width per layer"
+    arrays, notes, ms, shs = {"names": np.array([p[0] for p in plan])}, [], [], []
     for (name, kind, s_in, s_out, relu, is_raw, pool), b in zip(plan, cfg):
         w, bias = sd[f"{name}.weight"], sd[f"{name}.bias"]
         w_q, s_w = quant_weight(w, b)
