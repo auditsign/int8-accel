@@ -3,8 +3,8 @@
 Source of truth for where the work stands. Decisions: `DECISIONS.md`. One section per project.
 
 **Active project:** Project 1, runtime-reconfigurable mixed-precision PE (`MIXPREC_PLAN.md`)
-**Current phase:** MP1 (golden model and QAT)
-**Next step:** MP1 (ml/mp/quant_mp.py, qat_mp.py, int_mp.py; QAT for 27 configurations, cached)
+**Current phase:** MP1 committed
+**Next step:** MP2 and MP3 are done in the working tree and are committed next
 **Open issues:** none
 
 ## Project 1: mixed-precision PE (MIXPREC_PLAN.md)
@@ -16,11 +16,11 @@ Regression before every commit from MP2 on: `make regress` (Project B unit, lint
 - [x] acceptance: make check-tools PASS, make regress PASS
 
 ### MP1: Golden model and QAT for all 27 configurations
-- [ ] ml/mp/quant_mp.py, ml/mp/qat_mp.py, ml/mp/int_mp.py (section 2.3)
-- [ ] cross-check: int_mp with cfg (8, 8, 8) == int_ref.run_network on 10,000 images
-- [ ] QAT for 27 configurations, cached -> results/mp_configs.json (accuracy, epochs, weight bytes, m/sh ranges)
-- [ ] self-test: 100,000 random lane vectors per mode vs an independent Python-integer formulation
-- [ ] acceptance: 27/27 recorded, cross-check, self-test
+- [x] ml/mp/quant_mp.py, ml/mp/qat_mp.py, ml/mp/int_mp.py (section 2.3); ml/mp/test_int_mp.py
+- [x] cross-check: int_mp with cfg (8, 8, 8) == int_ref.run_network on 10,000 images; quant_mp.build(8,8,8) == Project B export
+- [x] QAT for 27 configurations, cached in ml/checkpoints/mp/ (committed) -> results/mp_configs.json (accuracy, epochs, weight bytes, m/sh ranges); none collapsed, no configuration needed the extra epochs; `make mp-qat` re-exports from the checkpoints with identical results
+- [x] self-test: 100,000 random lane vectors per mode vs an independent Python-integer formulation (0 mismatches)
+- [x] acceptance: 27/27 recorded, cross-check (identical on 10,000 images), self-test (0 mismatches) -> results/mp_golden.json
 
 ### MP2: PE variants and unit tests
 - [ ] MP_IMPL, rtl/mp/pe_mul_mux.v, rtl/mp/pe_mul_brick.v; PREC registered and broadcast to every PE

@@ -1,0 +1,22 @@
+{
+ "cross_check": {
+  "images": 10000,
+  "identical": true,
+  "build_888_equals_project_b": true
+ },
+ "self_test": {
+  "P8": {
+   "vectors": 100000,
+   "mismatches": 0
+  },
+  "P4": {
+   "vectors": 100000,
+   "mismatches": 0
+  },
+  "P2": {
+   "vectors": 100000,
+   "mismatches": 0
+  }
+ },
+ "pass": true
+}

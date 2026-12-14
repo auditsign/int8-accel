@@ -213,8 +213,12 @@ CFG     ?= 8,8,8
 MP_STUB  = @echo "$@: not implemented yet (MIXPREC_PLAN.md)"; exit 1
 
 .PHONY: mp-qat mp-unit mp-gemm mp-net mp-model-check mp-synth mp-results mp-all
-mp-qat:
-	$(MP_STUB)
+# MP1: QAT for the 27 configurations (cached per configuration in ml/checkpoints/mp/, FORCE=1
+# retrains), integer export to build/mp/export/, results/mp_configs.json; then the golden-model
+# cross-check (int_mp 8/8/8 == int_ref) and the lane self-test -> results/mp_golden.json.
+mp-qat: $(BUILD)/export/mnist_int8.npz
+	@$(PY) ml/mp/qat_mp.py $(if $(filter 1,$(FORCE)),--force 1)
+	@$(PY) ml/mp/test_int_mp.py
 mp-unit:
 	$(MP_STUB)
 mp-gemm:
