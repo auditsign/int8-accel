@@ -30,6 +30,10 @@
 // (kw = ceil(k_steps / 4) words). In Project B it equals DIM_K; it is a single wire so a
 // follow-on project can redefine it in one place.
 //
+// MP_IMPL != 0 (Project 1, MIXPREC_PLAN.md section 2.1): PREC and OUT_PREC are latched at START
+// (run_prec, run_oprec) and broadcast to the array and the output clamp, so they cannot change
+// during a GEMM. With MP_IMPL = 0 both are constant 0 (P8, Project B).
+//
 // PERF_CYCLES counts every non-IDLE cycle of a GEMM. PERF_MAC_ACTIVE adds m_t*n_t per STREAM
 // cycle (the useful MACs, M*N*K in total). PERF_STALLS counts LOAD_PARAMS, TILE_SETUP, DRAIN,
 // NEXT_TILE and DONE cycles: everything except STREAM and FLUSH. All three clear at START.
@@ -39,7 +43,8 @@ module controller #(
     parameter PBW        = 9,
     parameter LANE_W     = (N_ARR > 1) ? $clog2(N_ARR) : 1,
     parameter EN_HWIM2COL = 0,
-    parameter EN_DBUF    = 0
+    parameter EN_DBUF    = 0,
+    parameter MP_IMPL    = 0
 ) (
     input  wire              clk,
     input  wire              rst,
@@ -98,7 +103,14 @@ module controller #(
     // S2 (EN_DBUF): shadow capture, shadow shift, C writer tile start
     output wire              cap,
     output wire              dshift,
-    output wire              cw_clr
+    output wire              cw_clr,
+    // Project 1 (MP_IMPL != 0): MODE fields in, latched copies out
+    /* verilator lint_off UNUSEDSIGNAL */
+    input  wire [1:0]        prec,
+    input  wire [1:0]        out_prec,
+    /* verilator lint_on UNUSEDSIGNAL */
+    output wire [1:0]        run_prec,
+    output wire [1:0]        run_oprec
 );
     localparam [3:0] S_IDLE = 4'd0, S_LOAD = 4'd1, S_SETUP = 4'd2, S_STREAM = 4'd3,
                      S_FLUSH = 4'd4, S_DRAIN = 4'd5, S_NEXT = 4'd6, S_DONE = 4'd7,
@@ -306,6 +318,27 @@ module controller #(
     assign cw_clr    = EN_S2 ? cap : tile_clr;
     assign ppu_relu  = lrelu;
     assign ppu_raw   = lraw;
+
+    // ---------------------------------------------------------------- Project 1 mode latch
+    generate
+        if (MP_IMPL != 0) begin : g_mpcfg
+            reg [1:0] r_prec, r_oprec;
+            always @(posedge clk) begin
+                if (rst) begin
+                    r_prec  <= 2'b00;
+                    r_oprec <= 2'b00;
+                end else if (state == S_IDLE && start) begin
+                    r_prec  <= prec;
+                    r_oprec <= out_prec;
+                end
+            end
+            assign run_prec  = r_prec;
+            assign run_oprec = r_oprec;
+        end else begin : g_nompcfg
+            assign run_prec  = 2'b00;
+            assign run_oprec = 2'b00;
+        end
+    endgenerate
 
     // ---------------------------------------------------------------- performance counters
     always @(posedge clk) begin

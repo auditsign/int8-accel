@@ -21,8 +21,15 @@
 // tile's clr); dshift moves the shadows up one row per cycle while the next tile computes in acc.
 // clr does not touch the shadow: it belongs to the previous tile. With EN_DBUF = 0 the shadow
 // does not exist and sh_out is 0.
+//
+// MP_IMPL (Project 1, MIXPREC_PLAN.md section 2.2; default 0 = NONE = Project B): the multiplier.
+// 0 NONE: pe_mul (signed 8 x 8; prec is ignored). 1 MUX: rtl/mp/pe_mul_mux. 2 BRICK:
+// rtl/mp/pe_mul_brick. MUX and BRICK take prec (P8 / P4 / P2, latched by the controller at START
+// and broadcast) and sum the lane products of one operand byte into the same 16-bit product
+// register; the accumulator is shared by the lanes (they are partial sums of one dot product).
 module pe #(
-    parameter EN_DBUF = 0
+    parameter EN_DBUF = 0,
+    parameter MP_IMPL = 0
 ) (
     input  wire        clk,
     input  wire        rst,
@@ -38,17 +45,26 @@ module pe #(
     input  wire        cap,
     input  wire        dshift,
     input  wire [31:0] sh_in,
+    input  wire [1:0]  prec,        // Project 1 lane mode (unused when MP_IMPL = 0)
     /* verilator lint_on UNUSEDSIGNAL */
     output wire [31:0] sh_out
 );
     wire signed [15:0] p;
     reg  signed [15:0] prod;
 
-    pe_mul u_mul (
-        .a (a_in),
-        .b (b_in),
-        .p (p)
-    );
+    generate
+        if (MP_IMPL == 0) begin : g_mul8
+            pe_mul u_mul (
+                .a (a_in),
+                .b (b_in),
+                .p (p)
+            );
+        end else if (MP_IMPL == 1) begin : g_mux
+            pe_mul_mux u_mul (.a(a_in), .b(b_in), .prec(prec), .p(p));
+        end else begin : g_brick
+            pe_mul_brick u_mul (.a(a_in), .b(b_in), .prec(prec), .p(p));
+        end
+    endgenerate
 
     always @(posedge clk) begin
         if (rst || clr) begin

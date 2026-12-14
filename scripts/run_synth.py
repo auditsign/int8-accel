@@ -36,6 +36,11 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BIN = os.path.join(ROOT, "tools", "oss-cad-suite", "bin")
 BUILD = os.path.join(ROOT, "build", "synth")
 LOGS = os.path.join(ROOT, "results", "synth_logs")
+# Source tree read by Yosys and the working directory of every tool run. Project B's synthesis
+# (this script's main and stretch S4) uses the tagged tree, see use_tag(); Project 1 (MP6) uses the
+# working tree.
+SRC = ROOT
+PB_TAG = "project-b-final"
 SIZES = (4, 8, 16)
 SEEDS = (1, 2, 3, 4, 5)
 ECP5_DSP = 156          # MULT18X18D on the LFE5U-85F
@@ -47,9 +52,33 @@ ENV = dict(os.environ, PATH=BIN + os.pathsep + os.environ.get("PATH", ""))
 PNR_TIMEOUT_S = 3 * 3600   # one nextpnr seed; a router that never converges becomes a seed error
 
 
+def use_tag(tag=PB_TAG):
+    """Synthesise the rtl/ and syn/ of a git tag instead of the working tree.
+
+    Yosys/ABC technology mapping depends on incidental naming in the sources, so any later edit
+    to the RTL (even one that leaves the default-parameter logic unchanged, as Project 1's MP_IMPL
+    does) can move LUT counts and Fmax. Project B's published synthesis numbers therefore come from
+    the tagged sources, extracted into build/pb_tag and read there as rtl/*.v exactly as in Phase 8
+    (verified to reproduce the committed N8 Yosys stat and seed-1 Fmax exactly). DECISIONS.md, MP2.
+    """
+    global SRC
+    dst = os.path.join(ROOT, "build", "pb_tag")
+    rev = subprocess.run(["git", "rev-parse", f"{tag}^{{commit}}"], cwd=ROOT, capture_output=True,
+                         text=True, check=True).stdout.strip()
+    marker = os.path.join(dst, ".tag_commit")
+    if not (os.path.exists(marker) and open(marker).read().strip() == rev):
+        os.makedirs(dst, exist_ok=True)
+        arc = subprocess.run(["git", "archive", tag, "rtl", "syn"], cwd=ROOT, capture_output=True, check=True)
+        subprocess.run(["tar", "-x", "-C", dst], input=arc.stdout, check=True)
+        with open(marker, "w") as f:
+            f.write(rev + "\n")
+    SRC = dst
+    return dst
+
+
 def sh(cmd, log=None, timeout=None):
     try:
-        r = subprocess.run(cmd, cwd=ROOT, env=ENV, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+        r = subprocess.run(cmd, cwd=SRC, env=ENV, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
                            timeout=timeout)
     except subprocess.TimeoutExpired:
         if log:
@@ -64,19 +93,20 @@ def sh(cmd, log=None, timeout=None):
 
 def yosys(template, n, out, opts=""):
     """Run a Yosys template unless its outputs are newer than the script and every source."""
-    srcs = sorted(glob(os.path.join(ROOT, "rtl", "*.v")) + glob(os.path.join(ROOT, "rtl", "*.vh")))
-    rtl = " ".join(os.path.relpath(p, ROOT) for p in srcs if p.endswith(".v"))
-    with open(os.path.join(ROOT, "syn", template)) as f:
+    srcs = sorted(glob(os.path.join(SRC, "rtl", "*.v")) + glob(os.path.join(SRC, "rtl", "*.vh"))
+                  + glob(os.path.join(SRC, "rtl", "mp", "*.v")))
+    rtl = " ".join(os.path.relpath(p, SRC) for p in srcs if p.endswith(".v"))
+    with open(os.path.join(SRC, "syn", template)) as f:
         script = f.read()
     script = (script.replace("@RTL@", rtl).replace("@N_ARR@", str(n)).replace("@OPTS@", opts)
-              .replace("@OUT@", os.path.relpath(out, ROOT)))
+              .replace("@OUT@", os.path.relpath(out, SRC)))
     ys = out + ".ys"
     old = open(ys).read() if os.path.exists(ys) else None
     if old != script:
         with open(ys, "w") as f:
             f.write(script)
     outs = [out + "_stat.txt", out + "_yosys.log"] + ([out + ".json"] if "-json" in script else [])
-    ins = srcs + [ys, os.path.join(ROOT, "syn", "accel_wrap.v")]
+    ins = srcs + [ys, os.path.join(SRC, "syn", "accel_wrap.v")]
     if not (all(os.path.exists(o) for o in outs)
             and min(os.path.getmtime(o) for o in outs) > max(os.path.getmtime(i) for i in ins)):
         sh(["yosys", "-q", "-l", out + "_yosys.log", "-s", ys], log=ys)
@@ -138,6 +168,7 @@ def gz(src, dst):
 
 
 def main():
+    use_tag()           # Project B's numbers come from the tagged sources (see use_tag)
     os.makedirs(BUILD, exist_ok=True)
     os.makedirs(LOGS, exist_ok=True)
     with ThreadPoolExecutor(6) as ex:

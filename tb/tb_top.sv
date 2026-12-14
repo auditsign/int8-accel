@@ -8,7 +8,8 @@ module tb_top #(
     parameter PPU_STAGES  = 3,
     parameter EN_HWIM2COL = 0,    // stretch goal S1 (default off = Project B)
     parameter EN_DBUF     = 0,    // stretch goal S2 (default off)
-    parameter DATAFLOW    = 0     // stretch goal S4 (0 = output-stationary)
+    parameter DATAFLOW    = 0,    // stretch goal S4 (0 = output-stationary)
+    parameter MP_IMPL     = 0     // Project 1 PE multiplier (0 NONE = Project B, 1 MUX, 2 BRICK)
 ) ();
     reg         clk = 1'b0;
     reg         rst = 1'b1;
@@ -21,7 +22,7 @@ module tb_top #(
     wire        irq_done;
 
     accel_top #(.N_ARR(N_ARR), .PPU_STAGES(PPU_STAGES), .EN_HWIM2COL(EN_HWIM2COL),
-                .EN_DBUF(EN_DBUF), .DATAFLOW(DATAFLOW)) dut (
+                .EN_DBUF(EN_DBUF), .DATAFLOW(DATAFLOW), .MP_IMPL(MP_IMPL)) dut (
         .clk(clk), .rst(rst), .bus_addr(bus_addr), .bus_wdata(bus_wdata), .bus_we(bus_we),
         .bus_re(bus_re), .bus_rdata(bus_rdata), .bus_rvalid(bus_rvalid), .irq_done(irq_done)
     );

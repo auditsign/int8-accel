@@ -55,7 +55,7 @@ ablate: $(BUILD)/export/mnist_int8.npz
 	@$(PY) ml/ablate.py --force $(FORCE)
 
 # ------------------------------------------------------------------ RTL
-RTL := $(sort $(wildcard rtl/*.v))
+RTL := $(sort $(wildcard rtl/*.v) $(wildcard rtl/mp/*.v))
 IVERILOG := iverilog -g2012 -Wall -Wno-timescale -Irtl
 VLINT := verilator --lint-only -Wall -Irtl $(RTL)
 
@@ -219,8 +219,26 @@ MP_STUB  = @echo "$@: not implemented yet (MIXPREC_PLAN.md)"; exit 1
 mp-qat: $(BUILD)/export/mnist_int8.npz
 	@$(PY) ml/mp/qat_mp.py $(if $(filter 1,$(FORCE)),--force 1)
 	@$(PY) ml/mp/test_int_mp.py
+# MP2: exhaustive lane-multiplier tests (Icarus) for MUX (IMPL 1) and BRICK (IMPL 2), checked in
+# Python, plus lint of both multipliers and of accel_top with each variant at N_ARR = 4, 8, 16.
+MP_TB := tb/unit/tb_pe_mul_mp.sv rtl/mp/pe_mul_mux.v rtl/mp/pe_mul_brick.v
 mp-unit:
-	$(MP_STUB)
+	@mkdir -p $(UB) $(BUILD)/lint
+	@$(IVERILOG) -Ptb_pe_mul_mp.IMPL=1 -Ptb_pe_mul_mp.OUTFILE=\"$(UB)/pe_mul_mp_mux.out\" -o $(UB)/tb_pe_mul_mp_mux.vvp $(MP_TB) > $(UB)/mp_build_mux.log 2>&1
+	@vvp -n $(UB)/tb_pe_mul_mp_mux.vvp > $(UB)/tb_pe_mul_mp_mux.log 2>&1
+	@$(IVERILOG) -Ptb_pe_mul_mp.IMPL=2 -Ptb_pe_mul_mp.OUTFILE=\"$(UB)/pe_mul_mp_brick.out\" -o $(UB)/tb_pe_mul_mp_brick.vvp $(MP_TB) > $(UB)/mp_build_brick.log 2>&1
+	@vvp -n $(UB)/tb_pe_mul_mp_brick.vvp > $(UB)/tb_pe_mul_mp_brick.log 2>&1
+	@$(PY) scripts/check_mp_unit.py
+	@fail=0; \
+	for t in pe_mul_mux pe_mul_brick; do \
+	  verilator --lint-only -Wall -Irtl rtl/mp/$$t.v --top-module $$t > $(BUILD)/lint/$$t.log 2>&1 || { echo "  WARN   $$t"; fail=1; }; \
+	done; \
+	for n in 4 8 16; do for m in 1 2; do \
+	  $(VLINT) --top-module accel_top -GN_ARR=$$n -GMP_IMPL=$$m > $(BUILD)/lint/mp.N$$n.M$$m.log 2>&1 \
+	    || { echo "  WARN   accel_top N_ARR=$$n MP_IMPL=$$m"; fail=1; }; \
+	done; done; \
+	if [ $$fail = 0 ]; then echo "mp-unit lint: pe_mul_mux, pe_mul_brick, accel_top MP_IMPL=1,2 x N_ARR=4,8,16 clean -> PASS"; \
+	else echo "mp-unit lint: FAIL"; exit 1; fi
 mp-gemm:
 	$(MP_STUB)
 mp-net:

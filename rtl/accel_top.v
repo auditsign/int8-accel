@@ -27,7 +27,8 @@ module accel_top #(
     parameter EN_HWIM2COL = 0,
     parameter EN_DBUF    = 0,
     parameter DATAFLOW   = 0,
-    parameter ACC_ROWS   = 1024
+    parameter ACC_ROWS   = 1024,
+    parameter MP_IMPL    = 0        // Project 1 PE multiplier: 0 NONE (Project B), 1 MUX, 2 BRICK
 ) (
     input  wire        clk,
     input  wire        rst,
@@ -48,6 +49,14 @@ module accel_top #(
         end
         if (DATAFLOW != 0 && (EN_HWIM2COL != 0 || EN_DBUF != 0)) begin : g_bad_ws
             weight_stationary_needs_EN_HWIM2COL_0_and_EN_DBUF_0 u_stop ();
+        end
+        // Project 1 lanes need the output-stationary engine with host im2col: S1's hardware
+        // im2col reads one channel per byte, and the S4 engine has its own PE.
+        if (MP_IMPL < 0 || MP_IMPL > 2) begin : g_bad_mp
+            unsupported_MP_IMPL_must_be_0_1_or_2 u_stop ();
+        end
+        if (MP_IMPL != 0 && (DATAFLOW != 0 || EN_HWIM2COL != 0)) begin : g_bad_mp_mix
+            mixed_precision_needs_DATAFLOW_0_and_EN_HWIM2COL_0 u_stop ();
         end
     endgenerate
 
@@ -87,9 +96,10 @@ module accel_top #(
     wire [1:0]  im_cfg;                    // S1: used by the output-stationary engine only
     wire [15:0] im_abase, im_cw, im_ow, im_rowj, im_krw, im_krj;
     wire [15:0] pl_dst, pl_ph, pl_pw, pl_pstep, pl_rstep, pl_down;   // used by pool_unit (S1)
+    wire [1:0]  mode_prec, mode_oprec;     // Project 1 MODE fields (output-stationary engine only)
     /* verilator lint_on UNUSEDSIGNAL */
 
-    regs #(.N_ARR(N_ARR), .EN_HWIM2COL(EN_HWIM2COL)) u_regs (
+    regs #(.N_ARR(N_ARR), .EN_HWIM2COL(EN_HWIM2COL), .MP_IMPL(MP_IMPL)) u_regs (
         .clk(clk), .rst(rst),
         .wr(bus_we && is_reg), .rd(bus_re && is_reg), .addr(bus_addr[7:0]),
         .wdata(bus_wdata), .rdata(reg_rdata),
@@ -100,7 +110,8 @@ module accel_top #(
         .relu(relu), .raw(raw), .irq_done(irq_done),
         .im_cfg(im_cfg), .im_abase(im_abase), .im_cw(im_cw), .im_ow(im_ow), .im_rowj(im_rowj),
         .im_krw(im_krw), .im_krj(im_krj), .pl_dst(pl_dst), .pl_ph(pl_ph), .pl_pw(pl_pw),
-        .pl_pstep(pl_pstep), .pl_rstep(pl_rstep), .pl_down(pl_down)
+        .pl_pstep(pl_pstep), .pl_rstep(pl_rstep), .pl_down(pl_down),
+        .prec(mode_prec), .out_prec(mode_oprec)
     );
 
     assign bus_rdata = rd_is_reg ? reg_rdata : buf_rdata;
@@ -187,9 +198,13 @@ module accel_top #(
             wire [7:0]        m_t, wk_idx;
             wire              im_on, wk_rst, wk_step;
             wire [N_ARR*8-1:0] a_row;
+            wire [1:0]        run_prec;     // Project 1: latched at START, broadcast to every PE
+            /* verilator lint_off UNUSEDSIGNAL */
+            wire [1:0]        run_oprec;    // Project 1: output clamp ceiling (MP3)
+            /* verilator lint_on UNUSEDSIGNAL */
 
             controller #(.N_ARR(N_ARR), .PPU_STAGES(PPU_STAGES), .PBW(PBW),
-                         .EN_HWIM2COL(EN_HWIM2COL), .EN_DBUF(EN_DBUF)) u_ctrl (
+                         .EN_HWIM2COL(EN_HWIM2COL), .EN_DBUF(EN_DBUF), .MP_IMPL(MP_IMPL)) u_ctrl (
                 .clk(clk), .rst(erst), .start(start),
                 .dim_m(dim_m), .dim_n(dim_n), .dim_k(dim_k),
                 .a_base(a_base), .b_base(b_base), .c_base(c_base), .p_base(p_base),
@@ -203,7 +218,8 @@ module accel_top #(
                 .c_tptr(c_tptr), .c_stride(c_stride),
                 .im_en(im_cfg[0]), .pool_en(im_cfg[1]), .pool_done(pool_done), .im_on(im_on),
                 .wk_rst(wk_rst), .wk_step(wk_step), .wk_idx(wk_idx), .pool_start(pool_start),
-                .cap(cap), .dshift(dshift), .cw_clr(cw_clr)
+                .cap(cap), .dshift(dshift), .cw_clr(cw_clr),
+                .prec(mode_prec), .out_prec(mode_oprec), .run_prec(run_prec), .run_oprec(run_oprec)
             );
 
             feed_a #(.N_ARR(N_ARR), .ABW(ABW), .EN_HWIM2COL(EN_HWIM2COL)) u_fa (
@@ -214,9 +230,10 @@ module accel_top #(
                 .im_krw(im_krw), .im_krj(im_krj), .wk_rst(wk_rst), .wk_step(wk_step), .wk_idx(wk_idx)
             );
 
-            systolic_array #(.N_ARR(N_ARR), .EN_DBUF(EN_DBUF)) u_arr (
+            systolic_array #(.N_ARR(N_ARR), .EN_DBUF(EN_DBUF), .MP_IMPL(MP_IMPL)) u_arr (
                 .clk(clk), .rst(erst), .clr(tile_clr), .shift(arr_shift),
-                .a_left(a_row), .b_top(b_vec), .acc_top(acc_top), .cap(cap), .dshift(dshift)
+                .a_left(a_row), .b_top(b_vec), .acc_top(acc_top), .cap(cap), .dshift(dshift),
+                .prec(run_prec)
             );
             assign fb_clr = tile_clr;
         end else begin : g_ws

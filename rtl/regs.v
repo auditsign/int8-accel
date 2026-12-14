@@ -9,11 +9,15 @@
 //         they read as 0 and writes to them are ignored.
 // DIM_*, *_BASE hold 16 bits (the buffers need at most 14); the upper bits read as 0.
 // Reads return data one cycle after rd.
+// MP_IMPL != 0 (Project 1, MIXPREC_PLAN.md section 2.1): MODE[3:2] = PREC (lane mode) and
+// MODE[5:4] = OUT_PREC (ReLU clamp ceiling of the output) are implemented; bits 7..6 (Project 3)
+// still read 0. With MP_IMPL = 0 the MODE register is Project B's (bits 7..2 read 0).
 // S1 (EN_HWIM2COL = 1): IM_* and PL_* registers at 0x40-0x70 (16 bits, IM_CFG 2 bits). With
 // EN_HWIM2COL = 0 they do not exist: those offsets read 0 and writes are ignored.
 module regs #(
     parameter N_ARR       = 8,
-    parameter EN_HWIM2COL = 0
+    parameter EN_HWIM2COL = 0,
+    parameter MP_IMPL     = 0
 ) (
     input  wire        clk,
     input  wire        rst,
@@ -41,13 +45,16 @@ module regs #(
     output wire        relu,
     output wire        raw,
     output wire        irq_done,
+    output wire [1:0]  prec,         // Project 1: MODE[3:2] (0 when MP_IMPL = 0)
+    output wire [1:0]  out_prec,     // Project 1: MODE[5:4] (0 when MP_IMPL = 0)
     output wire [1:0]  im_cfg,
     output wire [15:0] im_abase, im_cw, im_ow, im_rowj, im_krw, im_krj,
     output wire [15:0] pl_dst, pl_ph, pl_pw, pl_pstep, pl_rstep, pl_down
 );
     localparam [31:0] ID = `ID_PREFIX | N_ARR;
 
-    reg [`MODE_IMPL_BITS-1:0] mode;
+    localparam MODE_W = (MP_IMPL != 0) ? 6 : `MODE_IMPL_BITS;
+    reg [MODE_W-1:0] mode;
     reg                       done;
 
     assign relu     = mode[`MODE_RELU];
@@ -58,7 +65,7 @@ module regs #(
         if (rst) begin
             dim_m <= 16'd0; dim_n <= 16'd0; dim_k <= 16'd0;
             a_base <= 16'd0; b_base <= 16'd0; c_base <= 16'd0; p_base <= 16'd0;
-            mode <= {`MODE_IMPL_BITS{1'b0}};
+            mode <= {MODE_W{1'b0}};
             start <= 1'b0; soft_rst <= 1'b0; done <= 1'b0;
         end else begin
             start    <= wr && addr == `REG_CTRL && wdata[0] && !busy;
@@ -72,7 +79,7 @@ module regs #(
                     `REG_B_BASE: b_base <= wdata[15:0];
                     `REG_C_BASE: c_base <= wdata[15:0];
                     `REG_P_BASE: p_base <= wdata[15:0];
-                    `REG_MODE:   mode   <= wdata[`MODE_IMPL_BITS-1:0];
+                    `REG_MODE:   mode   <= wdata[MODE_W-1:0];
                     default: ;
                 endcase
             end
@@ -85,6 +92,17 @@ module regs #(
                 done <= 1'b0;
         end
     end
+
+    // ---------------------------------------------------------------- Project 1 MODE fields
+    generate
+        if (MP_IMPL != 0) begin : g_mpmode
+            assign prec     = mode[3:2];
+            assign out_prec = mode[5:4];
+        end else begin : g_nompmode
+            assign prec     = 2'b00;
+            assign out_prec = 2'b00;
+        end
+    endgenerate
 
     // ---------------------------------------------------------------- S1 registers
     wire [31:0] s1_rdata;
@@ -163,7 +181,7 @@ module regs #(
                 `REG_B_BASE:      rdata <= {16'd0, b_base};
                 `REG_C_BASE:      rdata <= {16'd0, c_base};
                 `REG_P_BASE:      rdata <= {16'd0, p_base};
-                `REG_MODE:        rdata <= {{(32-`MODE_IMPL_BITS){1'b0}}, mode};
+                `REG_MODE:        rdata <= {{(32-MODE_W){1'b0}}, mode};
                 `REG_PERF_CYCLES: rdata <= perf_cycles;
                 `REG_PERF_MAC:    rdata <= perf_mac;
                 `REG_PERF_STALLS: rdata <= perf_stalls;

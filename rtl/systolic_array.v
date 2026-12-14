@@ -14,7 +14,8 @@
 //   - clr zeroes every PE register and the skew registers (tile isolation).
 module systolic_array #(
     parameter N_ARR   = 8,
-    parameter EN_DBUF = 0
+    parameter EN_DBUF = 0,
+    parameter MP_IMPL = 0       // Project 1 multiplier (0 NONE = Project B, 1 MUX, 2 BRICK)
 ) (
     input  wire                 clk,
     input  wire                 rst,
@@ -27,7 +28,9 @@ module systolic_array #(
     // acc_top is then the shadow chain's top row, so the PPU reads the previous tile's results
     // while the accumulators compute the next tile.
     input  wire                 cap,
-    input  wire                 dshift
+    input  wire                 dshift,
+    // Project 1: lane mode, a register in the controller broadcast to every PE (constant for a GEMM)
+    input  wire [1:0]           prec
 );
     localparam W = N_ARR + 1;   // nets per row/column include one past the last PE
 
@@ -76,7 +79,7 @@ module systolic_array #(
         for (i = 0; i < N_ARR; i = i + 1) begin : g_row
             assign a_h[(i*W)*8 +: 8] = a_left[i*8 +: 8];
             for (j = 0; j < N_ARR; j = j + 1) begin : g_col
-                pe #(.EN_DBUF(EN_DBUF)) u_pe (
+                pe #(.EN_DBUF(EN_DBUF), .MP_IMPL(MP_IMPL)) u_pe (
                     .clk    (clk),
                     .rst    (rst),
                     .clr    (clr),
@@ -90,7 +93,8 @@ module systolic_array #(
                     .cap    (cap),
                     .dshift (dshift),
                     .sh_in  (sh_v[((i+1)*N_ARR + j)*32 +: 32]),
-                    .sh_out (sh_v[(i*N_ARR + j)*32 +: 32])
+                    .sh_out (sh_v[(i*N_ARR + j)*32 +: 32]),
+                    .prec   (prec)
                 );
             end
         end

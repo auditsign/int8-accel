@@ -3,8 +3,8 @@
 Source of truth for where the work stands. Decisions: `DECISIONS.md`. One section per project.
 
 **Active project:** Project 1, runtime-reconfigurable mixed-precision PE (`MIXPREC_PLAN.md`)
-**Current phase:** MP1 committed
-**Next step:** MP2 and MP3 are done in the working tree and are committed next
+**Current phase:** MP2 committed
+**Next step:** MP3 is done in the working tree and is committed next
 **Open issues:** none
 
 ## Project 1: mixed-precision PE (MIXPREC_PLAN.md)
@@ -23,9 +23,10 @@ Regression before every commit from MP2 on: `make regress` (Project B unit, lint
 - [x] acceptance: 27/27 recorded, cross-check (identical on 10,000 images), self-test (0 mismatches) -> results/mp_golden.json
 
 ### MP2: PE variants and unit tests
-- [ ] MP_IMPL, rtl/mp/pe_mul_mux.v, rtl/mp/pe_mul_brick.v; PREC registered and broadcast to every PE
-- [ ] tb/unit/tb_pe_mul_mp.sv exhaustive (P8, P4, P2: 65,536 each) for both variants; lint both
-- [ ] acceptance: make mp-unit (MUX and BRICK), make regress
+- [x] MP_IMPL, rtl/mp/pe_mul_mux.v, rtl/mp/pe_mul_brick.v; PREC registered and broadcast to every PE
+- [x] tb/unit/tb_pe_mul_mp.sv exhaustive (P8, P4, P2: 65,536 each) for both variants; lint both
+- [x] acceptance: make mp-unit (MUX and BRICK: 0 mismatches in every mode; lint clean incl. accel_top MP_IMPL=1,2 x N=4,8,16), make regress (identical to Project B)
+- [x] Project B synthesis now reads the project-b-final sources (scripts/run_synth.py use_tag; Yosys naming sensitivity, DECISIONS MP2); verified: N8 Yosys stat and nextpnr seed-1 Fmax/LUT4 identical to the committed run
 
 ### MP3: Controller, registers and random GEMMs
 - [ ] PREC, OUT_PREC in regs.v; k_steps in the controller; STATUS.ERR for PREC = 11

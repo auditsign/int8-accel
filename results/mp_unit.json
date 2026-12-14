@@ -1,0 +1,35 @@
+{
+ "variants": {
+  "MUX": {
+   "pairs_per_mode": 65536,
+   "P8": {
+    "mismatches": 0
+   },
+   "P4": {
+    "mismatches": 0
+   },
+   "P2": {
+    "mismatches": 0
+   },
+   "reserved_11": {
+    "mismatches": 0
+   }
+  },
+  "BRICK": {
+   "pairs_per_mode": 65536,
+   "P8": {
+    "mismatches": 0
+   },
+   "P4": {
+    "mismatches": 0
+   },
+   "P2": {
+    "mismatches": 0
+   },
+   "reserved_11": {
+    "mismatches": 0
+   }
+  }
+ },
+ "pass": true
+}

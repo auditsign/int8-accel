@@ -88,6 +88,7 @@ def net_check(n=8, images=20):
 
 
 def synth(n=8):
+    run_synth.use_tag()     # Project B stretch result: synthesised from the project-b-final sources
     out = os.path.join(run_synth.BUILD, f"ecp5_N{n}_ws")
     os.makedirs(run_synth.BUILD, exist_ok=True)
     cells = run_synth.yosys("ecp5_ws.ys", n, out)
