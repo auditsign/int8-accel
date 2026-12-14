@@ -1,4 +1,5 @@
-# Project B: INT8 systolic-array CNN accelerator; Project 1: mixed-precision PE (MIXPREC_PLAN.md).
+# Project B: INT8 systolic-array CNN accelerator; Project 1: mixed-precision PE (MIXPREC_PLAN.md);
+# Project 3: approximate multipliers (APPROX_PLAN.md).
 # Every step of the flow is a target here (see PROJECT_B_PLAN.md section 5).
 
 export PATH := $(CURDIR)/tools/oss-cad-suite/bin:$(PATH)
@@ -21,6 +22,7 @@ BUILD := build
 help:
 	@echo "targets: check-tools train quant lint unit gemm net model-check sweep ablate synth waves results all clean"
 	@echo "project 1: mp-qat mp-unit mp-gemm mp-net mp-model-check mp-synth mp-results mp-all"
+	@echo "project 3: ax-errors ax-unit ax-train ax-gemm ax-net ax-rc-search ax-synth ax-results ax-all"
 
 # ------------------------------------------------------------------ tools
 check-tools:
@@ -202,7 +204,8 @@ stretch-s5:
 # results/regress_log.jsonl, which is committed and only ever appended to (scripts/regress_record.py).
 # REGRESS_OUT=<file> also writes the full record there (Project 1: results/mp_regress.json); an
 # existing file is not replaced unless FORCE=1. Steps after a failure are skipped and recorded as not run.
-# The regression always runs Project B's defaults: MP_IMPL other than NONE is refused, not ignored.
+# The regression always runs Project B's defaults: MP_IMPL other than NONE and AXM other than EXACT
+# are refused, not ignored.
 # Under `make -n` GNU make still executes lines that contain $(MAKE), so the run line checks
 # DRY_RUN itself; otherwise a dry run would execute steps and append a record.
 REGRESS_OUT ?=
@@ -213,6 +216,7 @@ MF_W1   = $(word 1,$(MAKEFLAGS))
 DRY_RUN = $(if $(or $(findstring =,$(MF_W1)),$(filter --%,$(MF_W1))),,$(findstring n,$(MF_W1)))
 regress: $(BUILD)/export/mnist_int8.npz
 	@[ "$(MP_IMPL)" = NONE ] || { echo "regress: runs Project B's defaults only (MP_IMPL=NONE, not $(MP_IMPL))"; exit 1; }
+	@[ "$(AXM)" = EXACT ] || { echo "regress: runs Project B's defaults only (AXM=EXACT, not $(AXM))"; exit 1; }
 	@$(if $(DRY_RUN),echo "regress: dry run: nothing is run or recorded"; exit 0;) \
 	t0=$$(date +%s); st=PASS; failed=none; \
 	$(MAKE) --no-print-directory unit || { st=FAIL; failed=unit; }; \
@@ -321,6 +325,33 @@ mp-results:
 	@$(PY) scripts/mp_results.py
 	@$(PY) scripts/make_results.py
 mp-all: mp-qat mp-unit mp-gemm mp-net mp-model-check mp-synth mp-stretch mp-results
+
+# ------------------------------------------------------------------ Project 3: approximate multipliers
+# APPROX_PLAN.md section 4. AXM selects the PE multiplier: EXACT (Project B, default), TRUNC4,
+# TRUNC6, TRUNC8, MITCHELL, DRUM3, DRUM4, DRUM5 or DRUM_RC. Stubs exit 1 until their phase
+# implements them, so a stub never looks like a pass.
+AXM     ?= EXACT
+AX_STUB  = @echo "$@: not implemented yet (APPROX_PLAN.md)"; exit 1
+
+.PHONY: ax-errors ax-unit ax-train ax-gemm ax-net ax-rc-search ax-synth ax-results ax-all
+ax-errors:
+	$(AX_STUB)
+ax-unit:
+	$(AX_STUB)
+ax-train:
+	$(AX_STUB)
+ax-gemm:
+	$(AX_STUB)
+ax-net:
+	$(AX_STUB)
+ax-rc-search:
+	$(AX_STUB)
+ax-synth:
+	$(AX_STUB)
+ax-results:
+	$(AX_STUB)
+ax-all:
+	$(AX_STUB)
 
 # ------------------------------------------------------------------ everything
 # Full verification over the three array sizes (plan acceptance counts).

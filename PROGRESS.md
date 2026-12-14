@@ -2,10 +2,62 @@
 
 Source of truth for where the work stands. Decisions: `DECISIONS.md`. One section per project.
 
-**Active project:** Project 1, runtime-reconfigurable mixed-precision PE (`MIXPREC_PLAN.md`)
-**Current phase:** Project 1 complete (tag project-1-final). MP8 stretch goals S1, S2, S3 all done. Post-tag close-out of Projects B and 1 done (see the end of the Project 1 section)
-**Next step:** none for Project 1. Push with `git push` and `git push --tags` (owner). Next project: Project 3 (APPROX_PLAN.md)
+**Active project:** Project 3, approximate multipliers with error-aware retraining (`APPROX_PLAN.md`)
+**Current phase:** AX1 (Python models of the cores, error characterisation)
+**Next step:** ml/ax/cores.py, docs/ax/cores.md, self-tests, results/ax_errors.json
 **Open issues:** none
+
+## Project 3: approximate multipliers (APPROX_PLAN.md)
+
+Regression before every commit from AX2 on: `make regress` (Project B unit, lint, gemm COUNT=50 for N = 4, 8, 16, net N_ARR=8 IMAGES=20) with AXM=EXACT (and MP_IMPL=NONE), results and cycle counts identical to Project B's committed results; plus `make mp-unit` (Project 1 is complete).
+
+### AX0: Start
+- [x] project-b-final exists (also project-1-final); AX0-AX9 checklist; stub ax-* Makefile targets (exit 1 until implemented); `make regress` refuses AXM other than EXACT
+- [x] acceptance: make regress PASS (identical to committed results, results/regress_log.jsonl)
+
+### AX1: Python models and error characterisation
+- [ ] ml/ax/cores.py (section 2.2), docs/ax/cores.md (fixed-point steps, hand-worked examples)
+- [ ] self-test: every table vs an independent per-pair implementation; hand-worked examples
+- [ ] error metrics (MED, MRED, NMED, max |error|, bias, error rate): exhaustive over 65,536 signed pairs and weighted by the MNIST operand histogram (Project B network, 1,000 training images)
+- [ ] acceptance: self-tests pass, results/ax_errors.json covers every multiplier
+
+### AX2: RTL multipliers and exhaustive unit tests
+- [ ] rtl/ax/mul_trunc.v, mul_mitchell.v, mul_drum.v, mul_drum_rc.v, sign-magnitude wrapper; AXM in pe_mul.v; AXK in regs.v (MODE[7:6]), latched at START
+- [ ] tb/unit/tb_pe_mul_ax.sv: every variant vs its exported table on 65,536 pairs, DRUM_RC at 4 k settings; lint every variant
+- [ ] acceptance: make ax-unit, make regress
+
+### AX3: Accuracy before and after fine-tuning
+- [ ] ml/ax/int_ax.py; EXACT cross-check vs int_ref on 10,000 images
+- [ ] golden accuracy per multiplier with Project B's parameters; error-aware fine-tuning (ml/ax/finetune.py); re-measure
+- [ ] acceptance: cross-check passes; results/ax_accuracy.json before and after for every multiplier
+
+### AX4: RTL GEMMs and full network
+- [ ] host/driver.py axm/axk; scripts/gen_gemm_tests.py golden tables
+- [ ] 200 random GEMMs per multiplier at N_ARR = 8; 50 at N = 4 and 16 for DRUM4 and DRUM_RC
+- [ ] full network, 100 images per multiplier with its fine-tuned parameters, layer by layer vs int_ax
+- [ ] acceptance: everything bit-exact
+
+### AX5: Per-layer configuration with DRUM_RC
+- [ ] 64-configuration search (1 epoch each, cached) -> results/ax_rc_search.json
+- [ ] RTL check of the best 3 configurations, 100 images each, AXK per layer
+- [ ] acceptance: 64/64 recorded, 300/300 inferences bit-exact
+
+### AX6: Synthesis
+- [ ] PE alone (syn/pe_wrap.v) for all 9 multipliers, synth_ecp5 -nodsp, nextpnr seeds 1-5
+- [ ] accelerator N_ARR = 8: EXACT, DRUM4, DRUM_RC with -nodsp; EXACT with DSPs -> results/ax_synth.json
+- [ ] acceptance: every cell has a value or a documented reason
+
+### AX7: Plots, README and results
+- [ ] docs/ax/pareto.png, docs/ax/rc_search.png; README section; RESULTS.md section with 3 resume bullets; make results extended
+- [ ] acceptance: make results runs, every number traces to results/ax_*.json
+
+### AX8: Stretch goals (3 h each, skip any that fails twice)
+- [ ] S1 layer sensitivity map (docs/ax/sensitivity.png)
+- [ ] S2 approximate accumulation (LOA)
+- [ ] S3 CIFAR-10 (Project B S3 exists)
+
+### AX9: Final
+- [ ] make clean && make all; PROGRESS complete; commit `ax phase 9: final`; tag project-3-final
 
 ## Project 1: mixed-precision PE (MIXPREC_PLAN.md)
 
