@@ -1,0 +1,379 @@
+{
+ "device": "Lattice LFE5U-85F, CABGA381, speed grade 6",
+ "fmax_label": "nextpnr post-route estimate (Lattice ECP5-85F, speed grade 6), median of 5 seeds, --freq 100 target",
+ "lut4_definition": "nextpnr TRELLIS_COMB used (LUT4s, including those in CCU2C carry cells)",
+ "source": "working-tree RTL (Project 1); Project B's published synthesis numbers come from the project-b-final sources (results/synth.json)",
+ "pe": {
+  "NONE": {
+   "dsp": {
+    "placed": true,
+    "seeds_placed": 5,
+    "lut4": 69,
+    "flip_flops": 115,
+    "mult18x18d": 1,
+    "ebr": 0,
+    "utilisation_same_all_seeds": true,
+    "fmax_mhz_per_seed": {
+     "1": 141.4827423095703,
+     "2": 138.61935424804688,
+     "3": 140.03640747070312,
+     "4": 121.9066162109375,
+     "5": 130.53126525878906
+    },
+    "fmax_mhz_median": 138.61935424804688,
+    "fmax_mhz_best": 141.4827423095703,
+    "fmax_mhz_worst": 121.9066162109375,
+    "critical_path_seed1": {
+     "from": "u_pe.g_mul8.u_mul.a_TRELLIS_FF_Q_4",
+     "to": "u_pe.prod_TRELLIS_FF_Q_2",
+     "delay_ns": 7.067999958992004
+    },
+    "yosys_cells": {
+     "$scopeinfo": 2,
+     "CCU2C": 16,
+     "LUT4": 33,
+     "MULT18X18D": 1,
+     "TRELLIS_FF": 115
+    },
+    "dsp_fallback": null,
+    "seed_errors": {},
+    "lut4_vs_none": 1.0,
+    "fmax_vs_none": 1.0
+   },
+   "nodsp": {
+    "placed": true,
+    "seeds_placed": 5,
+    "lut4": 374,
+    "flip_flops": 115,
+    "mult18x18d": 0,
+    "ebr": 0,
+    "utilisation_same_all_seeds": true,
+    "fmax_mhz_per_seed": {
+     "1": 115.40680694580078,
+     "2": 118.962646484375,
+     "3": 115.22064971923828,
+     "4": 114.8237533569336,
+     "5": 113.72682189941406
+    },
+    "fmax_mhz_median": 115.22064971923828,
+    "fmax_mhz_best": 118.962646484375,
+    "fmax_mhz_worst": 113.72682189941406,
+    "critical_path_seed1": {
+     "from": "u_pe.g_mul8.u_mul.a_TRELLIS_FF_Q_7",
+     "to": "u_pe.prod_TRELLIS_FF_Q_15",
+     "delay_ns": 8.665000081062317
+    },
+    "yosys_cells": {
+     "$scopeinfo": 2,
+     "CCU2C": 24,
+     "L6MUX21": 48,
+     "LUT4": 318,
+     "PFUMX": 99,
+     "TRELLIS_FF": 115
+    },
+    "dsp_fallback": null,
+    "seed_errors": {},
+    "lut4_vs_none": 1.0,
+    "fmax_vs_none": 1.0
+   }
+  },
+  "MUX": {
+   "dsp": {
+    "placed": true,
+    "seeds_placed": 5,
+    "lut4": 167,
+    "flip_flops": 117,
+    "mult18x18d": 6,
+    "ebr": 0,
+    "utilisation_same_all_seeds": true,
+    "fmax_mhz_per_seed": {
+     "1": 79.73845672607422,
+     "2": 77.54342651367188,
+     "3": 80.25682067871094,
+     "4": 80.80155181884766,
+     "5": 75.580078125
+    },
+    "fmax_mhz_median": 79.73845672607422,
+    "fmax_mhz_best": 80.80155181884766,
+    "fmax_mhz_worst": 75.580078125,
+    "critical_path_seed1": {
+     "from": "u_pe.genblk1.g_mux.u_mul.b_TRELLIS_FF_Q_4",
+     "to": "u_pe.prod_TRELLIS_FF_Q_13",
+     "delay_ns": 12.541000038385391
+    },
+    "yosys_cells": {
+     "$scopeinfo": 2,
+     "CCU2C": 24,
+     "L6MUX21": 5,
+     "LUT4": 107,
+     "MULT18X18D": 6,
+     "PFUMX": 15,
+     "TRELLIS_FF": 117
+    },
+    "dsp_fallback": null,
+    "seed_errors": {},
+    "lut4_vs_none": 2.420289855072464,
+    "fmax_vs_none": 0.5752332144282639
+   },
+   "nodsp": {
+    "placed": true,
+    "seeds_placed": 5,
+    "lut4": 526,
+    "flip_flops": 117,
+    "mult18x18d": 0,
+    "ebr": 0,
+    "utilisation_same_all_seeds": true,
+    "fmax_mhz_per_seed": {
+     "1": 82.7883071899414,
+     "2": 74.70491790771484,
+     "3": 74.21701049804688,
+     "4": 78.58545684814453,
+     "5": 74.54898071289062
+    },
+    "fmax_mhz_median": 74.70491790771484,
+    "fmax_mhz_best": 82.7883071899414,
+    "fmax_mhz_worst": 74.21701049804688,
+    "critical_path_seed1": {
+     "from": "u_pe.genblk1.g_mux.u_mul.a_TRELLIS_FF_Q_4",
+     "to": "u_pe.prod_TRELLIS_FF_Q_11",
+     "delay_ns": 12.07899995148182
+    },
+    "yosys_cells": {
+     "$scopeinfo": 2,
+     "CCU2C": 32,
+     "L6MUX21": 48,
+     "LUT4": 446,
+     "PFUMX": 120,
+     "TRELLIS_FF": 117
+    },
+    "dsp_fallback": null,
+    "seed_errors": {},
+    "lut4_vs_none": 1.4064171122994653,
+    "fmax_vs_none": 0.6483639702583749
+   }
+  },
+  "BRICK": {
+   "dsp": {
+    "placed": true,
+    "seeds_placed": 5,
+    "lut4": 583,
+    "flip_flops": 117,
+    "mult18x18d": 16,
+    "ebr": 0,
+    "utilisation_same_all_seeds": true,
+    "fmax_mhz_per_seed": {
+     "1": 50.218448638916016,
+     "2": 46.70060348510742,
+     "3": 50.32459259033203,
+     "4": 46.85376739501953,
+     "5": 52.606658935546875
+    },
+    "fmax_mhz_median": 50.218448638916016,
+    "fmax_mhz_best": 52.606658935546875,
+    "fmax_mhz_worst": 46.70060348510742,
+    "critical_path_seed1": {
+     "from": "u_pe.genblk1.g_brick.u_mul.bx_TRELLIS_FF_Q_4",
+     "to": "u_pe.prod_TRELLIS_FF_Q_11",
+     "delay_ns": 19.91300008445978
+    },
+    "yosys_cells": {
+     "$scopeinfo": 2,
+     "CCU2C": 40,
+     "L6MUX21": 49,
+     "LUT4": 479,
+     "MULT18X18D": 16,
+     "PFUMX": 137,
+     "TRELLIS_FF": 117
+    },
+    "dsp_fallback": null,
+    "seed_errors": {},
+    "lut4_vs_none": 8.44927536231884,
+    "fmax_vs_none": 0.3622758806757577
+   },
+   "nodsp": {
+    "placed": true,
+    "seeds_placed": 5,
+    "lut4": 799,
+    "flip_flops": 117,
+    "mult18x18d": 0,
+    "ebr": 0,
+    "utilisation_same_all_seeds": true,
+    "fmax_mhz_per_seed": {
+     "1": 69.43479919433594,
+     "2": 66.97026824951172,
+     "3": 69.74473571777344,
+     "4": 65.38084411621094,
+     "5": 71.59733581542969
+    },
+    "fmax_mhz_median": 69.43479919433594,
+    "fmax_mhz_best": 71.59733581542969,
+    "fmax_mhz_worst": 65.38084411621094,
+    "critical_path_seed1": {
+     "from": "u_pe.prec_TRELLIS_FF_Q",
+     "to": "u_pe.prod_TRELLIS_FF_Q",
+     "delay_ns": 14.402000084519386
+    },
+    "yosys_cells": {
+     "$scopeinfo": 2,
+     "CCU2C": 85,
+     "L6MUX21": 43,
+     "LUT4": 541,
+     "PFUMX": 142,
+     "TRELLIS_FF": 117
+    },
+    "dsp_fallback": null,
+    "seed_errors": {},
+    "lut4_vs_none": 2.1363636363636362,
+    "fmax_vs_none": 0.6026246108100402
+   }
+  }
+ },
+ "accelerator": {
+  "NONE": {
+   "n_arr": 8,
+   "placed": true,
+   "seeds_placed": 5,
+   "lut4": 13249,
+   "flip_flops": 7104,
+   "mult18x18d": 85,
+   "ebr": 25,
+   "utilisation_same_all_seeds": true,
+   "fmax_mhz_per_seed": {
+    "1": 68.10597229003906,
+    "2": 70.2493896484375,
+    "3": 66.3305892944336,
+    "4": 68.02721405029297,
+    "5": 61.428836822509766
+   },
+   "fmax_mhz_median": 68.02721405029297,
+   "fmax_mhz_best": 70.2493896484375,
+   "fmax_mhz_worst": 61.428836822509766,
+   "critical_path_seed1": {
+    "from": "u_top.u_ppu.g_lane[2].v_in_TRELLIS_FF_Q_42",
+    "to": "u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_14",
+    "delay_ns": 14.683000072836876
+   },
+   "yosys_cells": {
+    "$scopeinfo": 144,
+    "CCU2C": 2218,
+    "DP16KD": 25,
+    "L6MUX21": 273,
+    "LUT4": 8163,
+    "MULT18X18D": 85,
+    "PFUMX": 1123,
+    "TRELLIS_FF": 7104
+   },
+   "dsp_fallback": null,
+   "seed_errors": {}
+  },
+  "BRICK": {
+   "n_arr": 8,
+   "placed": true,
+   "seeds_placed": 5,
+   "lut4": 66803,
+   "flip_flops": 7113,
+   "mult18x18d": 16,
+   "ebr": 25,
+   "utilisation_same_all_seeds": true,
+   "fmax_mhz_per_seed": {
+    "1": 50.31193542480469,
+    "2": 51.03863525390625,
+    "3": 50.67396545410156,
+    "4": 50.299278259277344,
+    "5": 50.76914978027344
+   },
+   "fmax_mhz_median": 50.67396545410156,
+   "fmax_mhz_best": 51.03863525390625,
+   "fmax_mhz_worst": 50.299278259277344,
+   "critical_path_seed1": {
+    "from": "u_top.g_os.u_arr.g_row[6].g_col[0].u_pe.genblk1.g_brick.u_mul.prec_TRELLIS_FF_Q",
+    "to": "u_top.g_os.u_arr.g_row[1].g_col[7].u_pe.prod_TRELLIS_FF_Q",
+    "delay_ns": 19.875999823212624
+   },
+   "yosys_cells": {
+    "$scopeinfo": 144,
+    "CCU2C": 6742,
+    "DP16KD": 25,
+    "L6MUX21": 5117,
+    "LUT4": 47235,
+    "MULT18X18D": 16,
+    "PFUMX": 13520,
+    "TRELLIS_FF": 7113
+   },
+   "dsp_fallback": "default mapping needs 1045 MULT18X18D, more than the 156 of the LFE5U-85F: resynthesised with syn/ecp5_hybrid.ys (PPU multipliers on DSPs, the PE multipliers in LUTs, Yosys 'booth' pass)",
+   "seed_errors": {},
+   "lut4_vs_none_hybrid": 3.058045319295033,
+   "fmax_vs_none_hybrid": 0.7083206916141065,
+   "fmax_vs_none": 0.7449072575078257
+  },
+  "NONE_hybrid": {
+   "n_arr": 8,
+   "placed": true,
+   "seeds_placed": 5,
+   "lut4": 21845,
+   "flip_flops": 7104,
+   "mult18x18d": 16,
+   "ebr": 25,
+   "utilisation_same_all_seeds": true,
+   "fmax_mhz_per_seed": {
+    "1": 71.5409927368164,
+    "2": 71.7205810546875,
+    "3": 67.07357788085938,
+    "4": 70.32843780517578,
+    "5": 72.85443878173828
+   },
+   "fmax_mhz_median": 71.5409927368164,
+   "fmax_mhz_best": 72.85443878173828,
+   "fmax_mhz_worst": 67.07357788085938,
+   "critical_path_seed1": {
+    "from": "u_top.u_ppu.g_lane[7].s1_TRELLIS_FF_Q_13",
+    "to": "u_top.u_ppu.g_lane[7].sv_TRELLIS_FF_Q",
+    "delay_ns": 13.978000208735466
+   },
+   "yosys_cells": {
+    "$scopeinfo": 144,
+    "CCU2C": 2756,
+    "DP16KD": 25,
+    "L6MUX21": 269,
+    "LUT4": 15411,
+    "MULT18X18D": 16,
+    "PFUMX": 1437,
+    "TRELLIS_FF": 7104
+   },
+   "dsp_fallback": "hybrid flow forced (syn/ecp5_hybrid.ys: PPU multipliers on DSPs, PE multipliers in LUTs) for a like-for-like comparison with BRICK",
+   "seed_errors": {}
+  }
+ },
+ "derived": {
+  "label": "at the median Fmax of the N_ARR = 8 accelerator build; one MAC = 2 operations; accelerator compute only (host im2col, pooling, repacking and bus transfers not included)",
+  "NONE": {
+   "fmax_mhz_median": 68.02721405029297,
+   "peak_gops": {
+    "P8": 8.7074833984375
+   },
+   "inferences_per_s": {
+    "888": 9129.944175317805
+   }
+  },
+  "BRICK": {
+   "fmax_mhz_median": 50.67396545410156,
+   "peak_gops": {
+    "P8": 6.486267578125,
+    "P4": 12.97253515625,
+    "P2": 25.9450703125
+   },
+   "inferences_per_s": {
+    "222": 10985.03478302657,
+    "422": 10594.59867323888,
+    "224": 10528.561282796918,
+    "424": 10169.368945234108,
+    "228": 9720.69162748927,
+    "428": 9413.703409641754,
+    "244": 9403.22238895928,
+    "248": 8753.492045966757,
+    "448": 8503.770004044565,
+    "848": 8044.763526607646
+   }
+  }
+ }
+}

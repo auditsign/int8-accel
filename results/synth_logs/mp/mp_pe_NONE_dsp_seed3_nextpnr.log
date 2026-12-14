@@ -1,0 +1,183 @@
+
+
+Info: Logic utilisation before packing:
+Info:     Total LUT4s:        65/83640     0%
+Info:         logic LUTs:     33/83640     0%
+Info:         carry LUTs:     32/83640     0%
+Info:           RAM LUTs:      0/10455     0%
+Info:          RAMW LUTs:      0/20910     0%
+
+Info:      Total DFFs:       115/83640     0%
+
+Info: Packing IOs..
+Info: Packing constants..
+Info: Packing carries...
+Info: Packing LUTs...
+Info: Packing LUT5-7s...
+Info: Packing FFs...
+Info:     32 FFs paired with LUTs.
+Info: Generating derived timing constraints...
+Info: Promoting globals...
+Info:     promoting clock net clk$TRELLIS_IO_IN to global network
+Info: Checksum: 0x20440052
+
+Info: Device utilisation:
+Info: 	          TRELLIS_IO:     102/    205    49%
+Info: 	                DCCA:       1/     56     1%
+Info: 	              DP16KD:       0/    208     0%
+Info: 	          MULT18X18D:       1/    156     0%
+Info: 	              ALU54B:       0/     78     0%
+Info: 	             EHXPLLL:       0/      4     0%
+Info: 	             EXTREFB:       0/      2     0%
+Info: 	           PCSCLKDIV:       0/      2     0%
+Info: 	             IOLOGIC:       0/    224     0%
+Info: 	            SIOLOGIC:       0/    141     0%
+Info: 	                 GSR:       0/      1     0%
+Info: 	               JTAGG:       0/      1     0%
+Info: 	                OSCG:       0/      1     0%
+Info: 	               SEDGA:       0/      1     0%
+Info: 	                 DTR:       0/      1     0%
+Info: 	             USRMCLK:       0/      1     0%
+Info: 	             CLKDIVF:       0/      4     0%
+Info: 	           ECLKSYNCB:       0/     10     0%
+Info: 	             DLLDELD:       0/      8     0%
+Info: 	              DDRDLL:       0/      4     0%
+Info: 	             DQSBUFM:       0/     14     0%
+Info: 	     TRELLIS_ECLKBUF:       0/      8     0%
+Info: 	        ECLKBRIDGECS:       0/      2     0%
+Info: 	                DCSC:       0/      2     0%
+Info: 	                 GND:       1/      1   100%
+Info: 	          TRELLIS_FF:     115/  83640     0%
+Info: 	                 VCC:       1/      1   100%
+Info: 	        TRELLIS_COMB:      69/  83640     0%
+Info: 	        TRELLIS_RAMW:       0/  10455     0%
+
+Info: Placed 2 cells based on constraints.
+Info: Creating initial analytic placement for 118 cells, random placement wirelen = 19417.
+Info:     at initial placer iter 0, wirelen = 8363
+Info:     at initial placer iter 1, wirelen = 8266
+Info:     at initial placer iter 2, wirelen = 8235
+Info:     at initial placer iter 3, wirelen = 8234
+Info: Running main analytical placer, max placement attempts per cell = 10512.
+Info:     at iteration #1, type ALL: wirelen solved = 8233, spread = 8380, legal = 8645; time = 0.06s
+Info: HeAP Placer Time: 0.32s
+Info:   of which solving equations: 0.03s
+Info:   of which spreading cells: 0.01s
+Info:   of which strict legalisation: 0.00s
+
+Info: Running simulated annealing placer for refinement.
+Info:   at iteration #1: temp = 0.000000, timing cost = 206, wirelen = 8645
+Info:   at iteration #5: temp = 0.000000, timing cost = 72, wirelen = 7182
+Info:   at iteration #10: temp = 0.000000, timing cost = 24, wirelen = 7063
+Info:   at iteration #15: temp = 0.000000, timing cost = 24, wirelen = 6926
+Info:   at iteration #16: temp = 0.000000, timing cost = 23, wirelen = 6927 
+Info: SA placement time 0.25s
+
+Info: Max frequency for clock '$glbnet$clk$TRELLIS_IO_IN': 144.26 MHz (PASS at 100.00 MHz)
+
+Info: Max delay <async>                           -> posedge $glbnet$clk$TRELLIS_IO_IN: 9.36 ns
+Info: Max delay posedge $glbnet$clk$TRELLIS_IO_IN -> <async>                          : 10.05 ns
+
+Info: Slack histogram:
+Info:  legend: times are in ps
+Info:          * represents 1 endpoint(s)
+Info:          + represents [1,1) endpoint(s)
+Info: [  3068,   3357) |**************** 
+Info: [  3357,   3646) | 
+Info: [  3646,   3935) | 
+Info: [  3935,   4224) | 
+Info: [  4224,   4513) | 
+Info: [  4513,   4802) |*** 
+Info: [  4802,   5091) |********** 
+Info: [  5091,   5380) |******************** 
+Info: [  5380,   5669) |********************************** 
+Info: [  5669,   5958) |***************** 
+Info: [  5958,   6247) |****** 
+Info: [  6247,   6536) |***** 
+Info: [  6536,   6825) |* 
+Info: [  6825,   7114) | 
+Info: [  7114,   7403) | 
+Info: [  7403,   7692) | 
+Info: [  7692,   7981) |*** 
+Info: [  7981,   8270) |*** 
+Info: [  8270,   8559) |****** 
+Info: [  8559,   8848) |**** 
+Info: Checksum: 0x0d3d9a1d
+Info: Routing globals...
+Info:     routing clock net $glbnet$clk$TRELLIS_IO_IN using global 8
+
+Info: Routing..
+Info: Setting up routing queue.
+Info: Routing 451 arcs.
+Info:            |   (re-)routed arcs  |   delta    | remaining|       time spent     |
+Info:    IterCnt |  w/ripup   wo/ripup |  w/r  wo/r |      arcs| batch(sec) total(sec)|
+Info:        518 |       55        445 |   55   445 |         0|       0.57       0.57|
+Info: Routing complete.
+Info: Router1 time 0.57s
+Info: Checksum: 0x6c46c421
+
+Info: Critical path report for clock '$glbnet$clk$TRELLIS_IO_IN' (posedge -> posedge):
+Info:       type curr  total name
+Info:   clk-to-q  0.52  0.52 Source u_pe.g_mul8.u_mul.b_TRELLIS_FF_Q.Q
+Info:    routing  1.58  2.10 Net u_pe.g_mul8.u_mul.b[6] (62,44) -> (62,34)
+Info:                          Sink u_pe.p_MULT18X18D_P9.B6
+Info:                          Defined in:
+Info:                               rtl/pe_mul.v:9.31-9.32
+Info:      logic  3.93  6.03 Source u_pe.p_MULT18X18D_P9.P7
+Info:    routing  1.11  7.14 Net u_pe.p[7] (62,34) -> (61,35)
+Info:                          Sink u_pe.prod_TRELLIS_FF_Q_8.M
+Info:                          Defined in:
+Info:                               rtl/pe.v:52.24-52.25
+Info:      setup  0.00  7.14 Source u_pe.prod_TRELLIS_FF_Q_8.M
+Info: 4.45 ns logic, 2.69 ns routing
+
+Info: Critical path report for cross-domain path '<async>' -> 'posedge $glbnet$clk$TRELLIS_IO_IN':
+Info:       type curr  total name
+Info:     source  0.00  0.00 Source b_in[2]$tr_io.O
+Info:    routing  6.07  6.07 Net b_in[2]$TRELLIS_IO_IN (103,95) -> (62,35)
+Info:                          Sink u_pe.g_mul8.u_mul.b_TRELLIS_FF_Q_3.M
+Info:                          Defined in:
+Info:                               syn/pe_wrap.v:16.24-16.28
+Info:      setup  0.00  6.07 Source u_pe.g_mul8.u_mul.b_TRELLIS_FF_Q_3.M
+Info: 0.00 ns logic, 6.07 ns routing
+
+Info: Critical path report for cross-domain path 'posedge $glbnet$clk$TRELLIS_IO_IN' -> '<async>':
+Info:       type curr  total name
+Info:   clk-to-q  0.52  0.52 Source a_out_TRELLIS_FF_Q_4.Q
+Info:    routing  6.16  6.69 Net a_out[2]$TRELLIS_IO_OUT (62,41) -> (13,95)
+Info:                          Sink a_out[2]$tr_io.I
+Info:                          Defined in:
+Info:                               rtl/pe.v:41.24-41.29
+Info: 0.52 ns logic, 6.16 ns routing
+
+Info: Max frequency for clock '$glbnet$clk$TRELLIS_IO_IN': 140.04 MHz (PASS at 100.00 MHz)
+
+Info: Max delay <async>                           -> posedge $glbnet$clk$TRELLIS_IO_IN: 6.07 ns
+Info: Max delay posedge $glbnet$clk$TRELLIS_IO_IN -> <async>                          : 6.69 ns
+
+Info: Slack histogram:
+Info:  legend: times are in ps
+Info:          * represents 1 endpoint(s)
+Info:          + represents [1,1) endpoint(s)
+Info: [  2859,   3156) |************** 
+Info: [  3156,   3453) |** 
+Info: [  3453,   3750) | 
+Info: [  3750,   4047) | 
+Info: [  4047,   4344) | 
+Info: [  4344,   4641) | 
+Info: [  4641,   4938) |** 
+Info: [  4938,   5235) |****** 
+Info: [  5235,   5532) |******** 
+Info: [  5532,   5829) |********* 
+Info: [  5829,   6126) |***** 
+Info: [  6126,   6423) |******** 
+Info: [  6423,   6720) |*********************************************** 
+Info: [  6720,   7017) |*********** 
+Info: [  7017,   7314) | 
+Info: [  7314,   7611) | 
+Info: [  7611,   7908) | 
+Info: [  7908,   8205) |** 
+Info: [  8205,   8502) |****** 
+Info: [  8502,   8799) |******** 
+
+Info: Program finished normally.

@@ -91,14 +91,17 @@ def sh(cmd, log=None, timeout=None):
     return r.stdout
 
 
-def yosys(template, n, out, opts=""):
-    """Run a Yosys template unless its outputs are newer than the script and every source."""
+def yosys(template, n, out, opts="", chparam=""):
+    """Run a Yosys template unless its outputs are newer than the script and every source.
+    chparam: extra "-set NAME value" pairs for the top's chparam (Project 1); templates without
+    @CHPARAM@ (the tagged Project B ones) ignore it."""
     srcs = sorted(glob(os.path.join(SRC, "rtl", "*.v")) + glob(os.path.join(SRC, "rtl", "*.vh"))
                   + glob(os.path.join(SRC, "rtl", "mp", "*.v")))
     rtl = " ".join(os.path.relpath(p, SRC) for p in srcs if p.endswith(".v"))
     with open(os.path.join(SRC, "syn", template)) as f:
         script = f.read()
     script = (script.replace("@RTL@", rtl).replace("@N_ARR@", str(n)).replace("@OPTS@", opts)
+              .replace("@CHPARAM@", chparam)
               .replace("@OUT@", os.path.relpath(out, SRC)))
     ys = out + ".ys"
     old = open(ys).read() if os.path.exists(ys) else None
@@ -106,7 +109,9 @@ def yosys(template, n, out, opts=""):
         with open(ys, "w") as f:
             f.write(script)
     outs = [out + "_stat.txt", out + "_yosys.log"] + ([out + ".json"] if "-json" in script else [])
-    ins = srcs + [ys, os.path.join(SRC, "syn", "accel_wrap.v")]
+    # the wrapper / stand-alone sources the template reads, besides rtl/ (e.g. syn/accel_wrap.v)
+    reads = sorted(set(re.findall(r"\b((?:syn|rtl/stretch)/\w+\.v)\b", script)))
+    ins = srcs + [ys] + [os.path.join(SRC, r) for r in reads]
     if not (all(os.path.exists(o) for o in outs)
             and min(os.path.getmtime(o) for o in outs) > max(os.path.getmtime(i) for i in ins)):
         sh(["yosys", "-q", "-l", out + "_yosys.log", "-s", ys], log=ys)

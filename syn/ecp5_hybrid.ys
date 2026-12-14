@@ -2,9 +2,10 @@
 # LFE5U-85F has (N_ARR = 16): the same steps as synth_ecp5, except that the DSP mapping
 # (mul2dsp) only takes multipliers whose operands are both at least 10 bits wide. The PPU's
 # 33 x 17 requantisation multipliers go to MULT18X18D; the 8 x 8 PE multipliers become soft logic.
-# Template: scripts/run_synth.py replaces @RTL@, @N_ARR@, @OPTS@ (soft-multiplier pass) and @OUT@.
+# Template: scripts/run_synth.py replaces @RTL@, @N_ARR@, @CHPARAM@ (extra parameters, empty for
+# Project B), @OPTS@ (soft-multiplier pass) and @OUT@.
 read_verilog -Irtl @RTL@ syn/accel_wrap.v
-chparam -set N_ARR @N_ARR@ accel_wrap
+chparam -set N_ARR @N_ARR@ @CHPARAM@ accel_wrap
 synth_ecp5 -top accel_wrap -run begin:coarse
 proc
 flatten

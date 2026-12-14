@@ -3,8 +3,8 @@
 Source of truth for where the work stands. Decisions: `DECISIONS.md`. One section per project.
 
 **Active project:** Project 1, runtime-reconfigurable mixed-precision PE (`MIXPREC_PLAN.md`)
-**Current phase:** MP5 committed
-**Next step:** MP6: finish make mp-synth (NONE hybrid build for a like-for-like accelerator pair) and commit
+**Current phase:** MP6 committed
+**Next step:** MP7: make mp-results (plots, README and RESULTS sections)
 **Open issues:** none
 
 ## Project 1: mixed-precision PE (MIXPREC_PLAN.md)
@@ -44,9 +44,9 @@ Regression before every commit from MP2 on: `make regress` (Project B unit, lint
 - [x] results/mp_pareto.json: 27 configurations, cycles at N = 4, 8, 16, bytes moved, weight bytes, non-dominated set at N = 8 (10 configurations; 8/8/8 is dominated by 8/4/8)
 
 ### MP6: Synthesis
-- [ ] syn/pe_wrap.v: NONE, MUX, BRICK, with DSPs and -nodsp, seeds 1-5
-- [ ] full accelerator N_ARR = 8: NONE and BRICK (Phase 8 flow)
-- [ ] peak GOPS per mode, inferences/s for the Pareto configurations -> results/mp_synth.json
+- [x] syn/pe_wrap.v: NONE, MUX, BRICK, with DSPs and -nodsp, seeds 1-5 (all placed)
+- [x] full accelerator N_ARR = 8: NONE and BRICK (Phase 8 flow; BRICK takes the hybrid fallback), plus NONE with the hybrid flow forced (like-for-like); BRICK Fmax above 40 MHz, no fallback
+- [x] peak GOPS per mode, inferences/s for the Pareto configurations -> results/mp_synth.json; Project B's Yosys stats all reproduce through the tag path (DECISIONS MP6)
 
 ### MP7: Plots, README and results
 - [ ] docs/mp/pareto.png, docs/mp/pe_area.png

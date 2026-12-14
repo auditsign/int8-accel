@@ -267,8 +267,10 @@ endif
 mp-model-check:
 	@$(PY) scripts/mp_pareto.py
 	@$(PY) scripts/mp_model_check.py
+# MP6: PE alone (NONE, MUX, BRICK; DSPs allowed and -nodsp) and the N_ARR = 8 accelerator (NONE,
+# BRICK) on ECP5, nextpnr seeds 1-5; peak GOPS per mode and inferences/s -> results/mp_synth.json.
 mp-synth:
-	$(MP_STUB)
+	@$(PY) scripts/mp_synth.py
 mp-results:
 	$(MP_STUB)
 mp-all: mp-qat mp-unit mp-gemm mp-net mp-model-check mp-synth mp-results

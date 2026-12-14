@@ -1,0 +1,8 @@
+# Lattice ECP5 synthesis of one PE in its registered wrapper (MIXPREC_PLAN.md MP6).
+# Template: scripts/mp_synth.py (through run_synth.yosys) replaces @RTL@ (rtl/*.v, rtl/mp/*.v),
+# @CHPARAM@ (-set MP_IMPL 0/1/2), @OPTS@ (empty: DSPs allowed, or -nodsp) and @OUT@.
+# @N_ARR@ is not used.
+read_verilog -Irtl @RTL@ syn/pe_wrap.v
+chparam @CHPARAM@ pe_wrap
+synth_ecp5 -top pe_wrap @OPTS@ -json @OUT@.json
+tee -q -o @OUT@_stat.txt stat

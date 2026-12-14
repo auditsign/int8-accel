@@ -1,0 +1,587 @@
+
+
+Info: Logic utilisation before packing:
+Info:     Total LUT4s:     12599/83640    15%
+Info:         logic LUTs:   8163/83640     9%
+Info:         carry LUTs:   4436/83640     5%
+Info:           RAM LUTs:      0/10455     0%
+Info:          RAMW LUTs:      0/20910     0%
+
+Info:      Total DFFs:      7104/83640     8%
+
+Info: Packing IOs..
+Info: Packing constants..
+Info: Packing carries...
+Info: Packing LUTs...
+Info: Packing LUT5-7s...
+Info: Packing FFs...
+Info:     3538 FFs paired with LUTs.
+Info: Generating derived timing constraints...
+Info: Promoting globals...
+Info:     promoting clock net clk$TRELLIS_IO_IN to global network
+Info: Checksum: 0x1cbc3b23
+
+Info: Device utilisation:
+Info: 	          TRELLIS_IO:      88/    205    42%
+Info: 	                DCCA:       1/     56     1%
+Info: 	              DP16KD:      25/    208    12%
+Info: 	          MULT18X18D:      85/    156    54%
+Info: 	              ALU54B:       0/     78     0%
+Info: 	             EHXPLLL:       0/      4     0%
+Info: 	             EXTREFB:       0/      2     0%
+Info: 	           PCSCLKDIV:       0/      2     0%
+Info: 	             IOLOGIC:       0/    224     0%
+Info: 	            SIOLOGIC:       0/    141     0%
+Info: 	                 GSR:       0/      1     0%
+Info: 	               JTAGG:       0/      1     0%
+Info: 	                OSCG:       0/      1     0%
+Info: 	               SEDGA:       0/      1     0%
+Info: 	                 DTR:       0/      1     0%
+Info: 	             USRMCLK:       0/      1     0%
+Info: 	             CLKDIVF:       0/      4     0%
+Info: 	           ECLKSYNCB:       0/     10     0%
+Info: 	             DLLDELD:       0/      8     0%
+Info: 	              DDRDLL:       0/      4     0%
+Info: 	             DQSBUFM:       0/     14     0%
+Info: 	     TRELLIS_ECLKBUF:       0/      8     0%
+Info: 	        ECLKBRIDGECS:       0/      2     0%
+Info: 	                DCSC:       0/      2     0%
+Info: 	                 GND:       1/      1   100%
+Info: 	          TRELLIS_FF:    7104/  83640     8%
+Info: 	                 VCC:       1/      1   100%
+Info: 	        TRELLIS_COMB:   13249/  83640    15%
+Info: 	        TRELLIS_RAMW:       0/  10455     0%
+
+Info: Placed 2 cells based on constraints.
+Info: Creating initial analytic placement for 10605 cells, random placement wirelen = 1432032.
+Info:     at initial placer iter 0, wirelen = 13353
+Info:     at initial placer iter 1, wirelen = 13096
+Info:     at initial placer iter 2, wirelen = 13139
+Info:     at initial placer iter 3, wirelen = 12681
+Info: Running main analytical placer, max placement attempts per cell = 52808364.
+Info:     at iteration #1, type ALL: wirelen solved = 12529, spread = 408280, legal = 422284; time = 1.52s
+Info:     at iteration #2, type ALL: wirelen solved = 25902, spread = 230984, legal = 257348; time = 1.39s
+Info:     at iteration #3, type ALL: wirelen solved = 39133, spread = 185750, legal = 214899; time = 1.40s
+Info:     at iteration #4, type ALL: wirelen solved = 42522, spread = 170713, legal = 195802; time = 1.50s
+Info:     at iteration #5, type ALL: wirelen solved = 44550, spread = 155235, legal = 183952; time = 1.41s
+Info:     at iteration #6, type ALL: wirelen solved = 46815, spread = 143861, legal = 178392; time = 1.35s
+Info:     at iteration #7, type ALL: wirelen solved = 48926, spread = 140248, legal = 171934; time = 1.46s
+Info:     at iteration #8, type ALL: wirelen solved = 49954, spread = 133711, legal = 169069; time = 1.50s
+Info:     at iteration #9, type ALL: wirelen solved = 50736, spread = 135732, legal = 165919; time = 1.46s
+Info:     at iteration #10, type ALL: wirelen solved = 53146, spread = 136149, legal = 170553; time = 1.44s
+Info:     at iteration #11, type ALL: wirelen solved = 54517, spread = 141391, legal = 160102; time = 1.26s
+Info:     at iteration #12, type ALL: wirelen solved = 54142, spread = 145462, legal = 159159; time = 1.19s
+Info:     at iteration #13, type ALL: wirelen solved = 56014, spread = 138218, legal = 156910; time = 1.95s
+Info:     at iteration #14, type ALL: wirelen solved = 55954, spread = 148181, legal = 162844; time = 1.90s
+Info:     at iteration #15, type ALL: wirelen solved = 56938, spread = 143988, legal = 162825; time = 1.99s
+Info:     at iteration #16, type ALL: wirelen solved = 57853, spread = 157234, legal = 171835; time = 1.87s
+Info:     at iteration #17, type ALL: wirelen solved = 58219, spread = 157579, legal = 169496; time = 1.76s
+Info:     at iteration #18, type ALL: wirelen solved = 58785, spread = 150359, legal = 169665; time = 1.80s
+Info: HeAP Placer Time: 39.22s
+Info:   of which solving equations: 21.10s
+Info:   of which spreading cells: 3.38s
+Info:   of which strict legalisation: 6.48s
+
+Info: Running simulated annealing placer for refinement.
+Info:   at iteration #1: temp = 0.000000, timing cost = 6217, wirelen = 156910
+Info:   at iteration #5: temp = 0.000000, timing cost = 5249, wirelen = 130972
+Info:   at iteration #10: temp = 0.000000, timing cost = 4522, wirelen = 121358
+Info:   at iteration #15: temp = 0.000000, timing cost = 5200, wirelen = 117799
+Info:   at iteration #20: temp = 0.000000, timing cost = 5128, wirelen = 116383
+Info:   at iteration #25: temp = 0.000000, timing cost = 5030, wirelen = 115987
+Info:   at iteration #29: temp = 0.000000, timing cost = 5361, wirelen = 115839 
+Info: SA placement time 256.18s
+
+Info: Max frequency for clock '$glbnet$clk$TRELLIS_IO_IN': 60.34 MHz (FAIL at 100.00 MHz)
+
+Info: Max delay <async>                           -> posedge $glbnet$clk$TRELLIS_IO_IN: 10.56 ns
+Info: Max delay posedge $glbnet$clk$TRELLIS_IO_IN -> <async>                          : 14.12 ns
+
+Info: Slack histogram:
+Info:  legend: times are in ps
+Info:          * represents 36 endpoint(s)
+Info:          + represents [1,36) endpoint(s)
+Info: [ -6574,  -5783) |*+
+Info: [ -5783,  -4992) |***+
+Info: [ -4992,  -4201) |**********+
+Info: [ -4201,  -3410) |****************+
+Info: [ -3410,  -2619) |*******************************************+
+Info: [ -2619,  -1828) |************************************************************ 
+Info: [ -1828,  -1037) |*********************************************************+
+Info: [ -1037,   -246) |*******************************+
+Info: [  -246,    545) |***************************+
+Info: [   545,   1336) |*******************************+
+Info: [  1336,   2127) |**************************************+
+Info: [  2127,   2918) |******************+
+Info: [  2918,   3709) |*********+
+Info: [  3709,   4500) |******+
+Info: [  4500,   5291) |*********+
+Info: [  5291,   6082) |*********************+
+Info: [  6082,   6873) |********************+
+Info: [  6873,   7664) |*******************+
+Info: [  7664,   8455) |*******************+
+Info: [  8455,   9246) |**********************+
+Info: Checksum: 0xa16dd383
+Info: Routing globals...
+Info:     routing clock net $glbnet$clk$TRELLIS_IO_IN using global 8
+
+Info: Routing..
+Info: Setting up routing queue.
+Info: Routing 59073 arcs.
+Info:            |   (re-)routed arcs  |   delta    | remaining|       time spent     |
+Info:    IterCnt |  w/ripup   wo/ripup |  w/r  wo/r |      arcs| batch(sec) total(sec)|
+Info:       1000 |      191        808 |  191   808 |     58290|       3.89       3.89|
+Info:       2000 |      443       1556 |  252   748 |     57628|       1.07       4.96|
+Info:       3000 |      712       2287 |  269   731 |     56960|       1.81       6.77|
+Info:       4000 |     1082       2917 |  370   630 |     56430|       1.78       8.55|
+Info:       5000 |     1251       3748 |  169   831 |     55858|       1.55      10.10|
+Info:       6000 |     1444       4555 |  193   807 |     55111|       1.29      11.38|
+Info:       7000 |     1619       5380 |  175   825 |     54465|       1.42      12.80|
+Info:       8000 |     1781       6218 |  162   838 |     53745|       1.78      14.58|
+Info:       9000 |     2028       6971 |  247   753 |     53080|       1.79      16.37|
+Info:      10000 |     2266       7733 |  238   762 |     52369|       1.70      18.07|
+Info:      11000 |     2437       8562 |  171   829 |     51616|       1.36      19.42|
+Info:      12000 |     2656       9343 |  219   781 |     50907|       1.14      20.57|
+Info:      13000 |     2835      10164 |  179   821 |     50139|       0.79      21.36|
+Info:      14000 |     3063      10936 |  228   772 |     49469|       1.48      22.83|
+Info:      15000 |     3289      11710 |  226   774 |     49118|       0.86      23.69|
+Info:      16000 |     3504      12495 |  215   785 |     48445|       0.87      24.56|
+Info:      17000 |     3694      13305 |  190   810 |     47687|       0.88      25.43|
+Info:      18000 |     3917      14082 |  223   777 |     47002|       0.76      26.19|
+Info:      19000 |     4162      14837 |  245   755 |     46303|       0.70      26.89|
+Info:      20000 |     4458      15541 |  296   704 |     45678|       0.78      27.67|
+Info:      21000 |     4743      16256 |  285   715 |     45132|       0.65      28.32|
+Info:      22000 |     4979      17020 |  236   764 |     44401|       0.71      29.04|
+Info:      23000 |     5345      17654 |  366   634 |     43829|       0.65      29.68|
+Info:      24000 |     5665      18334 |  320   680 |     43197|       0.65      30.34|
+Info:      25000 |     5980      19019 |  315   685 |     42653|       0.77      31.11|
+Info:      26000 |     6373      19626 |  393   607 |     42167|       0.96      32.07|
+Info:      27000 |     6662      20337 |  289   711 |     41590|       0.77      32.84|
+Info:      28000 |     6994      21005 |  332   668 |     40974|       0.80      33.64|
+Info:      29000 |     7309      21690 |  315   685 |     40397|       0.81      34.45|
+Info:      30000 |     7645      22354 |  336   664 |     39858|       0.73      35.18|
+Info:      31000 |     8001      22998 |  356   644 |     39491|       0.75      35.93|
+Info:      32000 |     8408      23591 |  407   593 |     39116|       0.91      36.84|
+Info:      33000 |     8793      24206 |  385   615 |     38588|       1.10      37.94|
+Info:      34000 |     9222      24777 |  429   571 |     38115|       0.70      38.63|
+Info:      35000 |     9601      25398 |  379   621 |     37621|       0.71      39.34|
+Info:      36000 |    10040      25959 |  439   561 |     37140|       0.82      40.16|
+Info:      37000 |    10466      26533 |  426   574 |     36724|       1.15      41.31|
+Info:      38000 |    10841      27158 |  375   625 |     36260|       0.90      42.21|
+Info:      39000 |    11156      27843 |  315   685 |     35787|       0.92      43.13|
+Info:      40000 |    11526      28473 |  370   630 |     35299|       1.06      44.19|
+Info:      41000 |    11870      29129 |  344   656 |     34755|       0.87      45.07|
+Info:      42000 |    12240      29759 |  370   630 |     34249|       0.79      45.86|
+Info:      43000 |    12675      30324 |  435   565 |     33802|       0.89      46.75|
+Info:      44000 |    13137      30862 |  462   538 |     33398|       0.83      47.58|
+Info:      45000 |    13569      31430 |  432   568 |     32937|       0.92      48.50|
+Info:      46000 |    14001      31998 |  432   568 |     32562|       0.81      49.31|
+Info:      47000 |    14441      32558 |  440   560 |     32193|       0.90      50.20|
+Info:      48000 |    14825      33174 |  384   616 |     31747|       1.71      51.91|
+Info:      49000 |    15272      33727 |  447   553 |     31400|       1.45      53.37|
+Info:      50000 |    15706      34293 |  434   566 |     30996|       1.32      54.68|
+Info:      51000 |    16156      34843 |  450   550 |     30617|       0.91      55.59|
+Info:      52000 |    16563      35436 |  407   593 |     30165|       0.82      56.40|
+Info:      53000 |    16926      36073 |  363   637 |     29674|       0.77      57.18|
+Info:      54000 |    17274      36725 |  348   652 |     29137|       0.93      58.11|
+Info:      55000 |    17606      37328 |  332   603 |     28594|       0.75      58.85|
+Info:      56000 |    17944      37899 |  338   571 |     28038|       0.74      59.60|
+Info:      57000 |    18276      38437 |  332   538 |     27454|       0.83      60.43|
+Info:      58000 |    18648      38936 |  372   499 |     26903|       0.77      61.20|
+Info:      59000 |    18989      39510 |  341   574 |     26343|       0.79      61.99|
+Info:      60000 |    19372      40000 |  383   490 |     25761|       0.66      62.65|
+Info:      61000 |    19733      40504 |  361   504 |     25141|       0.67      63.32|
+Info:      62000 |    20067      41027 |  334   523 |     24537|       0.85      64.17|
+Info:      63000 |    20398      41599 |  331   572 |     23922|       0.65      64.82|
+Info:      64000 |    20719      42173 |  321   574 |     23301|       0.58      65.40|
+Info:      65000 |    21036      42757 |  317   584 |     22667|       0.82      66.22|
+Info:      66000 |    21310      43395 |  274   638 |     21965|       0.64      66.86|
+Info:      67000 |    21590      44054 |  280   659 |     21318|       0.56      67.42|
+Info:      68000 |    21808      44735 |  218   681 |     20582|       0.63      68.05|
+Info:      69000 |    22028      45388 |  220   653 |     19849|       0.68      68.73|
+Info:      70000 |    22181      46189 |  153   801 |     19028|       0.67      69.40|
+Info:      71000 |    22346      46973 |  165   784 |     18254|       0.70      70.09|
+Info:      72000 |    22559      47728 |  213   755 |     17582|       0.91      71.00|
+Info:      73000 |    22700      48512 |  141   784 |     16743|       0.63      71.63|
+Info:      74000 |    22870      49297 |  170   785 |     15951|       0.90      72.53|
+Info:      75000 |    23010      50128 |  140   831 |     15106|       0.70      73.23|
+Info:      76000 |    23152      50958 |  142   830 |     14297|       0.77      74.00|
+Info:      77000 |    23312      51776 |  160   818 |     13626|       0.91      74.91|
+Info:      78000 |    23468      52612 |  156   836 |     12834|       0.93      75.84|
+Info:      79000 |    23645      53351 |  177   739 |     12080|       1.30      77.15|
+Info:      80000 |    23843      54086 |  198   735 |     11504|       1.12      78.27|
+Info:      81000 |    24013      54855 |  170   769 |     10758|       1.26      79.53|
+Info:      82000 |    24135      55604 |  122   749 |      9916|       0.94      80.47|
+Info:      83000 |    24303      56309 |  168   705 |      9207|       1.10      81.56|
+Info:      84000 |    24494      56972 |  191   663 |      8503|       1.16      82.73|
+Info:      85000 |    24636      57600 |  142   628 |      7742|       1.05      83.78|
+Info:      86000 |    24762      58186 |  126   586 |      6908|       0.82      84.59|
+Info:      87000 |    25001      58880 |  239   694 |      6303|       1.61      86.20|
+Info:      88000 |    25243      59573 |  242   693 |      5617|       1.02      87.22|
+Info:      89000 |    25536      60237 |  293   664 |      5169|       1.35      88.58|
+Info:      90000 |    25765      61008 |  229   771 |      4457|       1.03      89.61|
+Info:      91000 |    26080      61693 |  315   685 |      3920|       1.26      90.87|
+Info:      92000 |    26364      62409 |  284   716 |      3337|       1.26      92.13|
+Info:      93000 |    26682      63075 |  318   666 |      2776|       1.10      93.22|
+Info:      94000 |    26707      63912 |   25   837 |      1812|       0.76      93.98|
+Info:      95000 |    26709      64753 |    2   841 |       814|       1.01      94.99|
+Info:      95860 |    26730      65464 |   21   711 |         0|       0.87      95.86|
+Info: Routing complete.
+Info: Router1 time 95.86s
+Info: Checksum: 0x1654bda7
+
+Info: Critical path report for clock '$glbnet$clk$TRELLIS_IO_IN' (posedge -> posedge):
+Info:       type curr  total name
+Info:   clk-to-q  0.52  0.52 Source u_top.u_ppu.g_lane[2].v_in_TRELLIS_FF_Q_42.Q
+Info:    routing  1.41  1.93 Net u_top.u_ppu.g_lane[2].v_in[41] (119,38) -> (123,39)
+Info:                          Sink u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_A1_CCU2C_A0_COUT_CCU2C_CIN_COUT_CCU2C_CIN_A1_LUT4_Z_C_PFUMX_Z_C0_LUT4_Z_D_LUT4_D_1_Z_LUT4_Z_C_LUT4_D_Z_LUT4_Z_C_LUT4_D_2_Z_LUT4_Z_1.C
+Info:                          Defined in:
+Info:                               rtl/ppu.v:117.32-117.36
+Info:      logic  0.24  2.17 Source u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_A1_CCU2C_A0_COUT_CCU2C_CIN_COUT_CCU2C_CIN_A1_LUT4_Z_C_PFUMX_Z_C0_LUT4_Z_D_LUT4_D_1_Z_LUT4_Z_C_LUT4_D_Z_LUT4_Z_C_LUT4_D_2_Z_LUT4_Z_1.F
+Info:    routing  0.86  3.03 Net u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_A1_CCU2C_A0_COUT_CCU2C_CIN_COUT_CCU2C_CIN_A1_LUT4_Z_C_PFUMX_Z_C0_LUT4_Z_D_LUT4_D_1_Z_LUT4_Z_C_LUT4_D_Z_LUT4_Z_C_LUT4_D_2_Z[2] (123,39) -> (123,39)
+Info:                          Sink u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_A1_CCU2C_A0_COUT_CCU2C_CIN_COUT_CCU2C_CIN_A1_LUT4_Z_C_PFUMX_Z_C0_LUT4_Z_C_L6MUX21_SD_Z_LUT4_Z.C
+Info:                          Defined in:
+Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/cells_map_trellis.v:108.23-108.24
+Info:      logic  0.24  3.26 Source u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_A1_CCU2C_A0_COUT_CCU2C_CIN_COUT_CCU2C_CIN_A1_LUT4_Z_C_PFUMX_Z_C0_LUT4_Z_C_L6MUX21_SD_Z_LUT4_Z.F
+Info:    routing  0.94  4.20 Net u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_A1_CCU2C_A0_COUT_CCU2C_CIN_COUT_CCU2C_CIN_A1_LUT4_Z_C_PFUMX_Z_C0_LUT4_Z_C_L6MUX21_SD_Z[6] (123,39) -> (121,36)
+Info:                          Sink u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_A1_CCU2C_A0_COUT_CCU2C_CIN_COUT_CCU2C_CIN_A1_LUT4_Z_C_PFUMX_Z_C0_L6MUX21_SD_Z_LUT4_Z_D_LUT4_Z_1_D_LUT4_C_Z_PFUMX_Z_C0_LUT4_D_Z_LUT4_Z_1.D
+Info:                          Defined in:
+Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/cells_map_trellis.v:108.23-108.24
+Info:      logic  0.24  4.44 Source u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_A1_CCU2C_A0_COUT_CCU2C_CIN_COUT_CCU2C_CIN_A1_LUT4_Z_C_PFUMX_Z_C0_L6MUX21_SD_Z_LUT4_Z_D_LUT4_Z_1_D_LUT4_C_Z_PFUMX_Z_C0_LUT4_D_Z_LUT4_Z_1.F
+Info:    routing  0.46  4.90 Net u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_A1_CCU2C_A0_COUT_CCU2C_CIN_COUT_CCU2C_CIN_A1_LUT4_Z_C_PFUMX_Z_C0_L6MUX21_SD_Z_LUT4_Z_D_LUT4_Z_1_D_LUT4_C_Z_PFUMX_Z_C0_LUT4_D_Z[4] (121,36) -> (120,36)
+Info:                          Sink u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_A1_CCU2C_A0_COUT_CCU2C_CIN_COUT_CCU2C_CIN_A1_LUT4_Z_C_PFUMX_Z_C0_L6MUX21_SD_Z_LUT4_Z_D_LUT4_Z_1_D_LUT4_C_Z_L6MUX21_Z_1_D1_PFUMX_Z_ALUT_LUT4_Z.M
+Info:                          Defined in:
+Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/cells_map_trellis.v:108.23-108.24
+Info:      logic  0.26  5.15 Source u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_A1_CCU2C_A0_COUT_CCU2C_CIN_COUT_CCU2C_CIN_A1_LUT4_Z_C_PFUMX_Z_C0_L6MUX21_SD_Z_LUT4_Z_D_LUT4_Z_1_D_LUT4_C_Z_L6MUX21_Z_1_D1_PFUMX_Z_ALUT_LUT4_Z.OFX
+Info:    routing  1.06  6.21 Net u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_A1_CCU2C_A0_COUT_CCU2C_CIN_COUT_CCU2C_CIN_A1_LUT4_Z_C_PFUMX_Z_C0_L6MUX21_SD_Z_LUT4_Z_D_LUT4_Z_1_D_LUT4_C_Z[6] (120,36) -> (113,39)
+Info:                          Sink u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_CIN_CCU2C_COUT_CIN_CCU2C_COUT_A0_L6MUX21_Z_D1_L6MUX21_Z_D0_PFUMX_Z_ALUT_LUT4_Z.M
+Info:                          Defined in:
+Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/cells_map_trellis.v:108.23-108.24
+Info:      logic  0.26  6.47 Source u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_CIN_CCU2C_COUT_CIN_CCU2C_COUT_A0_L6MUX21_Z_D1_L6MUX21_Z_D0_PFUMX_Z_ALUT_LUT4_Z.OFX
+Info:    routing  1.34  7.80 Net u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_CIN_CCU2C_COUT_CIN_CCU2C_COUT_A0[1] (113,39) -> (114,44)
+Info:                          Sink u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_CIN_CCU2C_COUT_CIN_CCU2C_COUT$CCU2_COMB0.A
+Info:                          Defined in:
+Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/cells_map_trellis.v:108.23-108.24
+Info:      logic  0.45  8.25 Source u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_CIN_CCU2C_COUT_CIN_CCU2C_COUT$CCU2_COMB0.FCO
+Info:    routing  0.00  8.25 Net u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_CIN_CCU2C_COUT_CIN_CCU2C_COUT$CCU2_FCI_INT (114,44) -> (114,44)
+Info:                          Sink u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_CIN_CCU2C_COUT_CIN_CCU2C_COUT$CCU2_COMB1.FCI
+Info:      logic  0.00  8.25 Source u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_CIN_CCU2C_COUT_CIN_CCU2C_COUT$CCU2_COMB1.FCO
+Info:    routing  0.00  8.25 Net u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_CIN_CCU2C_COUT_CIN (114,44) -> (114,44)
+Info:                          Sink u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_CIN_CCU2C_COUT$CCU2_COMB0.FCI
+Info:                          Defined in:
+Info:                               rtl/ppu.v:124.38-124.51
+Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/arith_map_ccu2c.v:74.7-80.4
+Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/ccu2c_sim.vh:9.9-9.13
+Info:      logic  0.07  8.32 Source u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_CIN_CCU2C_COUT$CCU2_COMB0.FCO
+Info:    routing  0.00  8.32 Net u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_CIN_CCU2C_COUT$CCU2_FCI_INT (114,44) -> (114,44)
+Info:                          Sink u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_CIN_CCU2C_COUT$CCU2_COMB1.FCI
+Info:      logic  0.00  8.32 Source u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_CIN_CCU2C_COUT$CCU2_COMB1.FCO
+Info:    routing  0.00  8.32 Net u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_CIN (114,44) -> (114,44)
+Info:                          Sink u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1$CCU2_COMB0.FCI
+Info:                          Defined in:
+Info:                               rtl/ppu.v:124.38-124.51
+Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/arith_map_ccu2c.v:74.7-80.4
+Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/ccu2c_sim.vh:9.9-9.13
+Info:      logic  0.07  8.39 Source u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1$CCU2_COMB0.FCO
+Info:    routing  0.00  8.39 Net u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1$CCU2_FCI_INT (114,44) -> (114,44)
+Info:                          Sink u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1$CCU2_COMB1.FCI
+Info:      logic  0.00  8.39 Source u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1$CCU2_COMB1.FCO
+Info:    routing  0.00  8.39 Net u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT (114,44) -> (115,44)
+Info:                          Sink u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN$CCU2_COMB0.FCI
+Info:                          Defined in:
+Info:                               rtl/ppu.v:124.38-124.51
+Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/arith_map_ccu2c.v:74.7-80.4
+Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/ccu2c_sim.vh:9.9-9.13
+Info:      logic  0.07  8.46 Source u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN$CCU2_COMB0.FCO
+Info:    routing  0.00  8.46 Net u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN$CCU2_FCI_INT (115,44) -> (115,44)
+Info:                          Sink u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN$CCU2_COMB1.FCI
+Info:      logic  0.00  8.46 Source u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN$CCU2_COMB1.FCO
+Info:    routing  0.00  8.46 Net u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT (115,44) -> (115,44)
+Info:                          Sink u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB0.FCI
+Info:                          Defined in:
+Info:                               rtl/ppu.v:124.38-124.51
+Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/arith_map_ccu2c.v:74.7-80.4
+Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/ccu2c_sim.vh:9.9-9.13
+Info:      logic  0.07  8.53 Source u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB0.FCO
+Info:    routing  0.00  8.53 Net u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_FCI_INT (115,44) -> (115,44)
+Info:                          Sink u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB1.FCI
+Info:      logic  0.00  8.53 Source u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB1.FCO
+Info:    routing  0.00  8.53 Net u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT (115,44) -> (115,44)
+Info:                          Sink u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB0.FCI
+Info:                          Defined in:
+Info:                               rtl/ppu.v:124.38-124.51
+Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/arith_map_ccu2c.v:74.7-80.4
+Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/ccu2c_sim.vh:9.9-9.13
+Info:      logic  0.07  8.60 Source u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB0.FCO
+Info:    routing  0.00  8.60 Net u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_FCI_INT (115,44) -> (115,44)
+Info:                          Sink u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB1.FCI
+Info:      logic  0.00  8.60 Source u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB1.FCO
+Info:    routing  0.00  8.60 Net u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT (115,44) -> (115,44)
+Info:                          Sink u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB0.FCI
+Info:                          Defined in:
+Info:                               rtl/ppu.v:124.38-124.51
+Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/arith_map_ccu2c.v:74.7-80.4
+Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/ccu2c_sim.vh:9.9-9.13
+Info:      logic  0.07  8.68 Source u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB0.FCO
+Info:    routing  0.00  8.68 Net u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_FCI_INT (115,44) -> (115,44)
+Info:                          Sink u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB1.FCI
+Info:      logic  0.00  8.68 Source u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB1.FCO
+Info:    routing  0.00  8.68 Net u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT (115,44) -> (116,44)
+Info:                          Sink u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB0.FCI
+Info:                          Defined in:
+Info:                               rtl/ppu.v:124.38-124.51
+Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/arith_map_ccu2c.v:74.7-80.4
+Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/ccu2c_sim.vh:9.9-9.13
+Info:      logic  0.07  8.75 Source u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB0.FCO
+Info:    routing  0.00  8.75 Net u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_FCI_INT (116,44) -> (116,44)
+Info:                          Sink u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB1.FCI
+Info:      logic  0.00  8.75 Source u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB1.FCO
+Info:    routing  0.00  8.75 Net u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT (116,44) -> (116,44)
+Info:                          Sink u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB0.FCI
+Info:                          Defined in:
+Info:                               rtl/ppu.v:124.38-124.51
+Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/arith_map_ccu2c.v:74.7-80.4
+Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/ccu2c_sim.vh:9.9-9.13
+Info:      logic  0.07  8.82 Source u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB0.FCO
+Info:    routing  0.00  8.82 Net u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_FCI_INT (116,44) -> (116,44)
+Info:                          Sink u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB1.FCI
+Info:      logic  0.00  8.82 Source u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB1.FCO
+Info:    routing  0.00  8.82 Net u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT (116,44) -> (116,44)
+Info:                          Sink u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB0.FCI
+Info:                          Defined in:
+Info:                               rtl/ppu.v:124.38-124.51
+Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/arith_map_ccu2c.v:74.7-80.4
+Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/ccu2c_sim.vh:9.9-9.13
+Info:      logic  0.07  8.89 Source u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB0.FCO
+Info:    routing  0.00  8.89 Net u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_FCI_INT (116,44) -> (116,44)
+Info:                          Sink u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB1.FCI
+Info:      logic  0.00  8.89 Source u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB1.FCO
+Info:    routing  0.00  8.89 Net u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT (116,44) -> (116,44)
+Info:                          Sink u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB0.FCI
+Info:                          Defined in:
+Info:                               rtl/ppu.v:124.38-124.51
+Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/arith_map_ccu2c.v:74.7-80.4
+Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/ccu2c_sim.vh:9.9-9.13
+Info:      logic  0.07  8.96 Source u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB0.FCO
+Info:    routing  0.00  8.96 Net u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_FCI_INT (116,44) -> (116,44)
+Info:                          Sink u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB1.FCI
+Info:      logic  0.00  8.96 Source u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB1.FCO
+Info:    routing  0.00  8.96 Net u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT (116,44) -> (117,44)
+Info:                          Sink u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB0.FCI
+Info:                          Defined in:
+Info:                               rtl/ppu.v:124.38-124.51
+Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/arith_map_ccu2c.v:74.7-80.4
+Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/ccu2c_sim.vh:9.9-9.13
+Info:      logic  0.07  9.03 Source u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB0.FCO
+Info:    routing  0.00  9.03 Net u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_FCI_INT (117,44) -> (117,44)
+Info:                          Sink u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB1.FCI
+Info:      logic  0.00  9.03 Source u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB1.FCO
+Info:    routing  0.00  9.03 Net u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT (117,44) -> (117,44)
+Info:                          Sink u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB0.FCI
+Info:                          Defined in:
+Info:                               rtl/ppu.v:124.38-124.51
+Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/arith_map_ccu2c.v:74.7-80.4
+Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/ccu2c_sim.vh:9.9-9.13
+Info:      logic  0.07  9.10 Source u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB0.FCO
+Info:    routing  0.00  9.10 Net u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_FCI_INT (117,44) -> (117,44)
+Info:                          Sink u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB1.FCI
+Info:      logic  0.00  9.10 Source u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB1.FCO
+Info:    routing  0.00  9.10 Net u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT (117,44) -> (117,44)
+Info:                          Sink u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB0.FCI
+Info:                          Defined in:
+Info:                               rtl/ppu.v:124.38-124.51
+Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/arith_map_ccu2c.v:74.7-80.4
+Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/ccu2c_sim.vh:9.9-9.13
+Info:      logic  0.07  9.17 Source u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB0.FCO
+Info:    routing  0.00  9.17 Net u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_FCI_INT (117,44) -> (117,44)
+Info:                          Sink u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB1.FCI
+Info:      logic  0.00  9.17 Source u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB1.FCO
+Info:    routing  0.00  9.17 Net u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT (117,44) -> (117,44)
+Info:                          Sink u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB0.FCI
+Info:                          Defined in:
+Info:                               rtl/ppu.v:124.38-124.51
+Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/arith_map_ccu2c.v:74.7-80.4
+Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/ccu2c_sim.vh:9.9-9.13
+Info:      logic  0.07  9.24 Source u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB0.FCO
+Info:    routing  0.00  9.24 Net u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_FCI_INT (117,44) -> (117,44)
+Info:                          Sink u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB1.FCI
+Info:      logic  0.00  9.24 Source u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB1.FCO
+Info:    routing  0.00  9.24 Net u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT (117,44) -> (118,44)
+Info:                          Sink u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB0.FCI
+Info:                          Defined in:
+Info:                               rtl/ppu.v:124.38-124.51
+Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/arith_map_ccu2c.v:74.7-80.4
+Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/ccu2c_sim.vh:9.9-9.13
+Info:      logic  0.07  9.31 Source u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB0.FCO
+Info:    routing  0.00  9.31 Net u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_FCI_INT (118,44) -> (118,44)
+Info:                          Sink u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB1.FCI
+Info:      logic  0.00  9.31 Source u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB1.FCO
+Info:    routing  0.00  9.31 Net u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT (118,44) -> (118,44)
+Info:                          Sink u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB0.FCI
+Info:                          Defined in:
+Info:                               rtl/ppu.v:124.38-124.51
+Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/arith_map_ccu2c.v:74.7-80.4
+Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/ccu2c_sim.vh:9.9-9.13
+Info:      logic  0.07  9.39 Source u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB0.FCO
+Info:    routing  0.00  9.39 Net u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_FCI_INT (118,44) -> (118,44)
+Info:                          Sink u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB1.FCI
+Info:      logic  0.00  9.39 Source u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB1.FCO
+Info:    routing  0.00  9.39 Net u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT (118,44) -> (118,44)
+Info:                          Sink u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB0.FCI
+Info:                          Defined in:
+Info:                               rtl/ppu.v:124.38-124.51
+Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/arith_map_ccu2c.v:74.7-80.4
+Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/ccu2c_sim.vh:9.9-9.13
+Info:      logic  0.07  9.46 Source u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB0.FCO
+Info:    routing  0.00  9.46 Net u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_FCI_INT (118,44) -> (118,44)
+Info:                          Sink u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB1.FCI
+Info:      logic  0.00  9.46 Source u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB1.FCO
+Info:    routing  0.00  9.46 Net u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT (118,44) -> (118,44)
+Info:                          Sink u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB0.FCI
+Info:                          Defined in:
+Info:                               rtl/ppu.v:124.38-124.51
+Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/arith_map_ccu2c.v:74.7-80.4
+Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/ccu2c_sim.vh:9.9-9.13
+Info:      logic  0.07  9.53 Source u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB0.FCO
+Info:    routing  0.00  9.53 Net u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_FCI_INT (118,44) -> (118,44)
+Info:                          Sink u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB1.FCI
+Info:      logic  0.00  9.53 Source u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB1.FCO
+Info:    routing  0.00  9.53 Net u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT (118,44) -> (119,44)
+Info:                          Sink u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB0.FCI
+Info:                          Defined in:
+Info:                               rtl/ppu.v:124.38-124.51
+Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/arith_map_ccu2c.v:74.7-80.4
+Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/ccu2c_sim.vh:9.9-9.13
+Info:      logic  0.07  9.60 Source u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB0.FCO
+Info:    routing  0.00  9.60 Net u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_FCI_INT (119,44) -> (119,44)
+Info:                          Sink u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB1.FCI
+Info:      logic  0.00  9.60 Source u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB1.FCO
+Info:    routing  0.00  9.60 Net u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT (119,44) -> (119,44)
+Info:                          Sink u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB0.FCI
+Info:                          Defined in:
+Info:                               rtl/ppu.v:124.38-124.51
+Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/arith_map_ccu2c.v:74.7-80.4
+Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/ccu2c_sim.vh:9.9-9.13
+Info:      logic  0.07  9.67 Source u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB0.FCO
+Info:    routing  0.00  9.67 Net u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_FCI_INT (119,44) -> (119,44)
+Info:                          Sink u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB1.FCI
+Info:      logic  0.00  9.67 Source u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB1.FCO
+Info:    routing  0.00  9.67 Net u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT (119,44) -> (119,44)
+Info:                          Sink u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB0.FCI
+Info:                          Defined in:
+Info:                               rtl/ppu.v:124.38-124.51
+Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/arith_map_ccu2c.v:74.7-80.4
+Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/ccu2c_sim.vh:9.9-9.13
+Info:      logic  0.07  9.74 Source u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB0.FCO
+Info:    routing  0.00  9.74 Net u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_FCI_INT (119,44) -> (119,44)
+Info:                          Sink u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB1.FCI
+Info:      logic  0.00  9.74 Source u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB1.FCO
+Info:    routing  0.00  9.74 Net u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT (119,44) -> (119,44)
+Info:                          Sink u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB0.FCI
+Info:                          Defined in:
+Info:                               rtl/ppu.v:124.38-124.51
+Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/arith_map_ccu2c.v:74.7-80.4
+Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/ccu2c_sim.vh:9.9-9.13
+Info:      logic  0.07  9.81 Source u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB0.FCO
+Info:    routing  0.00  9.81 Net u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_FCI_INT (119,44) -> (119,44)
+Info:                          Sink u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB1.FCI
+Info:      logic  0.00  9.81 Source u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB1.FCO
+Info:    routing  0.00  9.81 Net u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT (119,44) -> (120,44)
+Info:                          Sink u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB0.FCI
+Info:                          Defined in:
+Info:                               rtl/ppu.v:124.38-124.51
+Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/arith_map_ccu2c.v:74.7-80.4
+Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/ccu2c_sim.vh:9.9-9.13
+Info:      logic  0.07  9.88 Source u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB0.FCO
+Info:    routing  0.00  9.88 Net u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_FCI_INT (120,44) -> (120,44)
+Info:                          Sink u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB1.FCI
+Info:      logic  0.00  9.88 Source u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB1.FCO
+Info:    routing  0.00  9.88 Net u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT (120,44) -> (120,44)
+Info:                          Sink u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB0.FCI
+Info:                          Defined in:
+Info:                               rtl/ppu.v:124.38-124.51
+Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/arith_map_ccu2c.v:74.7-80.4
+Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/ccu2c_sim.vh:9.9-9.13
+Info:      logic  0.07  9.95 Source u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB0.FCO
+Info:    routing  0.00  9.95 Net u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_FCI_INT (120,44) -> (120,44)
+Info:                          Sink u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB1.FCI
+Info:      logic  0.00  9.95 Source u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB1.FCO
+Info:    routing  0.00  9.95 Net $nextpnr_CCU2C_69$CIN (120,44) -> (120,44)
+Info:                          Sink $nextpnr_CCU2C_69$CCU2_COMB0.FCI
+Info:      logic  0.44  10.40 Source $nextpnr_CCU2C_69$CCU2_COMB0.F
+Info:    routing  0.83  11.22 Net u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT (120,44) -> (120,44)
+Info:                          Sink $nextpnr_CCU2C_69$CCU2_COMB1.A
+Info:                          Defined in:
+Info:                               rtl/ppu.v:124.38-124.51
+Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/arith_map_ccu2c.v:74.7-80.4
+Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/ccu2c_sim.vh:9.9-9.13
+Info:      logic  0.45  11.67 Source $nextpnr_CCU2C_69$CCU2_COMB1.FCO
+Info:    routing  0.00  11.67 Net $nextpnr_CCU2C_69$COUT (120,44) -> (120,44)
+Info:                          Sink u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_LUT4_D_Z_CCU2C_S0$CCU2_COMB0.FCI
+Info:      logic  0.44  12.11 Source u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D_LUT4_Z_C_CCU2C_A1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_LUT4_D_Z_CCU2C_S0$CCU2_COMB0.F
+Info:    routing  1.84  13.96 Net u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_6_DI_LUT4_Z_D[1] (120,44) -> (110,36)
+Info:                          Sink u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_14_DI_PFUMX_Z_ALUT_LUT4_Z.C
+Info:                          Defined in:
+Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/cells_map_trellis.v:108.23-108.24
+Info:      logic  0.24  14.19 Source u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_14_DI_PFUMX_Z_ALUT_LUT4_Z.F
+Info:    routing  0.00  14.19 Net u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_14_DI_PFUMX_Z_ALUT (110,36) -> (110,36)
+Info:                          Sink u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_14_DI_PFUMX_Z_BLUT_LUT4_Z.F1
+Info:                          Defined in:
+Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/cells_map_trellis.v:133.22-133.24
+Info:      logic  0.17  14.36 Source u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_14_DI_PFUMX_Z_BLUT_LUT4_Z.OFX
+Info:    routing  0.33  14.68 Net u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_14_DI (110,36) -> (110,36)
+Info:                          Sink u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_14.M
+Info:      setup  0.00  14.68 Source u_top.u_ppu.g_lane[2].y_TRELLIS_FF_Q_14.M
+Info: 5.63 ns logic, 9.05 ns routing
+
+Info: Critical path report for cross-domain path '<async>' -> 'posedge $glbnet$clk$TRELLIS_IO_IN':
+Info:       type curr  total name
+Info:     source  0.00  0.00 Source bus_wdata[13]$tr_io.O
+Info:    routing  6.83  6.83 Net bus_wdata[13]$TRELLIS_IO_IN (15,95) -> (73,41)
+Info:                          Sink u_top.u_buf.u_p.wdata_TRELLIS_FF_Q_14.M
+Info:                          Defined in:
+Info:                               syn/accel_wrap.v:20.24-20.33
+Info:      setup  0.00  6.83 Source u_top.u_buf.u_p.wdata_TRELLIS_FF_Q_14.M
+Info: 0.00 ns logic, 6.83 ns routing
+
+Info: Critical path report for cross-domain path 'posedge $glbnet$clk$TRELLIS_IO_IN' -> '<async>':
+Info:       type curr  total name
+Info:   clk-to-q  0.52  0.52 Source bus_rdata_TRELLIS_FF_Q_17.Q
+Info:    routing  8.77  9.30 Net bus_rdata[15]$TRELLIS_IO_OUT (101,29) -> (13,95)
+Info:                          Sink bus_rdata[15]$tr_io.I
+Info:                          Defined in:
+Info:                               syn/accel_wrap.v:23.24-23.33
+Info: 0.52 ns logic, 8.77 ns routing
+
+Warning: Max frequency for clock '$glbnet$clk$TRELLIS_IO_IN': 68.11 MHz (FAIL at 100.00 MHz)
+
+Info: Max delay <async>                           -> posedge $glbnet$clk$TRELLIS_IO_IN: 6.83 ns
+Info: Max delay posedge $glbnet$clk$TRELLIS_IO_IN -> <async>                          : 9.30 ns
+
+Info: Slack histogram:
+Info:  legend: times are in ps
+Info:          * represents 35 endpoint(s)
+Info:          + represents [1,35) endpoint(s)
+Info: [ -4683,  -3996) |+
+Info: [ -3996,  -3309) |*+
+Info: [ -3309,  -2622) |*****+
+Info: [ -2622,  -1935) |******+
+Info: [ -1935,  -1248) |****+
+Info: [ -1248,   -561) |********+
+Info: [  -561,    126) |**************+
+Info: [   126,    813) |*****************************************+
+Info: [   813,   1500) |*****************************************************+
+Info: [  1500,   2187) |*************************************************+
+Info: [  2187,   2874) |************************************************************ 
+Info: [  2874,   3561) |********************************+
+Info: [  3561,   4248) |**************+
+Info: [  4248,   4935) |****************************+
+Info: [  4935,   5622) |********************************************+
+Info: [  5622,   6309) |***************+
+Info: [  6309,   6996) |*********************+
+Info: [  6996,   7683) |*********************+
+Info: [  7683,   8370) |**********************+
+Info: [  8370,   9057) |***************************+
+1 warning, 0 errors
+
+Info: Program finished normally.
