@@ -1,0 +1,2451 @@
+{
+ "note": "cycles per inference = model/cycle_model.mp_perf summed over the 3 layer GEMMs of one image (accelerator cycles only; host im2col, pooling and repacking not included); bytes per inference = A, B, P written and C read for one image; accuracy = integer model on the 10,000 MNIST test images (results/mp_configs.json)",
+ "layer_dims": [
+  {
+   "name": "conv1",
+   "M": 676,
+   "N": 8,
+   "K": 9,
+   "raw": false
+  },
+  {
+   "name": "conv2",
+   "M": 121,
+   "N": 16,
+   "K": 72,
+   "raw": false
+  },
+  {
+   "name": "fc",
+   "M": 1,
+   "N": 10,
+   "K": 400,
+   "raw": true
+  }
+ ],
+ "front_N8": [
+  "222",
+  "422",
+  "224",
+  "424",
+  "228",
+  "428",
+  "244",
+  "248",
+  "448",
+  "848"
+ ],
+ "rtl_points_mp4": [
+  "888",
+  "444",
+  "222",
+  "422",
+  "224",
+  "424"
+ ],
+ "configs": {
+  "888": {
+   "cfg": [
+    8,
+    8,
+    8
+   ],
+   "test_acc": 98.49,
+   "weight_bytes": 6024,
+   "collapsed": false,
+   "cycles": {
+    "4": 21585,
+    "8": 7451,
+    "16": 3830
+   },
+   "lane_utilisation": {
+    "4": 0.5561269400046328,
+    "8": 0.40276472956650117,
+    "16": 0.19588772845953004
+   },
+   "bytes_per_inference": 30904,
+   "bytes_N8": {
+    "bytes_a": 17224,
+    "bytes_b": 6024,
+    "bytes_p": 272,
+    "bytes_c": 7384
+   },
+   "layers_N8": [
+    {
+     "name": "conv1",
+     "bits": 8,
+     "M": 676,
+     "N": 8,
+     "K": 9,
+     "k_steps": 9,
+     "cycles": 3325,
+     "mac_active": 48672,
+     "stalls": 1119,
+     "bytes_a": 8112,
+     "bytes_b": 72,
+     "bytes_p": 64,
+     "bytes_c": 5408,
+     "bus_words": 3424,
+     "macs": 48672,
+     "lane_utilisation": 0.2287218045112782
+    },
+    {
+     "name": "conv2",
+     "bits": 8,
+     "M": 121,
+     "N": 16,
+     "K": 72,
+     "k_steps": 72,
+     "cycles": 3271,
+     "mac_active": 139392,
+     "stalls": 437,
+     "bytes_a": 8712,
+     "bytes_b": 1152,
+     "bytes_p": 128,
+     "bytes_c": 1936,
+     "bus_words": 2992,
+     "macs": 139392,
+     "lane_utilisation": 0.6658514215836135
+    },
+    {
+     "name": "fc",
+     "bits": 8,
+     "M": 1,
+     "N": 10,
+     "K": 400,
+     "k_steps": 400,
+     "cycles": 855,
+     "mac_active": 4000,
+     "stalls": 41,
+     "bytes_a": 400,
+     "bytes_b": 4800,
+     "bytes_p": 80,
+     "bytes_c": 40,
+     "bus_words": 1340,
+     "macs": 4000,
+     "lane_utilisation": 0.07309941520467836
+    }
+   ],
+   "on_front": false,
+   "speedup_vs_888": {
+    "4": 1.0,
+    "8": 1.0,
+    "16": 1.0
+   }
+  },
+  "884": {
+   "cfg": [
+    8,
+    8,
+    4
+   ],
+   "test_acc": 98.31,
+   "weight_bytes": 3624,
+   "collapsed": false,
+   "cycles": {
+    "4": 20985,
+    "8": 7051,
+    "16": 3630
+   },
+   "lane_utilisation": {
+    "4": 0.5544060594864216,
+    "8": 0.3998134825472955,
+    "16": 0.193712884069197
+   },
+   "bytes_per_inference": 28304,
+   "bytes_N8": {
+    "bytes_a": 17024,
+    "bytes_b": 3624,
+    "bytes_p": 272,
+    "bytes_c": 7384
+   },
+   "layers_N8": [
+    {
+     "name": "conv1",
+     "bits": 8,
+     "M": 676,
+     "N": 8,
+     "K": 9,
+     "k_steps": 9,
+     "cycles": 3325,
+     "mac_active": 48672,
+     "stalls": 1119,
+     "bytes_a": 8112,
+     "bytes_b": 72,
+     "bytes_p": 64,
+     "bytes_c": 5408,
+     "bus_words": 3424,
+     "macs": 48672,
+     "lane_utilisation": 0.2287218045112782
+    },
+    {
+     "name": "conv2",
+     "bits": 8,
+     "M": 121,
+     "N": 16,
+     "K": 72,
+     "k_steps": 72,
+     "cycles": 3271,
+     "mac_active": 139392,
+     "stalls": 437,
+     "bytes_a": 8712,
+     "bytes_b": 1152,
+     "bytes_p": 128,
+     "bytes_c": 1936,
+     "bus_words": 2992,
+     "macs": 139392,
+     "lane_utilisation": 0.6658514215836135
+    },
+    {
+     "name": "fc",
+     "bits": 4,
+     "M": 1,
+     "N": 10,
+     "K": 400,
+     "k_steps": 200,
+     "cycles": 455,
+     "mac_active": 2000,
+     "stalls": 41,
+     "bytes_a": 200,
+     "bytes_b": 2400,
+     "bytes_p": 80,
+     "bytes_c": 40,
+     "bus_words": 690,
+     "macs": 4000,
+     "lane_utilisation": 0.06868131868131869
+    }
+   ],
+   "on_front": false,
+   "speedup_vs_888": {
+    "4": 1.028591851322373,
+    "8": 1.056729541908949,
+    "16": 1.0550964187327823
+   }
+  },
+  "882": {
+   "cfg": [
+    8,
+    8,
+    2
+   ],
+   "test_acc": 97.5,
+   "weight_bytes": 2424,
+   "collapsed": false,
+   "cycles": {
+    "4": 20685,
+    "8": 6851,
+    "16": 3530
+   },
+   "lane_utilisation": {
+    "4": 0.5509960525107868,
+    "8": 0.3940388655462185,
+    "16": 0.1895049254862339
+   },
+   "bytes_per_inference": 27004,
+   "bytes_N8": {
+    "bytes_a": 16924,
+    "bytes_b": 2424,
+    "bytes_p": 272,
+    "bytes_c": 7384
+   },
+   "layers_N8": [
+    {
+     "name": "conv1",
+     "bits": 8,
+     "M": 676,
+     "N": 8,
+     "K": 9,
+     "k_steps": 9,
+     "cycles": 3325,
+     "mac_active": 48672,
+     "stalls": 1119,
+     "bytes_a": 8112,
+     "bytes_b": 72,
+     "bytes_p": 64,
+     "bytes_c": 5408,
+     "bus_words": 3424,
+     "macs": 48672,
+     "lane_utilisation": 0.2287218045112782
+    },
+    {
+     "name": "conv2",
+     "bits": 8,
+     "M": 121,
+     "N": 16,
+     "K": 72,
+     "k_steps": 72,
+     "cycles": 3271,
+     "mac_active": 139392,
+     "stalls": 437,
+     "bytes_a": 8712,
+     "bytes_b": 1152,
+     "bytes_p": 128,
+     "bytes_c": 1936,
+     "bus_words": 2992,
+     "macs": 139392,
+     "lane_utilisation": 0.6658514215836135
+    },
+    {
+     "name": "fc",
+     "bits": 2,
+     "M": 1,
+     "N": 10,
+     "K": 400,
+     "k_steps": 100,
+     "cycles": 255,
+     "mac_active": 1000,
+     "stalls": 41,
+     "bytes_a": 100,
+     "bytes_b": 1200,
+     "bytes_p": 80,
+     "bytes_c": 40,
+     "bus_words": 365,
+     "macs": 4000,
+     "lane_utilisation": 0.061274509803921566
+    }
+   ],
+   "on_front": false,
+   "speedup_vs_888": {
+    "4": 1.043509789702683,
+    "8": 1.0875784556998978,
+    "16": 1.084985835694051
+   }
+  },
+  "848": {
+   "cfg": [
+    8,
+    4,
+    8
+   ],
+   "test_acc": 98.50999999999999,
+   "weight_bytes": 5448,
+   "collapsed": false,
+   "cycles": {
+    "4": 17121,
+    "8": 6299,
+    "16": 3542
+   },
+   "lane_utilisation": {
+    "4": 0.5037347880822493,
+    "8": 0.35649798051793774,
+    "16": 0.17521018215787015
+   },
+   "bytes_per_inference": 25972,
+   "bytes_N8": {
+    "bytes_a": 12868,
+    "bytes_b": 5448,
+    "bytes_p": 272,
+    "bytes_c": 7384
+   },
+   "layers_N8": [
+    {
+     "name": "conv1",
+     "bits": 8,
+     "M": 676,
+     "N": 8,
+     "K": 9,
+     "k_steps": 9,
+     "cycles": 3325,
+     "mac_active": 48672,
+     "stalls": 1119,
+     "bytes_a": 8112,
+     "bytes_b": 72,
+     "bytes_p": 64,
+     "bytes_c": 5408,
+     "bus_words": 3424,
+     "macs": 48672,
+     "lane_utilisation": 0.2287218045112782
+    },
+    {
+     "name": "conv2",
+     "bits": 4,
+     "M": 121,
+     "N": 16,
+     "K": 72,
+     "k_steps": 36,
+     "cycles": 2119,
+     "mac_active": 69696,
+     "stalls": 437,
+     "bytes_a": 4356,
+     "bytes_b": 576,
+     "bytes_p": 128,
+     "bytes_c": 1936,
+     "bus_words": 1759,
+     "macs": 139392,
+     "lane_utilisation": 0.513921661160925
+    },
+    {
+     "name": "fc",
+     "bits": 8,
+     "M": 1,
+     "N": 10,
+     "K": 400,
+     "k_steps": 400,
+     "cycles": 855,
+     "mac_active": 4000,
+     "stalls": 41,
+     "bytes_a": 400,
+     "bytes_b": 4800,
+     "bytes_p": 80,
+     "bytes_c": 40,
+     "bus_words": 1340,
+     "macs": 4000,
+     "lane_utilisation": 0.07309941520467836
+    }
+   ],
+   "on_front": true,
+   "speedup_vs_888": {
+    "4": 1.2607324338531627,
+    "8": 1.1828861724083188,
+    "16": 1.0813099943534725
+   }
+  },
+  "844": {
+   "cfg": [
+    8,
+    4,
+    4
+   ],
+   "test_acc": 98.29,
+   "weight_bytes": 3048,
+   "collapsed": false,
+   "cycles": {
+    "4": 16521,
+    "8": 5899,
+    "16": 3342
+   },
+   "lane_utilisation": {
+    "4": 0.502322467255304,
+    "8": 0.35418387820134545,
+    "16": 0.17346820809248556
+   },
+   "bytes_per_inference": 23372,
+   "bytes_N8": {
+    "bytes_a": 12668,
+    "bytes_b": 3048,
+    "bytes_p": 272,
+    "bytes_c": 7384
+   },
+   "layers_N8": [
+    {
+     "name": "conv1",
+     "bits": 8,
+     "M": 676,
+     "N": 8,
+     "K": 9,
+     "k_steps": 9,
+     "cycles": 3325,
+     "mac_active": 48672,
+     "stalls": 1119,
+     "bytes_a": 8112,
+     "bytes_b": 72,
+     "bytes_p": 64,
+     "bytes_c": 5408,
+     "bus_words": 3424,
+     "macs": 48672,
+     "lane_utilisation": 0.2287218045112782
+    },
+    {
+     "name": "conv2",
+     "bits": 4,
+     "M": 121,
+     "N": 16,
+     "K": 72,
+     "k_steps": 36,
+     "cycles": 2119,
+     "mac_active": 69696,
+     "stalls": 437,
+     "bytes_a": 4356,
+     "bytes_b": 576,
+     "bytes_p": 128,
+     "bytes_c": 1936,
+     "bus_words": 1759,
+     "macs": 139392,
+     "lane_utilisation": 0.513921661160925
+    },
+    {
+     "name": "fc",
+     "bits": 4,
+     "M": 1,
+     "N": 10,
+     "K": 400,
+     "k_steps": 200,
+     "cycles": 455,
+     "mac_active": 2000,
+     "stalls": 41,
+     "bytes_a": 200,
+     "bytes_b": 2400,
+     "bytes_p": 80,
+     "bytes_c": 40,
+     "bus_words": 690,
+     "macs": 4000,
+     "lane_utilisation": 0.06868131868131869
+    }
+   ],
+   "on_front": false,
+   "speedup_vs_888": {
+    "4": 1.3065189758489195,
+    "8": 1.2630954399050687,
+    "16": 1.1460203470975463
+   }
+  },
+  "842": {
+   "cfg": [
+    8,
+    4,
+    2
+   ],
+   "test_acc": 97.41,
+   "weight_bytes": 1848,
+   "collapsed": false,
+   "cycles": {
+    "4": 16221,
+    "8": 5699,
+    "16": 3242
+   },
+   "lane_utilisation": {
+    "4": 0.4995214514585327,
+    "8": 0.3496446463940347,
+    "16": 0.1700861482656994
+   },
+   "bytes_per_inference": 22072,
+   "bytes_N8": {
+    "bytes_a": 12568,
+    "bytes_b": 1848,
+    "bytes_p": 272,
+    "bytes_c": 7384
+   },
+   "layers_N8": [
+    {
+     "name": "conv1",
+     "bits": 8,
+     "M": 676,
+     "N": 8,
+     "K": 9,
+     "k_steps": 9,
+     "cycles": 3325,
+     "mac_active": 48672,
+     "stalls": 1119,
+     "bytes_a": 8112,
+     "bytes_b": 72,
+     "bytes_p": 64,
+     "bytes_c": 5408,
+     "bus_words": 3424,
+     "macs": 48672,
+     "lane_utilisation": 0.2287218045112782
+    },
+    {
+     "name": "conv2",
+     "bits": 4,
+     "M": 121,
+     "N": 16,
+     "K": 72,
+     "k_steps": 36,
+     "cycles": 2119,
+     "mac_active": 69696,
+     "stalls": 437,
+     "bytes_a": 4356,
+     "bytes_b": 576,
+     "bytes_p": 128,
+     "bytes_c": 1936,
+     "bus_words": 1759,
+     "macs": 139392,
+     "lane_utilisation": 0.513921661160925
+    },
+    {
+     "name": "fc",
+     "bits": 2,
+     "M": 1,
+     "N": 10,
+     "K": 400,
+     "k_steps": 100,
+     "cycles": 255,
+     "mac_active": 1000,
+     "stalls": 41,
+     "bytes_a": 100,
+     "bytes_b": 1200,
+     "bytes_p": 80,
+     "bytes_c": 40,
+     "bus_words": 365,
+     "macs": 4000,
+     "lane_utilisation": 0.061274509803921566
+    }
+   ],
+   "on_front": false,
+   "speedup_vs_888": {
+    "4": 1.33068244867764,
+    "8": 1.3074223547990875,
+    "16": 1.1813695249845775
+   }
+  },
+  "828": {
+   "cfg": [
+    8,
+    2,
+    8
+   ],
+   "test_acc": 98.24000000000001,
+   "weight_bytes": 5160,
+   "collapsed": false,
+   "cycles": {
+    "4": 14889,
+    "8": 5723,
+    "16": 3398
+   },
+   "lane_utilisation": {
+    "4": 0.42387005649717513,
+    "8": 0.28989567233384855,
+    "16": 0.1446683378326263
+   },
+   "bytes_per_inference": 23748,
+   "bytes_N8": {
+    "bytes_a": 10932,
+    "bytes_b": 5160,
+    "bytes_p": 272,
+    "bytes_c": 7384
+   },
+   "layers_N8": [
+    {
+     "name": "conv1",
+     "bits": 8,
+     "M": 676,
+     "N": 8,
+     "K": 9,
+     "k_steps": 9,
+     "cycles": 3325,
+     "mac_active": 48672,
+     "stalls": 1119,
+     "bytes_a": 8112,
+     "bytes_b": 72,
+     "bytes_p": 64,
+     "bytes_c": 5408,
+     "bus_words": 3424,
+     "macs": 48672,
+     "lane_utilisation": 0.2287218045112782
+    },
+    {
+     "name": "conv2",
+     "bits": 2,
+     "M": 121,
+     "N": 16,
+     "K": 72,
+     "k_steps": 18,
+     "cycles": 1543,
+     "mac_active": 34848,
+     "stalls": 437,
+     "bytes_a": 2420,
+     "bytes_b": 288,
+     "bytes_p": 128,
+     "bytes_c": 1936,
+     "bus_words": 1203,
+     "macs": 139392,
+     "lane_utilisation": 0.3528839922229423
+    },
+    {
+     "name": "fc",
+     "bits": 8,
+     "M": 1,
+     "N": 10,
+     "K": 400,
+     "k_steps": 400,
+     "cycles": 855,
+     "mac_active": 4000,
+     "stalls": 41,
+     "bytes_a": 400,
+     "bytes_b": 4800,
+     "bytes_p": 80,
+     "bytes_c": 40,
+     "bus_words": 1340,
+     "macs": 4000,
+     "lane_utilisation": 0.07309941520467836
+    }
+   ],
+   "on_front": false,
+   "speedup_vs_888": {
+    "4": 1.4497279871045738,
+    "8": 1.301939542198148,
+    "16": 1.1271336080047087
+   }
+  },
+  "824": {
+   "cfg": [
+    8,
+    2,
+    4
+   ],
+   "test_acc": 98.07000000000001,
+   "weight_bytes": 2760,
+   "collapsed": false,
+   "cycles": {
+    "4": 14289,
+    "8": 5323,
+    "16": 3198
+   },
+   "lane_utilisation": {
+    "4": 0.4228696234191707,
+    "8": 0.28836360142211975,
+    "16": 0.14347867661120672
+   },
+   "bytes_per_inference": 21148,
+   "bytes_N8": {
+    "bytes_a": 10732,
+    "bytes_b": 2760,
+    "bytes_p": 272,
+    "bytes_c": 7384
+   },
+   "layers_N8": [
+    {
+     "name": "conv1",
+     "bits": 8,
+     "M": 676,
+     "N": 8,
+     "K": 9,
+     "k_steps": 9,
+     "cycles": 3325,
+     "mac_active": 48672,
+     "stalls": 1119,
+     "bytes_a": 8112,
+     "bytes_b": 72,
+     "bytes_p": 64,
+     "bytes_c": 5408,
+     "bus_words": 3424,
+     "macs": 48672,
+     "lane_utilisation": 0.2287218045112782
+    },
+    {
+     "name": "conv2",
+     "bits": 2,
+     "M": 121,
+     "N": 16,
+     "K": 72,
+     "k_steps": 18,
+     "cycles": 1543,
+     "mac_active": 34848,
+     "stalls": 437,
+     "bytes_a": 2420,
+     "bytes_b": 288,
+     "bytes_p": 128,
+     "bytes_c": 1936,
+     "bus_words": 1203,
+     "macs": 139392,
+     "lane_utilisation": 0.3528839922229423
+    },
+    {
+     "name": "fc",
+     "bits": 4,
+     "M": 1,
+     "N": 10,
+     "K": 400,
+     "k_steps": 200,
+     "cycles": 455,
+     "mac_active": 2000,
+     "stalls": 41,
+     "bytes_a": 200,
+     "bytes_b": 2400,
+     "bytes_p": 80,
+     "bytes_c": 40,
+     "bus_words": 690,
+     "macs": 4000,
+     "lane_utilisation": 0.06868131868131869
+    }
+   ],
+   "on_front": false,
+   "speedup_vs_888": {
+    "4": 1.5106025614108756,
+    "8": 1.3997745632162315,
+    "16": 1.1976235146966854
+   }
+  },
+  "822": {
+   "cfg": [
+    8,
+    2,
+    2
+   ],
+   "test_acc": 96.66,
+   "weight_bytes": 1560,
+   "collapsed": false,
+   "cycles": {
+    "4": 13989,
+    "8": 5123,
+    "16": 3098
+   },
+   "lane_utilisation": {
+    "4": 0.4208828582448021,
+    "8": 0.28534753256632117,
+    "16": 0.14115710253998118
+   },
+   "bytes_per_inference": 19848,
+   "bytes_N8": {
+    "bytes_a": 10632,
+    "bytes_b": 1560,
+    "bytes_p": 272,
+    "bytes_c": 7384
+   },
+   "layers_N8": [
+    {
+     "name": "conv1",
+     "bits": 8,
+     "M": 676,
+     "N": 8,
+     "K": 9,
+     "k_steps": 9,
+     "cycles": 3325,
+     "mac_active": 48672,
+     "stalls": 1119,
+     "bytes_a": 8112,
+     "bytes_b": 72,
+     "bytes_p": 64,
+     "bytes_c": 5408,
+     "bus_words": 3424,
+     "macs": 48672,
+     "lane_utilisation": 0.2287218045112782
+    },
+    {
+     "name": "conv2",
+     "bits": 2,
+     "M": 121,
+     "N": 16,
+     "K": 72,
+     "k_steps": 18,
+     "cycles": 1543,
+     "mac_active": 34848,
+     "stalls": 437,
+     "bytes_a": 2420,
+     "bytes_b": 288,
+     "bytes_p": 128,
+     "bytes_c": 1936,
+     "bus_words": 1203,
+     "macs": 139392,
+     "lane_utilisation": 0.3528839922229423
+    },
+    {
+     "name": "fc",
+     "bits": 2,
+     "M": 1,
+     "N": 10,
+     "K": 400,
+     "k_steps": 100,
+     "cycles": 255,
+     "mac_active": 1000,
+     "stalls": 41,
+     "bytes_a": 100,
+     "bytes_b": 1200,
+     "bytes_p": 80,
+     "bytes_c": 40,
+     "bus_words": 365,
+     "macs": 4000,
+     "lane_utilisation": 0.061274509803921566
+    }
+   ],
+   "on_front": false,
+   "speedup_vs_888": {
+    "4": 1.5429980699120738,
+    "8": 1.4544212375561194,
+    "16": 1.236281471917366
+   }
+  },
+  "488": {
+   "cfg": [
+    4,
+    8,
+    8
+   ],
+   "test_acc": 98.46000000000001,
+   "weight_bytes": 5992,
+   "collapsed": false,
+   "cycles": {
+    "4": 20233,
+    "8": 7111,
+    "16": 3658
+   },
+   "lane_utilisation": {
+    "4": 0.42831656319132233,
+    "8": 0.29724643423137875,
+    "16": 0.12835757057313943
+   },
+   "bytes_per_inference": 28168,
+   "bytes_N8": {
+    "bytes_a": 14520,
+    "bytes_b": 5992,
+    "bytes_p": 272,
+    "bytes_c": 7384
+   },
+   "layers_N8": [
+    {
+     "name": "conv1",
+     "bits": 4,
+     "M": 676,
+     "N": 8,
+     "K": 9,
+     "k_steps": 5,
+     "cycles": 2985,
+     "mac_active": 27040,
+     "stalls": 1119,
+     "bytes_a": 5408,
+     "bytes_b": 40,
+     "bytes_p": 64,
+     "bytes_c": 5408,
+     "bus_words": 2740,
+     "macs": 48672,
+     "lane_utilisation": 0.12738693467336684
+    },
+    {
+     "name": "conv2",
+     "bits": 8,
+     "M": 121,
+     "N": 16,
+     "K": 72,
+     "k_steps": 72,
+     "cycles": 3271,
+     "mac_active": 139392,
+     "stalls": 437,
+     "bytes_a": 8712,
+     "bytes_b": 1152,
+     "bytes_p": 128,
+     "bytes_c": 1936,
+     "bus_words": 2992,
+     "macs": 139392,
+     "lane_utilisation": 0.6658514215836135
+    },
+    {
+     "name": "fc",
+     "bits": 8,
+     "M": 1,
+     "N": 10,
+     "K": 400,
+     "k_steps": 400,
+     "cycles": 855,
+     "mac_active": 4000,
+     "stalls": 41,
+     "bytes_a": 400,
+     "bytes_b": 4800,
+     "bytes_p": 80,
+     "bytes_c": 40,
+     "bus_words": 1340,
+     "macs": 4000,
+     "lane_utilisation": 0.07309941520467836
+    }
+   ],
+   "on_front": false,
+   "speedup_vs_888": {
+    "4": 1.0668215291849947,
+    "8": 1.0478132470819856,
+    "16": 1.0470202296336797
+   }
+  },
+  "484": {
+   "cfg": [
+    4,
+    8,
+    4
+   ],
+   "test_acc": 98.35000000000001,
+   "weight_bytes": 3592,
+   "collapsed": false,
+   "cycles": {
+    "4": 19633,
+    "8": 6711,
+    "16": 3458
+   },
+   "lane_utilisation": {
+    "4": 0.42729505570782755,
+    "8": 0.2956358979410895,
+    "16": 0.12742017663043478
+   },
+   "bytes_per_inference": 25568,
+   "bytes_N8": {
+    "bytes_a": 14320,
+    "bytes_b": 3592,
+    "bytes_p": 272,
+    "bytes_c": 7384
+   },
+   "layers_N8": [
+    {
+     "name": "conv1",
+     "bits": 4,
+     "M": 676,
+     "N": 8,
+     "K": 9,
+     "k_steps": 5,
+     "cycles": 2985,
+     "mac_active": 27040,
+     "stalls": 1119,
+     "bytes_a": 5408,
+     "bytes_b": 40,
+     "bytes_p": 64,
+     "bytes_c": 5408,
+     "bus_words": 2740,
+     "macs": 48672,
+     "lane_utilisation": 0.12738693467336684
+    },
+    {
+     "name": "conv2",
+     "bits": 8,
+     "M": 121,
+     "N": 16,
+     "K": 72,
+     "k_steps": 72,
+     "cycles": 3271,
+     "mac_active": 139392,
+     "stalls": 437,
+     "bytes_a": 8712,
+     "bytes_b": 1152,
+     "bytes_p": 128,
+     "bytes_c": 1936,
+     "bus_words": 2992,
+     "macs": 139392,
+     "lane_utilisation": 0.6658514215836135
+    },
+    {
+     "name": "fc",
+     "bits": 4,
+     "M": 1,
+     "N": 10,
+     "K": 400,
+     "k_steps": 200,
+     "cycles": 455,
+     "mac_active": 2000,
+     "stalls": 41,
+     "bytes_a": 200,
+     "bytes_b": 2400,
+     "bytes_p": 80,
+     "bytes_c": 40,
+     "bus_words": 690,
+     "macs": 4000,
+     "lane_utilisation": 0.06868131868131869
+    }
+   ],
+   "on_front": false,
+   "speedup_vs_888": {
+    "4": 1.0994244384454746,
+    "8": 1.1102667262703025,
+    "16": 1.1075766338924233
+   }
+  },
+  "482": {
+   "cfg": [
+    4,
+    8,
+    2
+   ],
+   "test_acc": 97.48,
+   "weight_bytes": 2392,
+   "collapsed": false,
+   "cycles": {
+    "4": 19333,
+    "8": 6511,
+    "16": 3358
+   },
+   "lane_utilisation": {
+    "4": 0.42526658872710527,
+    "8": 0.2924666211870188,
+    "16": 0.12558587211248745
+   },
+   "bytes_per_inference": 24268,
+   "bytes_N8": {
+    "bytes_a": 14220,
+    "bytes_b": 2392,
+    "bytes_p": 272,
+    "bytes_c": 7384
+   },
+   "layers_N8": [
+    {
+     "name": "conv1",
+     "bits": 4,
+     "M": 676,
+     "N": 8,
+     "K": 9,
+     "k_steps": 5,
+     "cycles": 2985,
+     "mac_active": 27040,
+     "stalls": 1119,
+     "bytes_a": 5408,
+     "bytes_b": 40,
+     "bytes_p": 64,
+     "bytes_c": 5408,
+     "bus_words": 2740,
+     "macs": 48672,
+     "lane_utilisation": 0.12738693467336684
+    },
+    {
+     "name": "conv2",
+     "bits": 8,
+     "M": 121,
+     "N": 16,
+     "K": 72,
+     "k_steps": 72,
+     "cycles": 3271,
+     "mac_active": 139392,
+     "stalls": 437,
+     "bytes_a": 8712,
+     "bytes_b": 1152,
+     "bytes_p": 128,
+     "bytes_c": 1936,
+     "bus_words": 2992,
+     "macs": 139392,
+     "lane_utilisation": 0.6658514215836135
+    },
+    {
+     "name": "fc",
+     "bits": 2,
+     "M": 1,
+     "N": 10,
+     "K": 400,
+     "k_steps": 100,
+     "cycles": 255,
+     "mac_active": 1000,
+     "stalls": 41,
+     "bytes_a": 100,
+     "bytes_b": 1200,
+     "bytes_p": 80,
+     "bytes_c": 40,
+     "bus_words": 365,
+     "macs": 4000,
+     "lane_utilisation": 0.061274509803921566
+    }
+   ],
+   "on_front": false,
+   "speedup_vs_888": {
+    "4": 1.116484766978741,
+    "8": 1.144371064352634,
+    "16": 1.1405598570577724
+   }
+  },
+  "448": {
+   "cfg": [
+    4,
+    4,
+    8
+   ],
+   "test_acc": 98.45,
+   "weight_bytes": 5416,
+   "collapsed": false,
+   "cycles": {
+    "4": 15769,
+    "8": 5959,
+    "16": 3370
+   },
+   "lane_utilisation": {
+    "4": 0.39655115457038087,
+    "8": 0.2712645756124017,
+    "16": 0.11914403684294109
+   },
+   "bytes_per_inference": 23236,
+   "bytes_N8": {
+    "bytes_a": 10164,
+    "bytes_b": 5416,
+    "bytes_p": 272,
+    "bytes_c": 7384
+   },
+   "layers_N8": [
+    {
+     "name": "conv1",
+     "bits": 4,
+     "M": 676,
+     "N": 8,
+     "K": 9,
+     "k_steps": 5,
+     "cycles": 2985,
+     "mac_active": 27040,
+     "stalls": 1119,
+     "bytes_a": 5408,
+     "bytes_b": 40,
+     "bytes_p": 64,
+     "bytes_c": 5408,
+     "bus_words": 2740,
+     "macs": 48672,
+     "lane_utilisation": 0.12738693467336684
+    },
+    {
+     "name": "conv2",
+     "bits": 4,
+     "M": 121,
+     "N": 16,
+     "K": 72,
+     "k_steps": 36,
+     "cycles": 2119,
+     "mac_active": 69696,
+     "stalls": 437,
+     "bytes_a": 4356,
+     "bytes_b": 576,
+     "bytes_p": 128,
+     "bytes_c": 1936,
+     "bus_words": 1759,
+     "macs": 139392,
+     "lane_utilisation": 0.513921661160925
+    },
+    {
+     "name": "fc",
+     "bits": 8,
+     "M": 1,
+     "N": 10,
+     "K": 400,
+     "k_steps": 400,
+     "cycles": 855,
+     "mac_active": 4000,
+     "stalls": 41,
+     "bytes_a": 400,
+     "bytes_b": 4800,
+     "bytes_p": 80,
+     "bytes_c": 40,
+     "bus_words": 1340,
+     "macs": 4000,
+     "lane_utilisation": 0.07309941520467836
+    }
+   ],
+   "on_front": true,
+   "speedup_vs_888": {
+    "4": 1.368824909632824,
+    "8": 1.2503775801308945,
+    "16": 1.1364985163204748
+   }
+  },
+  "444": {
+   "cfg": [
+    4,
+    4,
+    4
+   ],
+   "test_acc": 98.19,
+   "weight_bytes": 3016,
+   "collapsed": false,
+   "cycles": {
+    "4": 15169,
+    "8": 5559,
+    "16": 3170
+   },
+   "lane_utilisation": {
+    "4": 0.39567539059924844,
+    "8": 0.26992264795826587,
+    "16": 0.11833596214511041
+   },
+   "bytes_per_inference": 20636,
+   "bytes_N8": {
+    "bytes_a": 9964,
+    "bytes_b": 3016,
+    "bytes_p": 272,
+    "bytes_c": 7384
+   },
+   "layers_N8": [
+    {
+     "name": "conv1",
+     "bits": 4,
+     "M": 676,
+     "N": 8,
+     "K": 9,
+     "k_steps": 5,
+     "cycles": 2985,
+     "mac_active": 27040,
+     "stalls": 1119,
+     "bytes_a": 5408,
+     "bytes_b": 40,
+     "bytes_p": 64,
+     "bytes_c": 5408,
+     "bus_words": 2740,
+     "macs": 48672,
+     "lane_utilisation": 0.12738693467336684
+    },
+    {
+     "name": "conv2",
+     "bits": 4,
+     "M": 121,
+     "N": 16,
+     "K": 72,
+     "k_steps": 36,
+     "cycles": 2119,
+     "mac_active": 69696,
+     "stalls": 437,
+     "bytes_a": 4356,
+     "bytes_b": 576,
+     "bytes_p": 128,
+     "bytes_c": 1936,
+     "bus_words": 1759,
+     "macs": 139392,
+     "lane_utilisation": 0.513921661160925
+    },
+    {
+     "name": "fc",
+     "bits": 4,
+     "M": 1,
+     "N": 10,
+     "K": 400,
+     "k_steps": 200,
+     "cycles": 455,
+     "mac_active": 2000,
+     "stalls": 41,
+     "bytes_a": 200,
+     "bytes_b": 2400,
+     "bytes_p": 80,
+     "bytes_c": 40,
+     "bus_words": 690,
+     "macs": 4000,
+     "lane_utilisation": 0.06868131868131869
+    }
+   ],
+   "on_front": false,
+   "speedup_vs_888": {
+    "4": 1.4229678950491134,
+    "8": 1.3403489836301492,
+    "16": 1.2082018927444795
+   }
+  },
+  "442": {
+   "cfg": [
+    4,
+    4,
+    2
+   ],
+   "test_acc": 97.34,
+   "weight_bytes": 1816,
+   "collapsed": false,
+   "cycles": {
+    "4": 14869,
+    "8": 5359,
+    "16": 3070
+   },
+   "lane_utilisation": {
+    "4": 0.39393541611971644,
+    "8": 0.2672782329889562,
+    "16": 0.11675225645813882
+   },
+   "bytes_per_inference": 19336,
+   "bytes_N8": {
+    "bytes_a": 9864,
+    "bytes_b": 1816,
+    "bytes_p": 272,
+    "bytes_c": 7384
+   },
+   "layers_N8": [
+    {
+     "name": "conv1",
+     "bits": 4,
+     "M": 676,
+     "N": 8,
+     "K": 9,
+     "k_steps": 5,
+     "cycles": 2985,
+     "mac_active": 27040,
+     "stalls": 1119,
+     "bytes_a": 5408,
+     "bytes_b": 40,
+     "bytes_p": 64,
+     "bytes_c": 5408,
+     "bus_words": 2740,
+     "macs": 48672,
+     "lane_utilisation": 0.12738693467336684
+    },
+    {
+     "name": "conv2",
+     "bits": 4,
+     "M": 121,
+     "N": 16,
+     "K": 72,
+     "k_steps": 36,
+     "cycles": 2119,
+     "mac_active": 69696,
+     "stalls": 437,
+     "bytes_a": 4356,
+     "bytes_b": 576,
+     "bytes_p": 128,
+     "bytes_c": 1936,
+     "bus_words": 1759,
+     "macs": 139392,
+     "lane_utilisation": 0.513921661160925
+    },
+    {
+     "name": "fc",
+     "bits": 2,
+     "M": 1,
+     "N": 10,
+     "K": 400,
+     "k_steps": 100,
+     "cycles": 255,
+     "mac_active": 1000,
+     "stalls": 41,
+     "bytes_a": 100,
+     "bytes_b": 1200,
+     "bytes_p": 80,
+     "bytes_c": 40,
+     "bus_words": 365,
+     "macs": 4000,
+     "lane_utilisation": 0.061274509803921566
+    }
+   ],
+   "on_front": false,
+   "speedup_vs_888": {
+    "4": 1.4516779877597688,
+    "8": 1.3903713379361822,
+    "16": 1.247557003257329
+   }
+  },
+  "428": {
+   "cfg": [
+    4,
+    2,
+    8
+   ],
+   "test_acc": 98.22,
+   "weight_bytes": 5128,
+   "collapsed": false,
+   "cycles": {
+    "4": 13537,
+    "8": 5383,
+    "16": 3226
+   },
+   "lane_utilisation": {
+    "4": 0.345329535974224,
+    "8": 0.23089943833192275,
+    "16": 0.10418691848354396
+   },
+   "bytes_per_inference": 21012,
+   "bytes_N8": {
+    "bytes_a": 8228,
+    "bytes_b": 5128,
+    "bytes_p": 272,
+    "bytes_c": 7384
+   },
+   "layers_N8": [
+    {
+     "name": "conv1",
+     "bits": 4,
+     "M": 676,
+     "N": 8,
+     "K": 9,
+     "k_steps": 5,
+     "cycles": 2985,
+     "mac_active": 27040,
+     "stalls": 1119,
+     "bytes_a": 5408,
+     "bytes_b": 40,
+     "bytes_p": 64,
+     "bytes_c": 5408,
+     "bus_words": 2740,
+     "macs": 48672,
+     "lane_utilisation": 0.12738693467336684
+    },
+    {
+     "name": "conv2",
+     "bits": 2,
+     "M": 121,
+     "N": 16,
+     "K": 72,
+     "k_steps": 18,
+     "cycles": 1543,
+     "mac_active": 34848,
+     "stalls": 437,
+     "bytes_a": 2420,
+     "bytes_b": 288,
+     "bytes_p": 128,
+     "bytes_c": 1936,
+     "bus_words": 1203,
+     "macs": 139392,
+     "lane_utilisation": 0.3528839922229423
+    },
+    {
+     "name": "fc",
+     "bits": 8,
+     "M": 1,
+     "N": 10,
+     "K": 400,
+     "k_steps": 400,
+     "cycles": 855,
+     "mac_active": 4000,
+     "stalls": 41,
+     "bytes_a": 400,
+     "bytes_b": 4800,
+     "bytes_p": 80,
+     "bytes_c": 40,
+     "bus_words": 1340,
+     "macs": 4000,
+     "lane_utilisation": 0.07309941520467836
+    }
+   ],
+   "on_front": true,
+   "speedup_vs_888": {
+    "4": 1.594518726453424,
+    "8": 1.3841723945755156,
+    "16": 1.1872287662740235
+   }
+  },
+  "424": {
+   "cfg": [
+    4,
+    2,
+    4
+   ],
+   "test_acc": 97.96000000000001,
+   "weight_bytes": 2728,
+   "collapsed": false,
+   "cycles": {
+    "4": 12937,
+    "8": 4983,
+    "16": 3026
+   },
+   "lane_utilisation": {
+    "4": 0.3446652118984725,
+    "8": 0.22992644805393808,
+    "16": 0.10356847045831033
+   },
+   "bytes_per_inference": 18412,
+   "bytes_N8": {
+    "bytes_a": 8028,
+    "bytes_b": 2728,
+    "bytes_p": 272,
+    "bytes_c": 7384
+   },
+   "layers_N8": [
+    {
+     "name": "conv1",
+     "bits": 4,
+     "M": 676,
+     "N": 8,
+     "K": 9,
+     "k_steps": 5,
+     "cycles": 2985,
+     "mac_active": 27040,
+     "stalls": 1119,
+     "bytes_a": 5408,
+     "bytes_b": 40,
+     "bytes_p": 64,
+     "bytes_c": 5408,
+     "bus_words": 2740,
+     "macs": 48672,
+     "lane_utilisation": 0.12738693467336684
+    },
+    {
+     "name": "conv2",
+     "bits": 2,
+     "M": 121,
+     "N": 16,
+     "K": 72,
+     "k_steps": 18,
+     "cycles": 1543,
+     "mac_active": 34848,
+     "stalls": 437,
+     "bytes_a": 2420,
+     "bytes_b": 288,
+     "bytes_p": 128,
+     "bytes_c": 1936,
+     "bus_words": 1203,
+     "macs": 139392,
+     "lane_utilisation": 0.3528839922229423
+    },
+    {
+     "name": "fc",
+     "bits": 4,
+     "M": 1,
+     "N": 10,
+     "K": 400,
+     "k_steps": 200,
+     "cycles": 455,
+     "mac_active": 2000,
+     "stalls": 41,
+     "bytes_a": 200,
+     "bytes_b": 2400,
+     "bytes_p": 80,
+     "bytes_c": 40,
+     "bus_words": 690,
+     "macs": 4000,
+     "lane_utilisation": 0.06868131868131869
+    }
+   ],
+   "on_front": true,
+   "speedup_vs_888": {
+    "4": 1.6684702790446007,
+    "8": 1.495283965482641,
+    "16": 1.2656972901520158
+   }
+  },
+  "422": {
+   "cfg": [
+    4,
+    2,
+    2
+   ],
+   "test_acc": 96.67999999999999,
+   "weight_bytes": 1528,
+   "collapsed": false,
+   "cycles": {
+    "4": 12637,
+    "8": 4783,
+    "16": 2926
+   },
+   "lane_utilisation": {
+    "4": 0.3433442022767576,
+    "8": 0.22800486248290533,
+    "16": 0.10235334242837653
+   },
+   "bytes_per_inference": 17112,
+   "bytes_N8": {
+    "bytes_a": 7928,
+    "bytes_b": 1528,
+    "bytes_p": 272,
+    "bytes_c": 7384
+   },
+   "layers_N8": [
+    {
+     "name": "conv1",
+     "bits": 4,
+     "M": 676,
+     "N": 8,
+     "K": 9,
+     "k_steps": 5,
+     "cycles": 2985,
+     "mac_active": 27040,
+     "stalls": 1119,
+     "bytes_a": 5408,
+     "bytes_b": 40,
+     "bytes_p": 64,
+     "bytes_c": 5408,
+     "bus_words": 2740,
+     "macs": 48672,
+     "lane_utilisation": 0.12738693467336684
+    },
+    {
+     "name": "conv2",
+     "bits": 2,
+     "M": 121,
+     "N": 16,
+     "K": 72,
+     "k_steps": 18,
+     "cycles": 1543,
+     "mac_active": 34848,
+     "stalls": 437,
+     "bytes_a": 2420,
+     "bytes_b": 288,
+     "bytes_p": 128,
+     "bytes_c": 1936,
+     "bus_words": 1203,
+     "macs": 139392,
+     "lane_utilisation": 0.3528839922229423
+    },
+    {
+     "name": "fc",
+     "bits": 2,
+     "M": 1,
+     "N": 10,
+     "K": 400,
+     "k_steps": 100,
+     "cycles": 255,
+     "mac_active": 1000,
+     "stalls": 41,
+     "bytes_a": 100,
+     "bytes_b": 1200,
+     "bytes_p": 80,
+     "bytes_c": 40,
+     "bus_words": 365,
+     "macs": 4000,
+     "lane_utilisation": 0.061274509803921566
+    }
+   ],
+   "on_front": true,
+   "speedup_vs_888": {
+    "4": 1.7080794492363693,
+    "8": 1.55780890654401,
+    "16": 1.3089542036910458
+   }
+  },
+  "288": {
+   "cfg": [
+    2,
+    8,
+    8
+   ],
+   "test_acc": 98.4,
+   "weight_bytes": 5976,
+   "collapsed": false,
+   "cycles": {
+    "4": 19557,
+    "8": 6941,
+    "16": 3572
+   },
+   "lane_utilisation": {
+    "4": 0.2934389361494084,
+    "8": 0.1950474457298843,
+    "16": 0.0759746835443038
+   },
+   "bytes_per_inference": 25448,
+   "bytes_N8": {
+    "bytes_a": 11816,
+    "bytes_b": 5976,
+    "bytes_p": 272,
+    "bytes_c": 7384
+   },
+   "layers_N8": [
+    {
+     "name": "conv1",
+     "bits": 2,
+     "M": 676,
+     "N": 8,
+     "K": 9,
+     "k_steps": 3,
+     "cycles": 2815,
+     "mac_active": 16224,
+     "stalls": 1119,
+     "bytes_a": 2704,
+     "bytes_b": 24,
+     "bytes_p": 64,
+     "bytes_c": 5408,
+     "bus_words": 2060,
+     "macs": 48672,
+     "lane_utilisation": 0.06753996447602131
+    },
+    {
+     "name": "conv2",
+     "bits": 8,
+     "M": 121,
+     "N": 16,
+     "K": 72,
+     "k_steps": 72,
+     "cycles": 3271,
+     "mac_active": 139392,
+     "stalls": 437,
+     "bytes_a": 8712,
+     "bytes_b": 1152,
+     "bytes_p": 128,
+     "bytes_c": 1936,
+     "bus_words": 2992,
+     "macs": 139392,
+     "lane_utilisation": 0.6658514215836135
+    },
+    {
+     "name": "fc",
+     "bits": 8,
+     "M": 1,
+     "N": 10,
+     "K": 400,
+     "k_steps": 400,
+     "cycles": 855,
+     "mac_active": 4000,
+     "stalls": 41,
+     "bytes_a": 400,
+     "bytes_b": 4800,
+     "bytes_p": 80,
+     "bytes_c": 40,
+     "bus_words": 1340,
+     "macs": 4000,
+     "lane_utilisation": 0.07309941520467836
+    }
+   ],
+   "on_front": false,
+   "speedup_vs_888": {
+    "4": 1.1036968860254641,
+    "8": 1.073476444316381,
+    "16": 1.072228443449048
+   }
+  },
+  "284": {
+   "cfg": [
+    2,
+    8,
+    4
+   ],
+   "test_acc": 98.11999999999999,
+   "weight_bytes": 3576,
+   "collapsed": false,
+   "cycles": {
+    "4": 18957,
+    "8": 6541,
+    "16": 3372
+   },
+   "lane_utilisation": {
+    "4": 0.29295912141549724,
+    "8": 0.19435269736416036,
+    "16": 0.07564529138939302
+   },
+   "bytes_per_inference": 22848,
+   "bytes_N8": {
+    "bytes_a": 11616,
+    "bytes_b": 3576,
+    "bytes_p": 272,
+    "bytes_c": 7384
+   },
+   "layers_N8": [
+    {
+     "name": "conv1",
+     "bits": 2,
+     "M": 676,
+     "N": 8,
+     "K": 9,
+     "k_steps": 3,
+     "cycles": 2815,
+     "mac_active": 16224,
+     "stalls": 1119,
+     "bytes_a": 2704,
+     "bytes_b": 24,
+     "bytes_p": 64,
+     "bytes_c": 5408,
+     "bus_words": 2060,
+     "macs": 48672,
+     "lane_utilisation": 0.06753996447602131
+    },
+    {
+     "name": "conv2",
+     "bits": 8,
+     "M": 121,
+     "N": 16,
+     "K": 72,
+     "k_steps": 72,
+     "cycles": 3271,
+     "mac_active": 139392,
+     "stalls": 437,
+     "bytes_a": 8712,
+     "bytes_b": 1152,
+     "bytes_p": 128,
+     "bytes_c": 1936,
+     "bus_words": 2992,
+     "macs": 139392,
+     "lane_utilisation": 0.6658514215836135
+    },
+    {
+     "name": "fc",
+     "bits": 4,
+     "M": 1,
+     "N": 10,
+     "K": 400,
+     "k_steps": 200,
+     "cycles": 455,
+     "mac_active": 2000,
+     "stalls": 41,
+     "bytes_a": 200,
+     "bytes_b": 2400,
+     "bytes_p": 80,
+     "bytes_c": 40,
+     "bus_words": 690,
+     "macs": 4000,
+     "lane_utilisation": 0.06868131868131869
+    }
+   ],
+   "on_front": false,
+   "speedup_vs_888": {
+    "4": 1.1386295299889222,
+    "8": 1.1391224583397035,
+    "16": 1.1358244365361803
+   }
+  },
+  "282": {
+   "cfg": [
+    2,
+    8,
+    2
+   ],
+   "test_acc": 97.22,
+   "weight_bytes": 2376,
+   "collapsed": false,
+   "cycles": {
+    "4": 18657,
+    "8": 6341,
+    "16": 3272
+   },
+   "lane_utilisation": {
+    "4": 0.29200418399863776,
+    "8": 0.19297794354060832,
+    "16": 0.07499500199920033
+   },
+   "bytes_per_inference": 21548,
+   "bytes_N8": {
+    "bytes_a": 11516,
+    "bytes_b": 2376,
+    "bytes_p": 272,
+    "bytes_c": 7384
+   },
+   "layers_N8": [
+    {
+     "name": "conv1",
+     "bits": 2,
+     "M": 676,
+     "N": 8,
+     "K": 9,
+     "k_steps": 3,
+     "cycles": 2815,
+     "mac_active": 16224,
+     "stalls": 1119,
+     "bytes_a": 2704,
+     "bytes_b": 24,
+     "bytes_p": 64,
+     "bytes_c": 5408,
+     "bus_words": 2060,
+     "macs": 48672,
+     "lane_utilisation": 0.06753996447602131
+    },
+    {
+     "name": "conv2",
+     "bits": 8,
+     "M": 121,
+     "N": 16,
+     "K": 72,
+     "k_steps": 72,
+     "cycles": 3271,
+     "mac_active": 139392,
+     "stalls": 437,
+     "bytes_a": 8712,
+     "bytes_b": 1152,
+     "bytes_p": 128,
+     "bytes_c": 1936,
+     "bus_words": 2992,
+     "macs": 139392,
+     "lane_utilisation": 0.6658514215836135
+    },
+    {
+     "name": "fc",
+     "bits": 2,
+     "M": 1,
+     "N": 10,
+     "K": 400,
+     "k_steps": 100,
+     "cycles": 255,
+     "mac_active": 1000,
+     "stalls": 41,
+     "bytes_a": 100,
+     "bytes_b": 1200,
+     "bytes_p": 80,
+     "bytes_c": 40,
+     "bus_words": 365,
+     "macs": 4000,
+     "lane_utilisation": 0.061274509803921566
+    }
+   ],
+   "on_front": false,
+   "speedup_vs_888": {
+    "4": 1.156938414536099,
+    "8": 1.175051253745466,
+    "16": 1.1705378973105134
+   }
+  },
+  "248": {
+   "cfg": [
+    2,
+    4,
+    8
+   ],
+   "test_acc": 98.37,
+   "weight_bytes": 5400,
+   "collapsed": false,
+   "cycles": {
+    "4": 15093,
+    "8": 5789,
+    "16": 3284
+   },
+   "lane_utilisation": {
+    "4": 0.2781730123050541,
+    "8": 0.18351372836788357,
+    "16": 0.07264936574029243
+   },
+   "bytes_per_inference": 20516,
+   "bytes_N8": {
+    "bytes_a": 7460,
+    "bytes_b": 5400,
+    "bytes_p": 272,
+    "bytes_c": 7384
+   },
+   "layers_N8": [
+    {
+     "name": "conv1",
+     "bits": 2,
+     "M": 676,
+     "N": 8,
+     "K": 9,
+     "k_steps": 3,
+     "cycles": 2815,
+     "mac_active": 16224,
+     "stalls": 1119,
+     "bytes_a": 2704,
+     "bytes_b": 24,
+     "bytes_p": 64,
+     "bytes_c": 5408,
+     "bus_words": 2060,
+     "macs": 48672,
+     "lane_utilisation": 0.06753996447602131
+    },
+    {
+     "name": "conv2",
+     "bits": 4,
+     "M": 121,
+     "N": 16,
+     "K": 72,
+     "k_steps": 36,
+     "cycles": 2119,
+     "mac_active": 69696,
+     "stalls": 437,
+     "bytes_a": 4356,
+     "bytes_b": 576,
+     "bytes_p": 128,
+     "bytes_c": 1936,
+     "bus_words": 1759,
+     "macs": 139392,
+     "lane_utilisation": 0.513921661160925
+    },
+    {
+     "name": "fc",
+     "bits": 8,
+     "M": 1,
+     "N": 10,
+     "K": 400,
+     "k_steps": 400,
+     "cycles": 855,
+     "mac_active": 4000,
+     "stalls": 41,
+     "bytes_a": 400,
+     "bytes_b": 4800,
+     "bytes_p": 80,
+     "bytes_c": 40,
+     "bus_words": 1340,
+     "macs": 4000,
+     "lane_utilisation": 0.07309941520467836
+    }
+   ],
+   "on_front": true,
+   "speedup_vs_888": {
+    "4": 1.430133174319221,
+    "8": 1.287096216963206,
+    "16": 1.16626065773447
+   }
+  },
+  "244": {
+   "cfg": [
+    2,
+    4,
+    4
+   ],
+   "test_acc": 98.25,
+   "weight_bytes": 3000,
+   "collapsed": false,
+   "cycles": {
+    "4": 14493,
+    "8": 5389,
+    "16": 3084
+   },
+   "lane_utilisation": {
+    "4": 0.27774178621008794,
+    "8": 0.18289858605558265,
+    "16": 0.07234811957569913
+   },
+   "bytes_per_inference": 17916,
+   "bytes_N8": {
+    "bytes_a": 7260,
+    "bytes_b": 3000,
+    "bytes_p": 272,
+    "bytes_c": 7384
+   },
+   "layers_N8": [
+    {
+     "name": "conv1",
+     "bits": 2,
+     "M": 676,
+     "N": 8,
+     "K": 9,
+     "k_steps": 3,
+     "cycles": 2815,
+     "mac_active": 16224,
+     "stalls": 1119,
+     "bytes_a": 2704,
+     "bytes_b": 24,
+     "bytes_p": 64,
+     "bytes_c": 5408,
+     "bus_words": 2060,
+     "macs": 48672,
+     "lane_utilisation": 0.06753996447602131
+    },
+    {
+     "name": "conv2",
+     "bits": 4,
+     "M": 121,
+     "N": 16,
+     "K": 72,
+     "k_steps": 36,
+     "cycles": 2119,
+     "mac_active": 69696,
+     "stalls": 437,
+     "bytes_a": 4356,
+     "bytes_b": 576,
+     "bytes_p": 128,
+     "bytes_c": 1936,
+     "bus_words": 1759,
+     "macs": 139392,
+     "lane_utilisation": 0.513921661160925
+    },
+    {
+     "name": "fc",
+     "bits": 4,
+     "M": 1,
+     "N": 10,
+     "K": 400,
+     "k_steps": 200,
+     "cycles": 455,
+     "mac_active": 2000,
+     "stalls": 41,
+     "bytes_a": 200,
+     "bytes_b": 2400,
+     "bytes_p": 80,
+     "bytes_c": 40,
+     "bus_words": 690,
+     "macs": 4000,
+     "lane_utilisation": 0.06868131868131869
+    }
+   ],
+   "on_front": true,
+   "speedup_vs_888": {
+    "4": 1.4893396812254192,
+    "8": 1.3826312859528669,
+    "16": 1.24189364461738
+   }
+  },
+  "242": {
+   "cfg": [
+    2,
+    4,
+    2
+   ],
+   "test_acc": 97.13000000000001,
+   "weight_bytes": 1800,
+   "collapsed": false,
+   "cycles": {
+    "4": 14193,
+    "8": 5189,
+    "16": 2984
+   },
+   "lane_utilisation": {
+    "4": 0.27688333256446923,
+    "8": 0.18168059087056546,
+    "16": 0.07175306044376435
+   },
+   "bytes_per_inference": 16616,
+   "bytes_N8": {
+    "bytes_a": 7160,
+    "bytes_b": 1800,
+    "bytes_p": 272,
+    "bytes_c": 7384
+   },
+   "layers_N8": [
+    {
+     "name": "conv1",
+     "bits": 2,
+     "M": 676,
+     "N": 8,
+     "K": 9,
+     "k_steps": 3,
+     "cycles": 2815,
+     "mac_active": 16224,
+     "stalls": 1119,
+     "bytes_a": 2704,
+     "bytes_b": 24,
+     "bytes_p": 64,
+     "bytes_c": 5408,
+     "bus_words": 2060,
+     "macs": 48672,
+     "lane_utilisation": 0.06753996447602131
+    },
+    {
+     "name": "conv2",
+     "bits": 4,
+     "M": 121,
+     "N": 16,
+     "K": 72,
+     "k_steps": 36,
+     "cycles": 2119,
+     "mac_active": 69696,
+     "stalls": 437,
+     "bytes_a": 4356,
+     "bytes_b": 576,
+     "bytes_p": 128,
+     "bytes_c": 1936,
+     "bus_words": 1759,
+     "macs": 139392,
+     "lane_utilisation": 0.513921661160925
+    },
+    {
+     "name": "fc",
+     "bits": 2,
+     "M": 1,
+     "N": 10,
+     "K": 400,
+     "k_steps": 100,
+     "cycles": 255,
+     "mac_active": 1000,
+     "stalls": 41,
+     "bytes_a": 100,
+     "bytes_b": 1200,
+     "bytes_p": 80,
+     "bytes_c": 40,
+     "bus_words": 365,
+     "macs": 4000,
+     "lane_utilisation": 0.061274509803921566
+    }
+   ],
+   "on_front": false,
+   "speedup_vs_888": {
+    "4": 1.5208201225956457,
+    "8": 1.4359221429947966,
+    "16": 1.2835120643431635
+   }
+  },
+  "228": {
+   "cfg": [
+    2,
+    2,
+    8
+   ],
+   "test_acc": 98.2,
+   "weight_bytes": 5112,
+   "collapsed": false,
+   "cycles": {
+    "4": 12861,
+    "8": 5213,
+    "16": 3140
+   },
+   "lane_utilisation": {
+    "4": 0.2519572654954558,
+    "8": 0.16410564882156722,
+    "16": 0.06680170955391328
+   },
+   "bytes_per_inference": 18292,
+   "bytes_N8": {
+    "bytes_a": 5524,
+    "bytes_b": 5112,
+    "bytes_p": 272,
+    "bytes_c": 7384
+   },
+   "layers_N8": [
+    {
+     "name": "conv1",
+     "bits": 2,
+     "M": 676,
+     "N": 8,
+     "K": 9,
+     "k_steps": 3,
+     "cycles": 2815,
+     "mac_active": 16224,
+     "stalls": 1119,
+     "bytes_a": 2704,
+     "bytes_b": 24,
+     "bytes_p": 64,
+     "bytes_c": 5408,
+     "bus_words": 2060,
+     "macs": 48672,
+     "lane_utilisation": 0.06753996447602131
+    },
+    {
+     "name": "conv2",
+     "bits": 2,
+     "M": 121,
+     "N": 16,
+     "K": 72,
+     "k_steps": 18,
+     "cycles": 1543,
+     "mac_active": 34848,
+     "stalls": 437,
+     "bytes_a": 2420,
+     "bytes_b": 288,
+     "bytes_p": 128,
+     "bytes_c": 1936,
+     "bus_words": 1203,
+     "macs": 139392,
+     "lane_utilisation": 0.3528839922229423
+    },
+    {
+     "name": "fc",
+     "bits": 8,
+     "M": 1,
+     "N": 10,
+     "K": 400,
+     "k_steps": 400,
+     "cycles": 855,
+     "mac_active": 4000,
+     "stalls": 41,
+     "bytes_a": 400,
+     "bytes_b": 4800,
+     "bytes_p": 80,
+     "bytes_c": 40,
+     "bus_words": 1340,
+     "macs": 4000,
+     "lane_utilisation": 0.07309941520467836
+    }
+   ],
+   "on_front": true,
+   "speedup_vs_888": {
+    "4": 1.6783298343830184,
+    "8": 1.4293113370420103,
+    "16": 1.2197452229299364
+   }
+  },
+  "224": {
+   "cfg": [
+    2,
+    2,
+    4
+   ],
+   "test_acc": 97.92999999999999,
+   "weight_bytes": 2712,
+   "collapsed": false,
+   "cycles": {
+    "4": 12261,
+    "8": 4813,
+    "16": 2940
+   },
+   "lane_utilisation": {
+    "4": 0.2516034374345001,
+    "8": 0.16361356449678333,
+    "16": 0.06654692212169594
+   },
+   "bytes_per_inference": 15692,
+   "bytes_N8": {
+    "bytes_a": 5324,
+    "bytes_b": 2712,
+    "bytes_p": 272,
+    "bytes_c": 7384
+   },
+   "layers_N8": [
+    {
+     "name": "conv1",
+     "bits": 2,
+     "M": 676,
+     "N": 8,
+     "K": 9,
+     "k_steps": 3,
+     "cycles": 2815,
+     "mac_active": 16224,
+     "stalls": 1119,
+     "bytes_a": 2704,
+     "bytes_b": 24,
+     "bytes_p": 64,
+     "bytes_c": 5408,
+     "bus_words": 2060,
+     "macs": 48672,
+     "lane_utilisation": 0.06753996447602131
+    },
+    {
+     "name": "conv2",
+     "bits": 2,
+     "M": 121,
+     "N": 16,
+     "K": 72,
+     "k_steps": 18,
+     "cycles": 1543,
+     "mac_active": 34848,
+     "stalls": 437,
+     "bytes_a": 2420,
+     "bytes_b": 288,
+     "bytes_p": 128,
+     "bytes_c": 1936,
+     "bus_words": 1203,
+     "macs": 139392,
+     "lane_utilisation": 0.3528839922229423
+    },
+    {
+     "name": "fc",
+     "bits": 4,
+     "M": 1,
+     "N": 10,
+     "K": 400,
+     "k_steps": 200,
+     "cycles": 455,
+     "mac_active": 2000,
+     "stalls": 41,
+     "bytes_a": 200,
+     "bytes_b": 2400,
+     "bytes_p": 80,
+     "bytes_c": 40,
+     "bus_words": 690,
+     "macs": 4000,
+     "lane_utilisation": 0.06868131868131869
+    }
+   ],
+   "on_front": true,
+   "speedup_vs_888": {
+    "4": 1.760459995106435,
+    "8": 1.5480988988157074,
+    "16": 1.3027210884353742
+   }
+  },
+  "222": {
+   "cfg": [
+    2,
+    2,
+    2
+   ],
+   "test_acc": 96.28,
+   "weight_bytes": 1512,
+   "collapsed": false,
+   "cycles": {
+    "4": 11961,
+    "8": 4613,
+    "16": 2840
+   },
+   "lane_utilisation": {
+    "4": 0.2508987542847588,
+    "8": 0.1626381964014741,
+    "16": 0.0660431338028169
+   },
+   "bytes_per_inference": 14392,
+   "bytes_N8": {
+    "bytes_a": 5224,
+    "bytes_b": 1512,
+    "bytes_p": 272,
+    "bytes_c": 7384
+   },
+   "layers_N8": [
+    {
+     "name": "conv1",
+     "bits": 2,
+     "M": 676,
+     "N": 8,
+     "K": 9,
+     "k_steps": 3,
+     "cycles": 2815,
+     "mac_active": 16224,
+     "stalls": 1119,
+     "bytes_a": 2704,
+     "bytes_b": 24,
+     "bytes_p": 64,
+     "bytes_c": 5408,
+     "bus_words": 2060,
+     "macs": 48672,
+     "lane_utilisation": 0.06753996447602131
+    },
+    {
+     "name": "conv2",
+     "bits": 2,
+     "M": 121,
+     "N": 16,
+     "K": 72,
+     "k_steps": 18,
+     "cycles": 1543,
+     "mac_active": 34848,
+     "stalls": 437,
+     "bytes_a": 2420,
+     "bytes_b": 288,
+     "bytes_p": 128,
+     "bytes_c": 1936,
+     "bus_words": 1203,
+     "macs": 139392,
+     "lane_utilisation": 0.3528839922229423
+    },
+    {
+     "name": "fc",
+     "bits": 2,
+     "M": 1,
+     "N": 10,
+     "K": 400,
+     "k_steps": 100,
+     "cycles": 255,
+     "mac_active": 1000,
+     "stalls": 41,
+     "bytes_a": 100,
+     "bytes_b": 1200,
+     "bytes_p": 80,
+     "bytes_c": 40,
+     "bus_words": 365,
+     "macs": 4000,
+     "lane_utilisation": 0.061274509803921566
+    }
+   ],
+   "on_front": true,
+   "speedup_vs_888": {
+    "4": 1.8046149987459243,
+    "8": 1.615217862562324,
+    "16": 1.3485915492957747
+   }
+  }
+ }
+}

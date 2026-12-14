@@ -251,8 +251,17 @@ mp-gemm:
 	  x=0; [ $$n = 8 ] && x=20; \
 	  $(PY) scripts/mp_gemm.py --impl $$impl --n-arr $$n --count $(MPG_COUNT) --xcheck $$x || exit 1; \
 	done; done
+# MP4: 6 configurations x 100 images at N_ARR = 8 with BRICK, layer by layer against int_mp. The
+# 3 Pareto points come from the model-based front (scripts/mp_pareto.py, MP5's script, run first).
+# `make mp-net CFG=4,2,2 IMAGES=20` runs one configuration (MP_IMPL, default BRICK; build/mp/).
 mp-net:
-	$(MP_STUB)
+ifeq ($(origin CFG),command line)
+	@$(PY) host/run_network.py --n-arr $(N_ARR) --images $(if $(filter command line,$(origin IMAGES)),$(IMAGES),100) \
+	  --cfg $(CFG) --mp-impl $(if $(filter NONE,$(MP_IMPL)),BRICK,$(MP_IMPL))
+else
+	@$(PY) scripts/mp_pareto.py
+	@$(PY) scripts/mp_net.py --n-arr 8 --images 100 --impl BRICK
+endif
 mp-model-check:
 	$(MP_STUB)
 mp-synth:

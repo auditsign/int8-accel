@@ -3,8 +3,8 @@
 Source of truth for where the work stands. Decisions: `DECISIONS.md`. One section per project.
 
 **Active project:** Project 1, runtime-reconfigurable mixed-precision PE (`MIXPREC_PLAN.md`)
-**Current phase:** MP3 committed
-**Next step:** MP4 (make mp-net), MP5 (make mp-model-check); MP6 synthesis running (make mp-synth)
+**Current phase:** MP4 committed
+**Next step:** MP5 (make mp-model-check) once the BRICK accelerator Fmax is known (40 MHz fallback); MP6 synthesis running
 **Open issues:** none
 
 ## Project 1: mixed-precision PE (MIXPREC_PLAN.md)
@@ -35,9 +35,9 @@ Regression before every commit from MP2 on: `make regress` (Project B unit, lint
 - [x] acceptance: 10,800/10,800 bit-exact and cycle model exact; directed test PASS in all 6 builds; Icarus == Verilator on 20/20 cases (MUX and BRICK, N8); make regress identical; waves, stretch-s1, stretch-s2, DATAFLOW=1 lint pass
 
 ### MP4: Full-network RTL inference
-- [ ] host/run_network.py --cfg b1,b2,b3 (packing, repacking, OUT_PREC from the next layer)
-- [ ] 3 best Pareto points from mp_configs.json
-- [ ] acceptance: 6 configurations x 100 images at N_ARR = 8 with BRICK, 600/600 bit-exact layer by layer
+- [x] host/run_network.py --cfg b1,b2,b3 (packing, repacking, OUT_PREC from the next layer); smoke runs bit-exact (4/8/4 BRICK N8, 8/2/2 MUX N4)
+- [x] 3 best Pareto points from mp_configs.json: model front at N8 (scripts/mp_pareto.py) -> 4/2/2, 2/2/4, 4/2/4 (DECISIONS MP4 reading of the rule)
+- [x] acceptance: 6 configurations x 100 images at N_ARR = 8 with BRICK, 600/600 bit-exact layer by layer (results/mp_net.json); RTL cycles = model for every configuration; make regress identical
 
 ### MP5: Cycle model and Pareto front
 - [ ] make mp-model-check on every MP GEMM test and network layer (max error <= 2%, target exact)

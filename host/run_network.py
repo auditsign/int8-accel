@@ -10,7 +10,13 @@ Performance per image and layer comes from the PERF registers (cycles, MAC_ACTIV
 the driver's byte counts (A, B, P written; C read). Bytes and bus words count each image as
 loading its own weights and parameters.
 
-Usage: run_network.py --n-arr 8 --images 200 [--sim icarus]
+Project 1 (MIXPREC_PLAN.md MP4): with cfg = (b1, b2, b3) the network is the mixed-precision export
+build/mp/export/cfg_<b1b2b3>.npz and the reference is ml/mp/int_mp.run_network. Each layer runs at
+PREC = its width (the driver lane-packs A and B along K) and, for ReLU layers, OUT_PREC = the next
+layer's width; the host unpacks nothing (C is read as INT8 values), pools, and the next layer's
+operand is packed again by the driver. The simulator needs MP_IMPL != 0 (rtl_params).
+
+Usage: run_network.py --n-arr 8 --images 200 [--sim icarus] [--cfg 4,4,4 --mp-impl BRICK]
 At the acceptance counts (200 images for N_ARR = 8, 50 for 4 and 16) the run publishes
 results/net_N<n>.json. Any other count is a regression run: it writes build/net_N<n>/regress.json
 and must reproduce the committed file's per-layer cycles, MACs, stalls and bytes, and the
@@ -37,29 +43,47 @@ def layer_mode(p):
     return (MODE_RAW if p["raw"] else 0) | (MODE_RELU if p["relu"] else 0)
 
 
+def mp_npz(cfg):
+    return "build/mp/export/cfg_{}{}{}.npz".format(*cfg)
+
+
 def run(n_arr, n_images, sim="verilator", npz=NPZ, words=None, name=None, images=None, labels=None,
-        rtl_params=None):
+        rtl_params=None, cfg=None):
     """images / labels: uint8 inputs [n, (C,) H, W] and labels of another dataset (stretch goal S3);
     by default the first n_images MNIST test images. rtl_params: RTL parameters (stretch goals), None
-    for the Project B defaults."""
-    params = int_ref.layer_params(npz)
+    for the Project B defaults. cfg: Project 1 layer widths (b1, b2, b3); None for Project B."""
+    if cfg is not None:
+        from ml.mp import int_mp
+        cfg = tuple(cfg)
+        npz = mp_npz(cfg) if npz == NPZ else npz
+        params = int_mp.layer_params(npz, cfg)
+    else:
+        params = int_ref.layer_params(npz)
     if images is None:
         ds = mnist(False)
         imgs = ds.data.numpy()[:n_images]
         labels = ds.targets.numpy()[:n_images].astype(np.int64)
     else:
         imgs, labels = np.asarray(images)[:n_images], np.asarray(labels, dtype=np.int64)[:n_images]
-    ref_logits, ref = int_ref.run_network(params, imgs, return_layers=True)
-    x = int_ref.quantize_input(imgs)
+    if cfg is not None:
+        ref_logits, ref = int_mp.run_network(params, imgs, return_layers=True)
+        x = int_mp.quantize_input(imgs, cfg[0])
+    else:
+        ref_logits, ref = int_ref.run_network(params, imgs, return_layers=True)
+        x = int_ref.quantize_input(imgs)
     name = name or f"net_N{n_arr}"
     per_image = [{"index": i, "label": int(labels[i]), "layers": []} for i in range(n_images)]
     layer_summ, all_exact = [], True
     for p in params:
         specs, plan = [], []
+        mp = {}
+        if cfg is not None:     # PREC = this layer's width; OUT_PREC = the next layer's (ReLU layers)
+            mp = dict(prec=int_mp.PREC[p["bits"]],
+                      out_prec=int_mp.OUT_PREC[p["out_bits"]] if p["relu"] and p["out_bits"] else 0)
         for i in range(n_images):
             A, hw = im2col.layer_operand(p, x[i])
             spec = GemmSpec(A=A, B=p["B"], b_q=p["b_q"], m=p["m"], sh=p["sh"], mode=layer_mode(p),
-                            tag=f"{p['name']}_i{i}")
+                            tag=f"{p['name']}_i{i}", **mp)
             subs = split_gemm(spec, words, n_arr)
             plan.append((A, hw, [(len(specs) + j, box) for j, (_, box) in enumerate(subs)]))
             specs += [s for s, _ in subs]
@@ -98,6 +122,11 @@ def run(n_arr, n_images, sim="verilator", npz=NPZ, words=None, name=None, images
             lay[k] = per_image[0]["layers"][-1][k]
         lay["macs"] = int(M) * int(p["cout"]) * int(K)
         lay["utilisation"] = lay["mac_active"] / (lay["cycles"] * n_arr * n_arr)
+        if cfg is not None:     # lane peak: n^2 PEs x pairs lanes per PE (MIXPREC_PLAN.md 2.4)
+            pairs = 8 // p["bits"]
+            lay.update(bits=p["bits"], prec=mp["prec"], out_prec=mp["out_prec"], pairs=pairs,
+                       k_steps=-(-int(K) // pairs),
+                       lane_utilisation=lay["macs"] / (lay["cycles"] * n_arr * n_arr * pairs))
         layer_summ.append(lay)
         all_exact &= exact_a == exact_y == exact_out == n_images
         print(f"  {p['name']}: M={M} N={p['cout']} K={K}: A {exact_a}/{n_images}, C {exact_y}/{n_images}, "
@@ -147,7 +176,22 @@ def main():
     ap.add_argument("--n-arr", type=int, required=True)
     ap.add_argument("--images", type=int, default=200)
     ap.add_argument("--sim", default="verilator", choices=["verilator", "icarus"])
+    ap.add_argument("--cfg", default=None, help="Project 1: layer widths b1,b2,b3")
+    ap.add_argument("--mp-impl", default="BRICK", choices=["MUX", "BRICK"])
     args = ap.parse_args()
+    if args.cfg:
+        cfg = tuple(int(b) for b in args.cfg.split(","))
+        s = run(args.n_arr, args.images, args.sim, cfg=cfg,
+                rtl_params={"MP_IMPL": {"MUX": 1, "BRICK": 2}[args.mp_impl]})
+        out = "build/mp/net_N{}_{}_cfg_{}{}{}.json".format(args.n_arr, args.mp_impl, *cfg)
+        os.makedirs(os.path.dirname(out), exist_ok=True)
+        with open(out, "w") as f:
+            json.dump(s, f, indent=1)
+        print(f"net N_ARR={args.n_arr} {args.mp_impl} cfg {args.cfg}: {s['logits_match']}/{s['images']} logits, "
+              f"{s['predictions_match']}/{s['images']} predictions match int_mp, every layer "
+              f"{'bit-exact' if s['layers_bitexact'] else 'NOT bit-exact'}; "
+              f"{s['per_inference']['cycles']} cycles/inference -> {'PASS' if s['pass'] else 'FAIL'}")
+        sys.exit(0 if s["pass"] else 1)
     s = run(args.n_arr, args.images, args.sim)
     publish = args.sim == "verilator" and args.images == NET_FULL.get(args.n_arr)
     if publish:
