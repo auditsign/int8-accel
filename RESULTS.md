@@ -29,7 +29,7 @@ Generated from `git log` by `scripts/revisions.py` (`make results`); the tags ar
 - `5245e17` mp phase 9: final — numbers: changed, Project B: 2 results/ values (stretch_s4.json, stretch_s5.json)
 - `ac62c0e` mp phase 9: wall-clock headline, limitations for S1-S3 — numbers: none changed; some added
 
-**After `project-1-final`** (`ac62c0e`): 6 commits
+**After `project-1-final`** (`ac62c0e`): 7 commits
 
 - `1f8646a` mp: record final regression run — numbers: none changed; some added
 - `2264d0a` results: fix four Project B text errors — numbers: none changed; some added
@@ -37,6 +37,7 @@ Generated from `git log` by `scripts/revisions.py` (`make results`); the tags ar
 - `598e5b7` close-out: fair bit-serial area, per-PE share, revision log — numbers: changed, Project 1: 3 shown numbers (mp_stretch, mp_stretch_detail)
 - `a499934` results: say the revision list comes from git, not results/ — numbers: none changed
 - `57c7752` docs: update commit hashes after history rewrite — numbers: none changed
+- `b841dd4` docs: never credit Claude as a co-author — numbers: none changed
 <!-- END:revisions -->
 
 ## Project B: INT8 systolic-array CNN accelerator
