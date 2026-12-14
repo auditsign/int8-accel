@@ -3,8 +3,8 @@
 Source of truth for where the work stands. Decisions: `DECISIONS.md`. One section per project.
 
 **Active project:** Project 3, approximate multipliers with error-aware retraining (`APPROX_PLAN.md`)
-**Current phase:** AX6 (synthesis): PE and accelerator runs done (results/ax_synth.json); commit AX6, then AX7 (scripts/ax_results.py, README / RESULTS sections drafted)
-**Next step:** commit AX6 (synth logs, ax-synth target); make ax-results, review blocks, commit AX7; AX8 S2 (LOA: freeze ax_synth to the AX6 commit's sources first), S3 (CIFAR, ml/ax/cifar_ax.py)
+**Current phase:** AX7 (plots, README, results): scripts/ax_results.py and the README / RESULTS Project 3 sections are drafted
+**Next step:** make ax-results, review every generated block, commit AX7; then AX8 S2 (LOA; freeze ax_synth to the AX6 commit's sources first), S3 (CIFAR, ml/ax/cifar_ax.py)
 **Open issues:** none
 
 ## Project 3: approximate multipliers (APPROX_PLAN.md)
@@ -44,9 +44,9 @@ Regression before every commit from AX2 on: `make regress` (Project B unit, lint
 - [x] acceptance: 64/64 recorded, 300/300 inferences bit-exact; make regress PASS (identical), make mp-unit PASS
 
 ### AX6: Synthesis
-- [ ] PE alone (syn/pe_wrap.v) for all 9 multipliers, synth_ecp5 -nodsp, nextpnr seeds 1-5
-- [ ] accelerator N_ARR = 8: EXACT, DRUM4, DRUM_RC with -nodsp; EXACT with DSPs -> results/ax_synth.json
-- [ ] acceptance: every cell has a value or a documented reason
+- [x] PE alone (syn/pe_wrap.v) for all 9 multipliers, synth_ecp5 -nodsp (headline) and the Booth soft-multiplier flow (reference), EXACT with DSPs; nextpnr seeds 1-5, all placed
+- [x] accelerator N_ARR = 8: EXACT, DRUM4, DRUM_RC with -nodsp; EXACT with DSPs -> results/ax_synth.json, logs results/synth_logs/ax/ (all 4 placed on 5/5 seeds)
+- [x] acceptance: every cell has a value (no documented gaps needed); make regress PASS (identical), make mp-unit PASS
 
 ### AX7: Plots, README and results
 - [ ] docs/ax/pareto.png, docs/ax/rc_search.png; README section; RESULTS.md section with 3 resume bullets; make results extended

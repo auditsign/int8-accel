@@ -1,6 +1,6 @@
 # Lattice ECP5 synthesis of accel_wrap (run from the repository root).
-# Template: scripts/run_synth.py replaces @RTL@ (rtl/*.v, rtl/mp/*.v), @N_ARR@, @CHPARAM@ (extra
-# "-set NAME value" parameters, e.g. Project 1's MP_IMPL; empty for Project B), @OPTS@ (empty, or -nodsp when
+# Template: scripts/run_synth.py replaces @RTL@ (rtl/*.v, rtl/mp/*.v, rtl/ax/*.v), @N_ARR@, @CHPARAM@ (extra
+# "-set NAME value" parameters, e.g. Project 1's MP_IMPL or Project 3's AXM; empty for Project B), @OPTS@ (empty, or -nodsp when
 # the design needs more MULT18X18D than the LFE5U-85F has) and @OUT@ (output prefix).
 read_verilog -Irtl @RTL@ syn/accel_wrap.v
 chparam -set N_ARR @N_ARR@ @CHPARAM@ accel_wrap

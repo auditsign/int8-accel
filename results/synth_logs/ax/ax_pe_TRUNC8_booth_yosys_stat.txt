@@ -1,0 +1,21 @@
+
+40. Printing statistics.
+
+=== pe_wrap ===
+
+        +----------Local Count, excluding submodules.
+        | 
+      250 wires
+      622 wire bits
+      250 public wires
+      622 public wire bits
+       12 ports
+      104 port bits
+      313 cells
+        4   $scopeinfo
+       32   CCU2C
+        9   L6MUX21
+      133   LUT4
+       20   PFUMX
+      115   TRELLIS_FF
+
