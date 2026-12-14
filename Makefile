@@ -1,4 +1,4 @@
-# Project B: INT8 systolic-array CNN accelerator.
+# Project B: INT8 systolic-array CNN accelerator; Project 1: mixed-precision PE (MIXPREC_PLAN.md).
 # Every step of the flow is a target here (see PROJECT_B_PLAN.md section 5).
 
 export PATH := $(CURDIR)/tools/oss-cad-suite/bin:$(PATH)
@@ -20,6 +20,7 @@ BUILD := build
 
 help:
 	@echo "targets: check-tools train quant lint unit gemm net model-check sweep ablate synth waves results all clean"
+	@echo "project 1: mp-qat mp-unit mp-gemm mp-net mp-model-check mp-synth mp-results mp-all"
 
 # ------------------------------------------------------------------ tools
 check-tools:
@@ -203,6 +204,30 @@ regress: $(BUILD)/export/mnist_int8.npz
 	@for n in 4 8 16; do $(MAKE) --no-print-directory gemm N_ARR=$$n COUNT=50 || exit 1; done
 	@$(PY) host/run_network.py --n-arr 8 --images 20
 	@echo "regress: PASS"
+
+# ------------------------------------------------------------------ Project 1: mixed precision
+# MIXPREC_PLAN.md section 4. MP_IMPL selects the PE multiplier: NONE (Project B, default), MUX or
+# BRICK. Stubs exit 1 until their phase implements them, so a stub never looks like a pass.
+MP_IMPL ?= NONE
+CFG     ?= 8,8,8
+MP_STUB  = @echo "$@: not implemented yet (MIXPREC_PLAN.md)"; exit 1
+
+.PHONY: mp-qat mp-unit mp-gemm mp-net mp-model-check mp-synth mp-results mp-all
+mp-qat:
+	$(MP_STUB)
+mp-unit:
+	$(MP_STUB)
+mp-gemm:
+	$(MP_STUB)
+mp-net:
+	$(MP_STUB)
+mp-model-check:
+	$(MP_STUB)
+mp-synth:
+	$(MP_STUB)
+mp-results:
+	$(MP_STUB)
+mp-all: mp-qat mp-unit mp-gemm mp-net mp-model-check mp-synth mp-results
 
 # ------------------------------------------------------------------ everything
 # Full verification over the three array sizes (plan acceptance counts).
