@@ -369,6 +369,7 @@ seeds). No power numbers. Nothing ran on hardware.
 - **Accuracy vs cycles (27 configurations, integer model on 10,000 MNIST test images):** 8/8/8 98.49% at 7,451 cycles per inference (N_ARR = 8), 4/4/4 98.19% at 5,559, 2/2/2 96.28% at 4,613 (a 1.62x cycle speed-up over 8/8/8); 10 configurations on the Pareto front; most accurate: 8/4/8 98.51%.
 - **Bit-exact:** 3,600/3,600 random GEMMs (P8, P4, P2; MUX and BRICK; N_ARR = 4, 8, 16) and 600/600 full-network inferences (6 configurations x 100 images, N_ARR = 8, BRICK), layer by layer against `ml/mp/int_mp.py`; cycle model max error 0.000%.
 - **PE area (one PE, ECP5, nextpnr LUT4, -nodsp):** NONE 374, MUX 526 (1.41x), BRICK 799 (2.14x). Full accelerator N_ARR = 8 with the PE multipliers in LUTs in both (hybrid flow): NONE 21,845 LUT4 at 71.5 MHz, BRICK 66,803 LUT4 (3.06x) at 50.7 MHz; NONE with one DSP per PE: 13,249 LUT4 + 85 DSP at 68.0 MHz (nextpnr post-route estimates, median of 5 seeds).
+- **Inferences per second (accelerator only, at each build's median Fmax estimate):** 2/2/2 on BRICK 10,985 at 50.7 MHz vs 8/8/8 on NONE 9,130 at 68.0 MHz: 1.20x, less than the 1.62x cycle ratio because BRICK clocks lower.
 <!-- END:mp_headline -->
 
 ### All 27 configurations (b_conv1/b_conv2/b_fc), sorted by cycles at N_ARR = 8
@@ -538,8 +539,13 @@ are the B-buffer bytes the driver writes, word padding included.
 
 ### Limitations
 
-- One small MNIST CNN. Accuracy is the integer model on the full test set; the RTL is bit-exact on
-  100 images for each of 6 configurations, not on all 10,000 for all 27.
+- The main results use one small MNIST CNN. Accuracy is the integer model on the full test set; the
+  RTL is bit-exact on 100 images for each of 6 configurations, not on all 10,000 for all 27. The
+  CIFAR-10 search (S3) checks the RTL on 20 images for 2 configurations.
+- Cycle ratios are at equal clock. BRICK's Fmax estimate is below NONE's, so inferences per second
+  improve less than cycles do (headline).
+- S1 is a model only (no RTL); S2's bit-serial PE is unit-tested and synthesised alone, with array
+  cycles modelled, not simulated.
 - The 8-bit lanes keep Project B's operand bandwidth, so lower precision shortens K steps only;
   skew, drain and requantisation cycles do not shrink, which limits the speed-up of small layers.
 - With DSPs allowed the PE comparison is distorted by DSP mapping; the `-nodsp` PE rows are the

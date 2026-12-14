@@ -101,7 +101,7 @@ def _uniform(d):
 def b_mp_headline(d):
     par, net, syn, mc = d["pareto"], d["net"], d["synth"], d["model_check"]
     u = _uniform(d)
-    pe, ac = syn["pe"], syn["accelerator"]
+    pe, ac, dv = syn["pe"], syn["accelerator"], syn["derived"]
     fr = par["front_N8"]
     best = max(par["configs"].values(), key=lambda e: e["test_acc"])
     gem = d["gemm"]
@@ -126,6 +126,12 @@ def b_mp_headline(d):
         f"({rnd(ac['BRICK']['lut4_vs_none_hybrid'], 2)}x) at {rnd(ac['BRICK']['fmax_mhz_median'])} MHz; NONE with "
         f"one DSP per PE: {num(ac['NONE']['lut4'])} LUT4 + {ac['NONE']['mult18x18d']} DSP at "
         f"{rnd(ac['NONE']['fmax_mhz_median'])} MHz (nextpnr post-route estimates, median of 5 seeds).",
+        # cycles alone overstate the gain: BRICK's Fmax estimate is below NONE's, so convert to time per inference
+        f"- **Inferences per second (accelerator only, at each build's median Fmax estimate):** 2/2/2 on BRICK "
+        f"{num(dv['BRICK']['inferences_per_s']['222'])} at {rnd(dv['BRICK']['fmax_mhz_median'])} MHz vs 8/8/8 on "
+        f"NONE {num(dv['NONE']['inferences_per_s']['888'])} at {rnd(dv['NONE']['fmax_mhz_median'])} MHz: "
+        f"{rnd(dv['BRICK']['inferences_per_s']['222'] / dv['NONE']['inferences_per_s']['888'], 2)}x, less than "
+        f"the {rnd(u['222']['speedup_vs_888']['8'], 2)}x cycle ratio because BRICK clocks lower.",
     ])
 
 
