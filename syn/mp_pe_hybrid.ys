@@ -1,0 +1,23 @@
+# Lattice ECP5 synthesis of one PE in its registered wrapper with the accelerator's hybrid flow:
+# the same steps as syn/ecp5_hybrid.ys, so the PE's multipliers (every operand narrower than 10
+# bits) stay soft logic and get the soft-multiplier pass (@OPTS@: Yosys 'booth'), exactly as the
+# PE multipliers inside the N_ARR = 8 accelerator builds. syn/mp_pe.ys (plain synth_ecp5 -nodsp)
+# runs no Booth pass, so its PE area is not the per-PE cost inside those accelerator builds.
+# Template: scripts/mp_synth.py (through run_synth.yosys) replaces @RTL@, @CHPARAM@ (-set MP_IMPL
+# 0/1/2), @OPTS@ and @OUT@. @N_ARR@ is not used.
+read_verilog -Irtl @RTL@ syn/pe_wrap.v
+chparam @CHPARAM@ pe_wrap
+synth_ecp5 -top pe_wrap -run begin:coarse
+proc
+flatten
+opt_expr
+opt_clean
+opt -nodffe -nosdff
+wreduce
+opt_clean
+techmap -map +/mul2dsp.v -D DSP_A_MAXWIDTH=18 -D DSP_B_MAXWIDTH=18 -D DSP_A_MINWIDTH=10 -D DSP_B_MINWIDTH=10 -D DSP_NAME=$__MUL18X18
+techmap -map +/lattice/dsp_map_18x18.v
+chtype -set $mul t:$__soft_mul
+@OPTS@
+synth_ecp5 -top pe_wrap -nodsp -run coarse: -json @OUT@.json
+tee -q -o @OUT@_stat.txt stat

@@ -2,7 +2,7 @@
 
 Plots: docs/mp/pareto.png (accuracy against cycles per inference at N_ARR = 8, all 27
 configurations, front highlighted and labelled) and docs/mp/pe_area.png (PE LUT4 for NONE, MUX,
-BRICK with DSPs allowed and with -nodsp).
+BRICK with DSPs allowed, with -nodsp, and with the accelerator's hybrid flow).
 Blocks: every `<!-- BEGIN:mp_* -->` block of README.md and RESULTS.md (BLOCKS below) is filled by
 scripts/make_results.py, which imports BLOCKS from here; all numbers come from results/mp_*.json
 through scripts/fmt.py (round half up). Project B's blocks are untouched.
@@ -37,7 +37,8 @@ def cfgs(key):
 
 def load():
     return {k: R(f"mp_{k}.json") for k in ("configs", "golden", "unit", "gemm", "net", "pareto", "model_check",
-                                            "synth", "stretch_s1", "stretch_s2", "stretch_s3", "pe_serial", "regress")} | \
+                                            "synth", "stretch_s1", "stretch_s2", "stretch_s3", "pe_serial", "regress",
+                                            "gemm_tests")} | \
         {"pb_cifar": R("stretch_s3.json")}     # Project B's CIFAR-10 S3 (INT8 PTQ reference)
 
 
@@ -74,10 +75,12 @@ def plots(d):
 
     pe = d["synth"]["pe"]
     fig, ax = plt.subplots(figsize=(6.4, 3.8), dpi=110)
-    w = 0.38
-    for j, (flow, lab, col) in enumerate((("dsp", "DSPs allowed", "#7fa7d6"), ("nodsp", "-nodsp", "#1f5fa8"))):
+    w = 0.27
+    flows = (("dsp", "DSPs allowed", "#a9c4e6"), ("nodsp", "-nodsp (no Booth pass)", "#5a8fd0"),
+             ("hybrid", "multipliers in LUTs as in the accelerator", "#1f4f96"))
+    for j, (flow, lab, col) in enumerate(flows):
         vals = [pe[i][flow]["lut4"] for i in IMPLS]
-        bars = ax.bar([i + (j - 0.5) * w for i in range(3)], vals, w, label=lab, color=col)
+        bars = ax.bar([i + (j - 1) * w for i in range(3)], vals, w, label=lab, color=col)
         for b_, i in zip(bars, IMPLS):
             dsp = pe[i][flow]["mult18x18d"]
             ax.annotate(f"{b_.get_height():.0f}" + (f"\n+{dsp} DSP" if dsp else ""),
@@ -94,6 +97,31 @@ def plots(d):
 
 
 # ----------------------------------------------------------------------------- blocks
+def _gemm_counts(d):
+    """Random-GEMM counts. MUX and BRICK run the same tests (scripts/mp_gemm.py seeds by N_ARR and mode
+    only); that is checked here on the per-test rows, and the distinct counts come from the MUX sets."""
+    gem, rows = d["gemm"], d.get("gemm_tests") or {}
+    key = lambda r: tuple(r[:6])      # M, N, K, prec, out_prec, mode
+    same = bool(rows) and all(
+        [key(r) for r in rows[f"MUX_N{n}"][m]] == [key(r) for r in rows[f"BRICK_N{n}"][m]]
+        for n in (4, 8, 16) for m in ("P8", "P4", "P2"))
+    runs = sum(m["count"] for e in gem.values() for m in e["modes"].values())
+    ok = sum(m["bitexact"] for e in gem.values() for m in e["modes"].values())
+    one = {k: e for k, e in gem.items() if k.startswith("MUX")} if same else gem
+    return {"same": same, "runs": runs, "ok": ok,
+            "tests": sum(m["count"] for e in one.values() for m in e["modes"].values()),
+            "knm": sum(m["k_not_multiple_of_pairs"] for e in one.values() for k, m in e["modes"].items() if k != "P8"),
+            "nlow": sum(m["count"] for e in one.values() for k, m in e["modes"].items() if k != "P8")}
+
+
+def _gemm_phrase(gc):
+    """'1,800 random GEMMs, each run on MUX and on BRICK (3,600/3,600 runs bit-exact)'."""
+    if gc["same"]:
+        return (f"{num(gc['tests'])} random GEMMs, each run on MUX and on BRICK ({num(gc['ok'])}/{num(gc['runs'])} "
+                f"runs bit-exact")
+    return f"{num(gc['ok'])}/{num(gc['runs'])} random GEMM runs bit-exact (MUX and BRICK"
+
+
 def _uniform(d):
     return {k: d["pareto"]["configs"][k] for k in ("888", "444", "222")}
 
@@ -104,9 +132,9 @@ def b_mp_headline(d):
     pe, ac, dv = syn["pe"], syn["accelerator"], syn["derived"]
     fr = par["front_N8"]
     best = max(par["configs"].values(), key=lambda e: e["test_acc"])
-    gem = d["gemm"]
-    n_gemm = sum(m["count"] for e in gem.values() for m in e["modes"].values())
-    ok_gemm = sum(m["bitexact"] for e in gem.values() for m in e["modes"].values())
+    gc = _gemm_counts(d)
+    nh = ac["NONE_hybrid"]
+    ips_nh = nh["fmax_mhz_median"] * 1e6 / u["888"]["cycles"]["8"]     # 8/8/8 on NONE, hybrid flow
     return "\n".join([
         f"- **Accuracy vs cycles (27 configurations, integer model on 10,000 MNIST test images):** 8/8/8 "
         f"{acc(u['888']['test_acc'])} at {num(u['888']['cycles']['8'])} cycles per inference (N_ARR = 8), 4/4/4 "
@@ -114,13 +142,16 @@ def b_mp_headline(d):
         f"{num(u['222']['cycles']['8'])} (a {rnd(u['222']['speedup_vs_888']['8'], 2)}x cycle speed-up over 8/8/8); "
         f"{len(fr)} configurations on the Pareto front; most accurate: {cfgs(''.join(map(str, best['cfg'])))} "
         f"{acc(best['test_acc'])}.",
-        f"- **Bit-exact:** {num(ok_gemm)}/{num(n_gemm)} random GEMMs (P8, P4, P2; MUX and BRICK; N_ARR = 4, 8, 16) and "
+        f"- **Bit-exact:** {_gemm_phrase(gc)}; P8, P4, P2; N_ARR = 4, 8, 16) and "
         f"{net['bitexact_inferences']}/{net['total_inferences']} full-network inferences ({len(net['configs'])} "
         f"configurations x {net['images']} images, N_ARR = {net['n_arr']}, BRICK), layer by layer against "
         f"`ml/mp/int_mp.py`; cycle model max error {rnd(mc['max_cycle_error_pct'], 3)}%.",
-        f"- **PE area (one PE, ECP5, nextpnr LUT4, -nodsp):** NONE {num(pe['NONE']['nodsp']['lut4'])}, MUX "
-        f"{num(pe['MUX']['nodsp']['lut4'])} ({rnd(pe['MUX']['nodsp']['lut4_vs_none'], 2)}x), BRICK "
-        f"{num(pe['BRICK']['nodsp']['lut4'])} ({rnd(pe['BRICK']['nodsp']['lut4_vs_none'], 2)}x). Full accelerator "
+        f"- **PE area (one PE, ECP5, nextpnr LUT4, multipliers in LUTs mapped as inside the accelerator: hybrid "
+        f"flow, Yosys Booth pass):** NONE {num(pe['NONE']['hybrid']['lut4'])}, MUX {num(pe['MUX']['hybrid']['lut4'])} "
+        f"({rnd(pe['MUX']['hybrid']['lut4_vs_none'], 2)}x), BRICK {num(pe['BRICK']['hybrid']['lut4'])} "
+        f"({rnd(pe['BRICK']['hybrid']['lut4_vs_none'], 2)}x); with plain `-nodsp` (no Booth pass) "
+        f"{num(pe['NONE']['nodsp']['lut4'])}, {num(pe['MUX']['nodsp']['lut4'])} and "
+        f"{num(pe['BRICK']['nodsp']['lut4'])}. Full accelerator "
         f"N_ARR = 8 with the PE multipliers in LUTs in both (hybrid flow): NONE {num(ac['NONE_hybrid']['lut4'])} "
         f"LUT4 at {rnd(ac['NONE_hybrid']['fmax_mhz_median'])} MHz, BRICK {num(ac['BRICK']['lut4'])} LUT4 "
         f"({rnd(ac['BRICK']['lut4_vs_none_hybrid'], 2)}x) at {rnd(ac['BRICK']['fmax_mhz_median'])} MHz; NONE with "
@@ -131,7 +162,9 @@ def b_mp_headline(d):
         f"{num(dv['BRICK']['inferences_per_s']['222'])} at {rnd(dv['BRICK']['fmax_mhz_median'])} MHz vs 8/8/8 on "
         f"NONE {num(dv['NONE']['inferences_per_s']['888'])} at {rnd(dv['NONE']['fmax_mhz_median'])} MHz: "
         f"{rnd(dv['BRICK']['inferences_per_s']['222'] / dv['NONE']['inferences_per_s']['888'], 2)}x, less than "
-        f"the {rnd(u['222']['speedup_vs_888']['8'], 2)}x cycle ratio because BRICK clocks lower.",
+        f"the {rnd(u['222']['speedup_vs_888']['8'], 2)}x cycle ratio because BRICK clocks lower. Against NONE built "
+        f"with the hybrid flow ({rnd(nh['fmax_mhz_median'])} MHz, {num(ips_nh)} inferences/s): "
+        f"{rnd(dv['BRICK']['inferences_per_s']['222'] / ips_nh, 2)}x.",
     ])
 
 
@@ -141,7 +174,9 @@ def b_mp_verification(d):
     cc = g["cross_check"]
     rows.append(("Golden model vs Project B", f"`int_mp` with 8/8/8 vs `int_ref.run_network`: logits "
                  f"{'identical' if cc['identical'] else 'DIFFERENT'} on {num(cc['images'])} images; `quant_mp` 8/8/8 "
-                 f"export {'identical' if cc['build_888_equals_project_b'] else 'DIFFERENT'} to Project B's",
+                 f"export: integer arrays "
+                 f"{'identical to' if cc['build_888_equals_project_b'] else 'DIFFERENT from'} Project B's, "
+                 "float scales equal to a relative 1e-12",
                  "PASS" if cc["identical"] and cc["build_888_equals_project_b"] else "FAIL"))
     st = g["self_test"]
     rows.append(("Lane semantics self-test", "random vectors vs an independent Python-integer formulation: "
@@ -152,13 +187,10 @@ def b_mp_verification(d):
                      "P4, P2 and the reserved 11: " + ", ".join(f"{m} {v['mismatches']}" for m, v in e.items()
                                                                if isinstance(v, dict)) + " mismatches",
                      "PASS" if all(v["mismatches"] == 0 for v in e.values() if isinstance(v, dict)) else "FAIL"))
-    n_gemm = sum(m["count"] for e in gem.values() for m in e["modes"].values())
-    ok_gemm = sum(m["bitexact"] for e in gem.values() for m in e["modes"].values())
-    knm = sum(m["k_not_multiple_of_pairs"] for e in gem.values() for k, m in e["modes"].items() if k != "P8")
-    nlow = sum(m["count"] for e in gem.values() for k, m in e["modes"].items() if k != "P8")
-    rows.append(("Random GEMMs", f"{num(ok_gemm)}/{num(n_gemm)} bit-exact: 200 per mode x 3 modes x N_ARR = 4, 8, 16 x "
-                 f"MUX, BRICK; K not a multiple of the packing factor in {num(knm)} of the {num(nlow)} P4/P2 tests; random "
-                 "ReLU, RAW and OUT_PREC (incl. the reserved 11)", "PASS" if ok_gemm == n_gemm else "FAIL"))
+    gc = _gemm_counts(d)
+    rows.append(("Random GEMMs", f"{_gemm_phrase(gc)}): 200 per mode x 3 modes x N_ARR = 4, 8, 16; K not a "
+                 f"multiple of the packing factor in {num(gc['knm'])} of the {num(gc['nlow'])} P4/P2 tests; random "
+                 "ReLU, RAW and OUT_PREC (incl. the reserved 11)", "PASS" if gc["ok"] == gc["runs"] else "FAIL"))
     dpass = sum(e["directed"]["pass"] for e in gem.values())
     rows.append(("Directed PREC = 11 / STATUS.ERR", f"{dpass}/{len(gem)} builds: all-zero C in INT8 and RAW over "
                  "pre-filled C, ERR set / W1C / cleared by START and SOFT_RESET, next legal GEMM bit-exact",
@@ -170,7 +202,8 @@ def b_mp_verification(d):
     rows.append(("Full network", f"{net['bitexact_inferences']}/{net['total_inferences']} inferences bit-exact layer "
                  f"by layer (A, C, pooled output, logits): {len(net['configs'])} configurations x {net['images']} "
                  f"images, N_ARR = {net['n_arr']}, {net['impl']}", "PASS" if net["pass"] else "FAIL"))
-    rows.append(("Cycle model", f"{num(mc['gemms_exact'])}/{num(mc['gemms'])} GEMMs and {mc['net_layers_exact']}/"
+    rows.append(("Cycle model", f"{num(mc['gemms_exact'])}/{num(mc['gemms'])} GEMM runs"
+                 + (" (the tests above on MUX and on BRICK)" if gc["same"] else "") + f" and {mc['net_layers_exact']}/"
                  f"{mc['net_layers']} network layers exact (cycles, MAC_ACTIVE, stalls); max error "
                  f"{rnd(mc['max_cycle_error_pct'], 3)}% (limit {rnd(mc['limit_pct'], 0)}%)",
                  "PASS" if mc["pass"] else "FAIL"))
@@ -227,12 +260,15 @@ def b_mp_synth(d):
     pe, ac, dv = s["pe"], s["accelerator"], s["derived"]
     rows = []
     for i in IMPLS:
-        for flow, lab in (("dsp", "DSPs allowed"), ("nodsp", "-nodsp")):
-            e = pe[i][flow]
-            # the ratio is shown only for -nodsp: with DSPs allowed each PE uses a different number of DSPs
+        for flow, lab in (("dsp", "DSPs allowed"), ("nodsp", "-nodsp"),
+                          ("hybrid", "hybrid (as in the accelerator)")):
+            e = pe[i].get(flow)
+            if not e:
+                continue
+            # no ratio with DSPs allowed: each PE uses a different number of DSPs
             rows.append((i, lab, num(e["lut4"]), num(e["flip_flops"]), e["mult18x18d"], rnd(e["fmax_mhz_median"]),
-                         rnd(e["lut4_vs_none"], 2) + "x" if flow == "nodsp" else ""))
-    t1 = table(("PE", "Flow", "LUT4", "FF", "MULT18X18D", "Fmax MHz (median)", "LUT4 vs NONE (-nodsp)"), rows)
+                         rnd(e["lut4_vs_none"], 2) + "x" if flow != "dsp" else ""))
+    t1 = table(("PE", "Flow", "LUT4", "FF", "MULT18X18D", "Fmax MHz (median)", "LUT4 vs NONE (same flow)"), rows)
     rows = []
     for i, lab in (("NONE", "NONE"), ("NONE_hybrid", "NONE (hybrid flow forced)"), ("BRICK", "BRICK")):
         e = ac[i]
@@ -260,21 +296,23 @@ def b_mp_resume(d):
     par, net, syn, mc, gem = d["pareto"], d["net"], d["synth"], d["model_check"], d["gemm"]
     u = _uniform(d)
     pe = syn["pe"]
-    n_gemm = sum(m["count"] for e in gem.values() for m in e["modes"].values())
+    gc = _gemm_counts(d)
     return "\n".join([
         f"1. Designed a runtime-reconfigurable 8/4/2-bit PE for a systolic-array accelerator in Verilog (a "
-        f"bit-brick array of 16 2-bit multipliers, and a muxed alternative); exhaustively verified, and "
-        f"bit-exact on {num(n_gemm)} random GEMMs and {net['bitexact_inferences']} full MNIST inferences; "
+        f"bit-brick array of 16 2-bit multipliers, and a muxed alternative); multipliers exhaustively verified, "
+        f"and bit-exact on {num(gc['tests'])} random GEMMs"
+        + (" (on both PE designs)" if gc["same"] else "") + f" and {net['bitexact_inferences']} full MNIST inferences; "
         f"{rnd(u['222']['speedup_vs_888']['8'], 2)}x fewer accelerator cycles per inference at 2/2/2 than at "
         f"8/8/8 (N_ARR = 8).",
         f"2. Ran mixed-precision QAT over all 27 per-layer 8/4/2-bit configurations of an MNIST CNN "
         f"(TWN ternary weights at 2 bits) and built the accuracy-versus-cycles Pareto front from a cycle model "
         f"that is exact against the RTL ({rnd(mc['max_cycle_error_pct'], 3)}% max error over "
-        f"{num(mc['gemms'])} GEMMs and every network layer); 4/4/4 {acc(u['444']['test_acc'])} vs 8/8/8 "
+        f"{num(mc['gemms'])} GEMM runs and every network layer); 4/4/4 {acc(u['444']['test_acc'])} vs 8/8/8 "
         f"{acc(u['888']['test_acc'])}.",
-        f"3. Measured the area cost of runtime precision on Lattice ECP5 (Yosys + nextpnr, -nodsp): one PE "
-        f"grows from {num(pe['NONE']['nodsp']['lut4'])} LUT4 (INT8 only) to {num(pe['MUX']['nodsp']['lut4'])} "
-        f"(muxed) and {num(pe['BRICK']['nodsp']['lut4'])} (bit-brick).",
+        f"3. Measured the area cost of runtime precision on Lattice ECP5 (Yosys + nextpnr post-route estimates, "
+        f"multipliers in LUTs as in the full accelerator): one PE grows from {num(pe['NONE']['hybrid']['lut4'])} LUT4 "
+        f"(INT8 only) to {num(pe['MUX']['hybrid']['lut4'])} (muxed, {rnd(pe['MUX']['hybrid']['lut4_vs_none'], 2)}x) "
+        f"and {num(pe['BRICK']['hybrid']['lut4'])} (bit-brick, {rnd(pe['BRICK']['hybrid']['lut4_vs_none'], 2)}x).",
     ])
 
 
@@ -292,7 +330,8 @@ def b_mp_stretch(d):
     if s2:
         c = s2["configs"]
         rows.append(("S2", "Bit-serial PE (weights walked bit by bit)", "done (PE RTL + model)",
-                     f"PE {num(s2['serial_pe']['lut4'])} LUT4 vs BRICK {num(s2['pe_nodsp']['BRICK']['lut4'])} (-nodsp); "
+                     f"PE {num(s2['serial_pe']['lut4'])} LUT4 (no result-drain path) vs BRICK "
+                     f"{num(s2['pe_nodsp']['BRICK']['lut4'])} (-nodsp); "
                      f"N_ARR = 8 cycles serial / BRICK: 8/8/8 {num(c['888']['cycles_serial'])} / "
                      f"{num(c['888']['cycles_brick'])}, 2/2/2 {num(c['222']['cycles_serial'])} / "
                      f"{num(c['222']['cycles_brick'])}"))
@@ -332,7 +371,10 @@ def b_mp_stretch_detail(d):
         out.append("**S2, bit-serial PE (weights walked MSB plane first).** Unit test: " + ", ".join(
             f"{m} {num(v['products'])} products + {num(v['dots'])} dot products, "
             f"{v['product_mismatches'] + v['dot_mismatches']} mismatches" for m, v in u.items())
-            + ". Area is the PE alone; cycles are modelled (k_steps = b x K), not simulated in an array.\n\n" + t
+            + ". Area is the PE alone and not like-for-like: the serial PE has no result-drain path (Project B's "
+              "PE, inside the other figures, has a 32-bit drain mux) and would also need its per-plane controls "
+              "(neg, dbl) broadcast, so its LUT4 figure is a lower bound. Cycles are modelled (k_steps = b x K), not "
+              "simulated in an array.\n\n" + t
             + "\n\n" + table(("b1/b2/b3", "Cycles BRICK (N8)", "Cycles serial (N8)", "Serial / BRICK",
                               "PE LUT4 x cycles, BRICK", "PE LUT4 x cycles, serial"), rows))
     s3 = d.get("stretch_s3")
@@ -357,8 +399,11 @@ def b_mp_stretch_detail(d):
                    + (f"8/8/8 at N_ARR = 8 takes {num(u['888']['cycles_N8'])} cycles per inference, the same as "
                       "Project B's INT8 CIFAR-10 run. " if pb and pb["per_inference"]["cycles"] == u["888"]["cycles_N8"]
                       else "")
-                   + f"RTL (N_ARR = {s3['n_arr']}, BRICK, first {s3['rtl_images']} test images): {rtl}. conv1 and "
-                   "conv2 do not fit the default buffers and run as two sub-GEMMs each. Front at N_ARR = 8:\n\n"
+                   + f"RTL (N_ARR = {s3['n_arr']}, BRICK, first {s3['rtl_images']} test images): {rtl}. The host "
+                   "issues conv1 and conv2 as two sub-GEMMs each at every width: at 8 bits they do not fit the default "
+                   "buffers, and host/tiling.py sizes the split on the unpacked K, so the 4- and 2-bit layers are split "
+                   "too although their packed operands would fit (the overhead is in both the RTL and the model "
+                   "cycles). Front at N_ARR = 8:\n\n"
                    + table(("b1/b2/b3", "Accuracy", "QAT epochs", "Cycles N8 (model)"), rows))
     return "\n\n".join(out) if out else "(no stretch results)"
 

@@ -369,9 +369,9 @@ seeds). No power numbers. Nothing ran on hardware.
 
 <!-- BEGIN:mp_headline -->
 - **Accuracy vs cycles (27 configurations, integer model on 10,000 MNIST test images):** 8/8/8 98.49% at 7,451 cycles per inference (N_ARR = 8), 4/4/4 98.19% at 5,559, 2/2/2 96.28% at 4,613 (a 1.62x cycle speed-up over 8/8/8); 10 configurations on the Pareto front; most accurate: 8/4/8 98.51%.
-- **Bit-exact:** 3,600/3,600 random GEMMs (P8, P4, P2; MUX and BRICK; N_ARR = 4, 8, 16) and 600/600 full-network inferences (6 configurations x 100 images, N_ARR = 8, BRICK), layer by layer against `ml/mp/int_mp.py`; cycle model max error 0.000%.
-- **PE area (one PE, ECP5, nextpnr LUT4, -nodsp):** NONE 374, MUX 526 (1.41x), BRICK 799 (2.14x). Full accelerator N_ARR = 8 with the PE multipliers in LUTs in both (hybrid flow): NONE 21,845 LUT4 at 71.5 MHz, BRICK 66,803 LUT4 (3.06x) at 50.7 MHz; NONE with one DSP per PE: 13,249 LUT4 + 85 DSP at 68.0 MHz (nextpnr post-route estimates, median of 5 seeds).
-- **Inferences per second (accelerator only, at each build's median Fmax estimate):** 2/2/2 on BRICK 10,985 at 50.7 MHz vs 8/8/8 on NONE 9,130 at 68.0 MHz: 1.20x, less than the 1.62x cycle ratio because BRICK clocks lower.
+- **Bit-exact:** 1,800 random GEMMs, each run on MUX and on BRICK (3,600/3,600 runs bit-exact; P8, P4, P2; N_ARR = 4, 8, 16) and 600/600 full-network inferences (6 configurations x 100 images, N_ARR = 8, BRICK), layer by layer against `ml/mp/int_mp.py`; cycle model max error 0.000%.
+- **PE area (one PE, ECP5, nextpnr LUT4, multipliers in LUTs mapped as inside the accelerator: hybrid flow, Yosys Booth pass):** NONE 259, MUX 421 (1.63x), BRICK 908 (3.51x); with plain `-nodsp` (no Booth pass) 374, 526 and 799. Full accelerator N_ARR = 8 with the PE multipliers in LUTs in both (hybrid flow): NONE 21,845 LUT4 at 71.5 MHz, BRICK 66,803 LUT4 (3.06x) at 50.7 MHz; NONE with one DSP per PE: 13,249 LUT4 + 85 DSP at 68.0 MHz (nextpnr post-route estimates, median of 5 seeds).
+- **Inferences per second (accelerator only, at each build's median Fmax estimate):** 2/2/2 on BRICK 10,985 at 50.7 MHz vs 8/8/8 on NONE 9,130 at 68.0 MHz: 1.20x, less than the 1.62x cycle ratio because BRICK clocks lower. Against NONE built with the hybrid flow (71.5 MHz, 9,602 inferences/s): 1.14x.
 <!-- END:mp_headline -->
 
 ### All 27 configurations (b_conv1/b_conv2/b_fc), sorted by cycles at N_ARR = 8
@@ -431,29 +431,32 @@ are the B-buffer bytes the driver writes, word padding included.
 <!-- BEGIN:mp_verification -->
 | Level | What | Result |
 | --- | --- | --- |
-| Golden model vs Project B | `int_mp` with 8/8/8 vs `int_ref.run_network`: logits identical on 10,000 images; `quant_mp` 8/8/8 export identical to Project B's | PASS |
+| Golden model vs Project B | `int_mp` with 8/8/8 vs `int_ref.run_network`: logits identical on 10,000 images; `quant_mp` 8/8/8 export: integer arrays identical to Project B's, float scales equal to a relative 1e-12 | PASS |
 | Lane semantics self-test | random vectors vs an independent Python-integer formulation: P8 100,000 vectors, 0 mismatches, P4 100,000 vectors, 0 mismatches, P2 100,000 vectors, 0 mismatches | PASS |
 | Exhaustive multiplier, MUX | all 65,536 (a, b) pairs in each of P8, P4, P2 and the reserved 11: P8 0, P4 0, P2 0, reserved_11 0 mismatches | PASS |
 | Exhaustive multiplier, BRICK | all 65,536 (a, b) pairs in each of P8, P4, P2 and the reserved 11: P8 0, P4 0, P2 0, reserved_11 0 mismatches | PASS |
-| Random GEMMs | 3,600/3,600 bit-exact: 200 per mode x 3 modes x N_ARR = 4, 8, 16 x MUX, BRICK; K not a multiple of the packing factor in 1,842 of the 2,400 P4/P2 tests; random ReLU, RAW and OUT_PREC (incl. the reserved 11) | PASS |
+| Random GEMMs | 1,800 random GEMMs, each run on MUX and on BRICK (3,600/3,600 runs bit-exact): 200 per mode x 3 modes x N_ARR = 4, 8, 16; K not a multiple of the packing factor in 921 of the 1,200 P4/P2 tests; random ReLU, RAW and OUT_PREC (incl. the reserved 11) | PASS |
 | Directed PREC = 11 / STATUS.ERR | 6/6 builds: all-zero C in INT8 and RAW over pre-filled C, ERR set / W1C / cleared by START and SOFT_RESET, next legal GEMM bit-exact | PASS |
 | Icarus vs Verilator | 20/20 + 20/20 mixed-mode GEMMs (MUX, BRICK at N_ARR = 8): C and PERF identical | PASS |
 | Full network | 600/600 inferences bit-exact layer by layer (A, C, pooled output, logits): 6 configurations x 100 images, N_ARR = 8, BRICK | PASS |
-| Cycle model | 3,600/3,600 GEMMs and 18/18 network layers exact (cycles, MAC_ACTIVE, stalls); max error 0.000% (limit 2%) | PASS |
+| Cycle model | 3,600/3,600 GEMM runs (the tests above on MUX and on BRICK) and 18/18 network layers exact (cycles, MAC_ACTIVE, stalls); max error 0.000% (limit 2%) | PASS |
 | Project B regression, MP_IMPL = NONE | `make regress` on commit 944919d (project-1-final), 2026-12-14; uncommitted at run time: Makefile, scripts/mp_results.py, scripts/regress_record.py; RTL parameters at their defaults (MP_IMPL = 0, EN_HWIM2COL = 0, EN_DBUF = 0, DATAFLOW = 0): unit 6/6 checks, lint 16/16 runs clean, random GEMMs 50/50 + 50/50 + 50/50 bit-exact (N_ARR = 4, 8, 16) with cycles, MAC_ACTIVE and stalls identical to Project B's committed results in 50/50 + 50/50 + 50/50; network N_ARR = 8: 20/20 images, every layer bit-exact, 7,451 cycles per inference, per-layer PERF identical and predictions identical vs the committed results | PASS |
 <!-- END:mp_verification -->
 
 ### Synthesis (Lattice ECP5-85F, speed grade 6)
 
 <!-- BEGIN:mp_synth -->
-| PE | Flow | LUT4 | FF | MULT18X18D | Fmax MHz (median) | LUT4 vs NONE (-nodsp) |
+| PE | Flow | LUT4 | FF | MULT18X18D | Fmax MHz (median) | LUT4 vs NONE (same flow) |
 | --- | --- | --- | --- | --- | --- | --- |
 | NONE | DSPs allowed | 69 | 115 | 1 | 138.6 |  |
 | NONE | -nodsp | 374 | 115 | 0 | 115.2 | 1.00x |
+| NONE | hybrid (as in the accelerator) | 259 | 115 | 0 | 129.0 | 1.00x |
 | MUX | DSPs allowed | 167 | 117 | 6 | 79.7 |  |
 | MUX | -nodsp | 526 | 117 | 0 | 74.7 | 1.41x |
+| MUX | hybrid (as in the accelerator) | 421 | 117 | 0 | 100.7 | 1.63x |
 | BRICK | DSPs allowed | 583 | 117 | 16 | 50.2 |  |
 | BRICK | -nodsp | 799 | 117 | 0 | 69.4 | 2.14x |
+| BRICK | hybrid (as in the accelerator) | 908 | 117 | 0 | 66.8 | 3.51x |
 
 | Accelerator N_ARR = 8 | LUT4 | FF | MULT18X18D | EBR | Fmax MHz (median) | Seed range | DSP mapping | LUT4 vs NONE hybrid |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -492,7 +495,7 @@ are the B-buffer bytes the driver writes, word padding included.
 | # | Goal | Status | Result |
 | --- | --- | --- | --- |
 | S1 | Bit Fusion-style wider lanes (model only) | done (model) | 2/2/2 at N_ARR = 8: 4,613 cycles with 8-bit lanes, 4,140 with 16-bit lanes (8 P2 pairs), 3,877 with 16 P2 pairs, which need 64 B/cycle of A+B stream bandwidth vs 16 |
-| S2 | Bit-serial PE (weights walked bit by bit) | done (PE RTL + model) | PE 93 LUT4 vs BRICK 799 (-nodsp); N_ARR = 8 cycles serial / BRICK: 8/8/8 34,534 / 7,451, 2/2/2 11,320 / 4,613 |
+| S2 | Bit-serial PE (weights walked bit by bit) | done (PE RTL + model) | PE 93 LUT4 (no result-drain path) vs BRICK 799 (-nodsp); N_ARR = 8 cycles serial / BRICK: 8/8/8 34,534 / 7,451, 2/2/2 11,320 / 4,613 |
 | S3 | CIFAR-10 configuration search | done | 8/8/8 69.27% at 32,022 cycles, 4/4/4 66.10% at 21,084, 2/2/2 47.30% at 15,502 (N_ARR = 8, model); front: 2/2/2, 2/2/4, 4/2/2, 4/2/4, 4/2/8, 2/4/4, 2/4/8, 4/4/2, 4/4/4, 4/4/8, 8/8/4, 8/8/8; RTL bit-exact on 20/20 images (444), 20/20 images (222) |
 <!-- END:mp_stretch -->
 
@@ -507,7 +510,7 @@ are the B-buffer bytes the driver writes, word padding included.
 | 4/2/4 | 97.96% | 4,983 | 4,325 | 4,197 | 1.19x | 18,412 | 18,052 | 16 | 32 | 64 |
 | 2/2/4 | 97.93% | 4,813 | 4,240 | 4,027 | 1.20x | 15,692 | 15,332 | 16 | 32 | 64 |
 
-**S2, bit-serial PE (weights walked MSB plane first).** Unit test: P8 65,536 products + 3,000 dot products, 0 mismatches, P4 256 products + 3,000 dot products, 0 mismatches, P2 16 products + 3,000 dot products, 0 mismatches. Area is the PE alone; cycles are modelled (k_steps = b x K), not simulated in an array.
+**S2, bit-serial PE (weights walked MSB plane first).** Unit test: P8 65,536 products + 3,000 dot products, 0 mismatches, P4 256 products + 3,000 dot products, 0 mismatches, P2 16 products + 3,000 dot products, 0 mismatches. Area is the PE alone and not like-for-like: the serial PE has no result-drain path (Project B's PE, inside the other figures, has a 32-bit drain mux) and would also need its per-plane controls (neg, dbl) broadcast, so its LUT4 figure is a lower bound. Cycles are modelled (k_steps = b x K), not simulated in an array.
 
 | PE (-nodsp) | LUT4 | Fmax MHz (median) |
 | --- | --- | --- |
@@ -522,7 +525,7 @@ are the B-buffer bytes the driver writes, word padding included.
 | 4/4/4 | 5,559 | 19,058 | 3.43x | 4,441,641 | 1,772,394 |
 | 2/2/2 | 4,613 | 11,320 | 2.45x | 3,685,787 | 1,052,760 |
 
-**S3, CIFAR-10 (cfg b1/b2/b3 -> conv1 b1, conv2 = conv3 b2, fc b3).** 8/8/8 69.27%, 4/4/4 66.10%, 2/2/2 47.30% (integer model, 10,000 test images; Project B's INT8 PTQ of the same network: 67.72%). QAT ran 3 epochs per configuration; the MNIST extra-epoch rule, applied unchanged (integer validation accuracy below 95% with a 2-bit layer), gave 19 configurations 6 epochs, every configuration with a 2-bit layer. 2 configurations stay below 50% (2/2/8, 2/2/2). 8/8/8 at N_ARR = 8 takes 32,022 cycles per inference, the same as Project B's INT8 CIFAR-10 run. RTL (N_ARR = 8, BRICK, first 20 test images): 4/4/4: 20/20 logits match, 21,084 cycles (model 21,084); 2/2/2: 20/20 logits match, 15,502 cycles (model 15,502). conv1 and conv2 do not fit the default buffers and run as two sub-GEMMs each. Front at N_ARR = 8:
+**S3, CIFAR-10 (cfg b1/b2/b3 -> conv1 b1, conv2 = conv3 b2, fc b3).** 8/8/8 69.27%, 4/4/4 66.10%, 2/2/2 47.30% (integer model, 10,000 test images; Project B's INT8 PTQ of the same network: 67.72%). QAT ran 3 epochs per configuration; the MNIST extra-epoch rule, applied unchanged (integer validation accuracy below 95% with a 2-bit layer), gave 19 configurations 6 epochs, every configuration with a 2-bit layer. 2 configurations stay below 50% (2/2/8, 2/2/2). 8/8/8 at N_ARR = 8 takes 32,022 cycles per inference, the same as Project B's INT8 CIFAR-10 run. RTL (N_ARR = 8, BRICK, first 20 test images): 4/4/4: 20/20 logits match, 21,084 cycles (model 21,084); 2/2/2: 20/20 logits match, 15,502 cycles (model 15,502). The host issues conv1 and conv2 as two sub-GEMMs each at every width: at 8 bits they do not fit the default buffers, and host/tiling.py sizes the split on the unpacked K, so the 4- and 2-bit layers are split too although their packed operands would fit (the overhead is in both the RTL and the model cycles). Front at N_ARR = 8:
 
 | b1/b2/b3 | Accuracy | QAT epochs | Cycles N8 (model) |
 | --- | --- | --- | --- |
@@ -551,8 +554,10 @@ are the B-buffer bytes the driver writes, word padding included.
   cycles modelled, not simulated.
 - The 8-bit lanes keep Project B's operand bandwidth, so lower precision shortens K steps only;
   skew, drain and requantisation cycles do not shrink, which limits the speed-up of small layers.
-- With DSPs allowed the PE comparison is distorted by DSP mapping; the `-nodsp` PE rows are the
-  logic comparison. At accelerator level BRICK needs the hybrid flow (PE multipliers in LUTs), so the
+- With DSPs allowed the PE comparison is distorted by DSP mapping. The PE area ratios use the
+  "hybrid" rows (one PE with the accelerator's soft-multiplier flow, including Yosys's Booth pass);
+  plain `-nodsp` runs no Booth pass and gives smaller ratios, which are not the per-PE cost inside
+  the accelerator. At accelerator level BRICK needs the hybrid flow, so the
   LUT ratio is taken against NONE built with the hybrid flow forced, not against default NONE.
 - Project 1's NONE builds come from the current RTL and can differ from Project B's published numbers
   (built from `project-b-final`), because Yosys/ABC mapping depends on incidental source naming.
@@ -562,9 +567,9 @@ are the B-buffer bytes the driver writes, word padding included.
 Measured numbers only, generated from `results/mp_*.json`:
 
 <!-- BEGIN:mp_resume -->
-1. Designed a runtime-reconfigurable 8/4/2-bit PE for a systolic-array accelerator in Verilog (a bit-brick array of 16 2-bit multipliers, and a muxed alternative); exhaustively verified, and bit-exact on 3,600 random GEMMs and 600 full MNIST inferences; 1.62x fewer accelerator cycles per inference at 2/2/2 than at 8/8/8 (N_ARR = 8).
-2. Ran mixed-precision QAT over all 27 per-layer 8/4/2-bit configurations of an MNIST CNN (TWN ternary weights at 2 bits) and built the accuracy-versus-cycles Pareto front from a cycle model that is exact against the RTL (0.000% max error over 3,600 GEMMs and every network layer); 4/4/4 98.19% vs 8/8/8 98.49%.
-3. Measured the area cost of runtime precision on Lattice ECP5 (Yosys + nextpnr, -nodsp): one PE grows from 374 LUT4 (INT8 only) to 526 (muxed) and 799 (bit-brick).
+1. Designed a runtime-reconfigurable 8/4/2-bit PE for a systolic-array accelerator in Verilog (a bit-brick array of 16 2-bit multipliers, and a muxed alternative); multipliers exhaustively verified, and bit-exact on 1,800 random GEMMs (on both PE designs) and 600 full MNIST inferences; 1.62x fewer accelerator cycles per inference at 2/2/2 than at 8/8/8 (N_ARR = 8).
+2. Ran mixed-precision QAT over all 27 per-layer 8/4/2-bit configurations of an MNIST CNN (TWN ternary weights at 2 bits) and built the accuracy-versus-cycles Pareto front from a cycle model that is exact against the RTL (0.000% max error over 3,600 GEMM runs and every network layer); 4/4/4 98.19% vs 8/8/8 98.49%.
+3. Measured the area cost of runtime precision on Lattice ECP5 (Yosys + nextpnr post-route estimates, multipliers in LUTs as in the full accelerator): one PE grows from 259 LUT4 (INT8 only) to 421 (muxed, 1.63x) and 908 (bit-brick, 3.51x).
 <!-- END:mp_resume -->
 
 ### Push to GitHub (Project 1)
@@ -576,5 +581,6 @@ git push
 git push --tags
 ```
 
-`git push` sends the commits `mp phase 0` to `mp phase 9`; `git push --tags` sends the tag `project-1-final`
-(and `project-b-final`, if it was not pushed before).
+`git push` sends every local commit the remote does not have yet: Project 1's commits from
+`mp phase 0` on, the later fixes, and any earlier commits not pushed before. `git push --tags` sends
+the tag `project-1-final` (and `project-b-final`, if it was not pushed before).

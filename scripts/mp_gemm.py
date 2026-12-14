@@ -8,8 +8,9 @@
    - MODE: bits 5..0 read back, bits 7..6 (Project 3) read 0; STATUS.ERR (bit 2) starts 0
    - PREC = 11 in INT8 (ReLU) and in RAW mode, with C pre-filled with 0xA5A5A5A5 and non-zero
      biases: the GEMM completes, STATUS = DONE | ERR, and every C word of the GEMM reads 0
-   - writing 1 to STATUS bit 2 clears ERR (DONE stays); a following legal P4 GEMM clears ERR at
-     START and is bit-exact; SOFT_RESET clears ERR
+   - writing 1 to STATUS bit 2 clears ERR (DONE stays); after ERR is set again (a 1x1x1 PREC 11
+     GEMM), a legal P4 GEMM starts with ERR = 1 (read just before START), clears it at START and is
+     bit-exact; SOFT_RESET clears ERR
 3. --xcheck k: the first k tests of the mixed list (P8, P4, P2 interleaved) on Icarus; C and every
    PERF counter must equal Verilator's.
 Results go into results/mp_gemm.json under "<IMPL>_N<n>" (other keys are kept); the per-test
@@ -89,15 +90,22 @@ def directed(n_arr, impl, work):
         at = next(i for i, ln in enumerate(frag) if ln.startswith("WAIT_DONE"))
         lines += frag[:at + 1] + [r("STATUS", 0x6)] + frag[at + 1:]
         dumps.append((f"{work}/err{idx}_C.hex", cw))
+    # ERR is write-1-to-clear: clearing it leaves DONE set
     lines += [w("STATUS", 0x4), r("STATUS", 0x2)]
-    # a legal P4 GEMM after the error: ERR cleared by START, result bit-exact
+    # set ERR again (a 1x1x1 PREC 11 GEMM), so that the legal GEMM below starts with ERR = 1
+    lines += [w("MODE", 3 << 2), w("DIM_M", 1), w("DIM_N", 1), w("DIM_K", 1), w("CTRL", 1),
+              "WAIT_DONE 10000", r("STATUS", 0x6)]
+    # a legal P4 GEMM after the error: its START clears ERR, result bit-exact. The fragment clears
+    # DONE (W1C bit 1) before START, so STATUS reads 0x4 (ERR only) just before START and 0x2 after
     A4 = rng.integers(0, 16, (M, K))
     B4 = rng.integers(-8, 8, (K, N))
     ok_spec = GemmSpec(A=A4, B=B4, b_q=rng.integers(-200, 200, N), m=np.full(N, 20000), sh=np.full(N, 12),
                        mode=MODE_RELU, prec=1, out_prec=1, c_base=100, tag="legal")
     frag, _ = gemm_fragment(ok_spec, n_arr, f"{work}/legal_C.hex", f"{work}/legal_perf.json")
+    st = frag.index(w("CTRL", 1))
     at = next(i for i, ln in enumerate(frag) if ln.startswith("WAIT_DONE"))
-    lines += frag[:at + 1] + [r("STATUS", 0x2)] + frag[at + 1:]
+    assert st < at
+    lines += frag[:st] + [r("STATUS", 0x4)] + frag[st:at + 1] + [r("STATUS", 0x2)] + frag[at + 1:]
     # PREC 11 again, then SOFT_RESET clears ERR (and DONE)
     lines += [w("MODE", 3 << 2), w("DIM_M", 1), w("DIM_N", 1), w("DIM_K", 1), w("CTRL", 1),
               "WAIT_DONE 10000", r("STATUS", 0x6), w("CTRL", 2), r("STATUS", 0), "END"]

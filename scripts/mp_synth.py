@@ -1,7 +1,10 @@
 """Project 1 synthesis (MIXPREC_PLAN.md MP6), Lattice ECP5 LFE5U-85F with the Project B flow.
 
 1. One PE in syn/pe_wrap.v (registered inputs) for MP_IMPL = NONE, MUX, BRICK, each with DSPs
-   allowed (synth_ecp5) and with synth_ecp5 -nodsp; nextpnr seeds 1-5 (same options as Project B).
+   allowed (synth_ecp5), with synth_ecp5 -nodsp, and with the accelerator's hybrid flow
+   (syn/mp_pe_hybrid.ys: soft multipliers with the Yosys Booth pass, as inside the N_ARR = 8
+   accelerator builds, so its LUT ratio is the like-for-like per-PE figure); nextpnr seeds 1-5
+   (same options as Project B).
 2. The full accelerator (syn/accel_wrap.v) at N_ARR = 8 for NONE and BRICK with DSPs allowed:
    Project B Phase 8's flow, including its rule that a design needing more MULT18X18D than the
    device has is re-synthesised with syn/ecp5_hybrid.ys (PPU multipliers on DSPs, PE multipliers
@@ -24,7 +27,9 @@ from scripts import run_synth as rs
 OUT = "results/mp_synth.json"
 LOGS = os.path.join(rs.ROOT, "results", "synth_logs", "mp")
 IMPLS = {"NONE": 0, "MUX": 1, "BRICK": 2}
-PE_FLOWS = {"dsp": "", "nodsp": "-nodsp"}
+# flow -> (template, @OPTS@). "hybrid" = the accelerator's hybrid flow (rs.SOFT_MUL_PASS = booth)
+PE_FLOWS = {"dsp": ("mp_pe.ys", ""), "nodsp": ("mp_pe.ys", "-nodsp"),
+            "hybrid": ("mp_pe_hybrid.ys", rs.SOFT_MUL_PASS)}
 ACC_IMPLS = ("NONE", "BRICK")
 N_ACC = 8
 PAIRS = {"P8": 1, "P4": 2, "P2": 4}
@@ -32,7 +37,8 @@ PAIRS = {"P8": 1, "P4": 2, "P2": 4}
 
 def pe_synth(impl, flow):
     out = os.path.join(rs.BUILD, f"mp_pe_{impl}_{flow}")
-    cells = rs.yosys("mp_pe.ys", 0, out, PE_FLOWS[flow], f"-set MP_IMPL {IMPLS[impl]}")
+    template, opts = PE_FLOWS[flow]
+    cells = rs.yosys(template, 0, out, opts, f"-set MP_IMPL {IMPLS[impl]}")
     return ("pe", impl, flow), out, cells, None
 
 
@@ -138,8 +144,9 @@ def main():
     with open(OUT, "w") as fo:
         json.dump(res, fo, indent=1)
     pe = res["pe"]
-    print("mp-synth: PE LUT4 (DSPs allowed / -nodsp): " + "; ".join(
-        f"{i} {pe[i]['dsp'].get('lut4')} / {pe[i]['nodsp'].get('lut4')}" for i in IMPLS)
+    print("mp-synth: PE LUT4 (DSPs allowed / -nodsp / hybrid flow): " + "; ".join(
+        f"{i} {pe[i]['dsp'].get('lut4')} / {pe[i]['nodsp'].get('lut4')} / {pe[i]['hybrid'].get('lut4')}"
+        for i in IMPLS)
         + "; accelerator N8: " + "; ".join(
         f"{i} {acc[i].get('lut4')} LUT4 {acc[i].get('fmax_mhz_median', 0):.2f} MHz" for i in acc)
         + f" -> {OUT}")

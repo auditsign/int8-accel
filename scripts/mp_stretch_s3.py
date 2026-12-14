@@ -3,8 +3,10 @@
 1. QAT for every configuration (ml/mp/cifar_mp.py, cached checkpoints), integer test accuracy on
    all 10,000 CIFAR-10 test images (int_mp).
 2. Cycles per inference at N_ARR = 8 for each configuration from model/cycle_model.mp_layer_perf
-   over the network's four layers (conv1 and conv2 do not fit the default buffers and are issued as
-   two sub-GEMMs each, as host/tiling.py splits them); the accuracy-versus-cycles Pareto front.
+   over the network's four layers (host/tiling.py issues conv1 and conv2 as two sub-GEMMs each at
+   every width: at 8 bits they do not fit the default buffers, and the split is sized on the
+   unpacked K, so the 4- and 2-bit layers are split too although their packed operands would fit);
+   the accuracy-versus-cycles Pareto front.
 3. RTL check: the first 20 test images at N_ARR = 8 with BRICK for 2 configurations, 4/4/4 and the
    front configuration with the fewest cycles other than 8/8/8 and 4/4/4; every layer, the logits
    and predictions must equal int_mp, and RTL cycles must equal the model.
