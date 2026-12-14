@@ -22,7 +22,7 @@ from datetime import datetime
 
 LOG = "results/regress_log.jsonl"
 GEMM_N = (4, 8, 16)
-EXT_PARAMS = ("MP_IMPL", "AXM", "EN_ZSKIP", "EN_HWIM2COL", "EN_DBUF", "DATAFLOW")
+EXT_PARAMS = ("MP_IMPL", "AXM", "AX_LOA", "EN_ZSKIP", "EN_HWIM2COL", "EN_DBUF", "DATAFLOW")
 
 
 def git(*a):

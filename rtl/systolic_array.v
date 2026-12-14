@@ -16,7 +16,8 @@ module systolic_array #(
     parameter N_ARR   = 8,
     parameter EN_DBUF = 0,
     parameter MP_IMPL = 0,      // Project 1 multiplier (0 NONE = Project B, 1 MUX, 2 BRICK)
-    parameter AXM     = 0       // Project 3 multiplier (0 EXACT = Project B, accel_defines.vh)
+    parameter AXM     = 0,      // Project 3 multiplier (0 EXACT = Project B, accel_defines.vh)
+    parameter AX_LOA  = 0       // Project 3 S2: accumulator low bits with a lower-part-OR adder (0 = exact)
 ) (
     input  wire                 clk,
     input  wire                 rst,
@@ -82,7 +83,7 @@ module systolic_array #(
         for (i = 0; i < N_ARR; i = i + 1) begin : g_row
             assign a_h[(i*W)*8 +: 8] = a_left[i*8 +: 8];
             for (j = 0; j < N_ARR; j = j + 1) begin : g_col
-                pe #(.EN_DBUF(EN_DBUF), .MP_IMPL(MP_IMPL), .AXM(AXM)) u_pe (
+                pe #(.EN_DBUF(EN_DBUF), .MP_IMPL(MP_IMPL), .AXM(AXM), .AX_LOA(AX_LOA)) u_pe (
                     .clk    (clk),
                     .rst    (rst),
                     .clr    (clr),

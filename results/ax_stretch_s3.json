@@ -1,0 +1,168 @@
+{
+ "network": "Project B S3 CifarNet (conv1, conv2, conv3, fc)",
+ "test_images": 10000,
+ "val_images": 5000,
+ "train_images": 45000,
+ "rebuild_equals_project_b_export": true,
+ "exact_test_acc": 67.72,
+ "exact_val_acc": 69.89999999999999,
+ "proxy_prediction_agreement_exact_1000": 0.893,
+ "exact_pe_lut4_nodsp": 374,
+ "exact_cost_proxy": 493727872,
+ "layer_macs": [
+  388800,
+  778752,
+  147456,
+  5120
+ ],
+ "drum_rc_from_mnist_pick": "333",
+ "drum_rc_mapping": "conv1 = k1, conv2 = conv3 = k2, fc = k3",
+ "configs": {
+  "EXACT": {
+   "axm": "EXACT",
+   "ks": null,
+   "axks": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "before_test_acc": 67.72,
+   "after_test_acc": 69.14,
+   "epochs": 2,
+   "log": [
+    {
+     "epoch": 1,
+     "lr": 0.0001,
+     "train_loss": 0.7815073864830865
+    },
+    {
+     "epoch": 2,
+     "lr": 0.0001,
+     "train_loss": 0.7771742636468676,
+     "val_int_acc": 70.92
+    }
+   ],
+   "trained_this_run": true,
+   "clamp_notes": [],
+   "rtl_images": 20,
+   "rtl_inferences_bitexact": 20,
+   "rtl_pass": true,
+   "rtl_correct_on_sample": 17,
+   "rtl_cycles_per_layer": [
+    12936,
+    15394,
+    2613,
+    1079
+   ],
+   "cycles_equal_project_b_s3": true,
+   "pe_lut4_nodsp": 374,
+   "cost_proxy": 493727872,
+   "export": "build/ax/cifar/EXACT.npz",
+   "cost_vs_exact": 1.0
+  },
+  "DRUM4": {
+   "axm": "DRUM4",
+   "ks": null,
+   "axks": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "before_test_acc": 63.349999999999994,
+   "after_test_acc": 68.38,
+   "epochs": 2,
+   "log": [
+    {
+     "epoch": 1,
+     "lr": 0.0001,
+     "train_loss": 0.8081446826934815
+    },
+    {
+     "epoch": 2,
+     "lr": 0.0001,
+     "train_loss": 0.8034184310383267,
+     "val_int_acc": 70.34
+    }
+   ],
+   "trained_this_run": false,
+   "clamp_notes": [],
+   "rtl_images": 20,
+   "rtl_inferences_bitexact": 20,
+   "rtl_pass": true,
+   "rtl_correct_on_sample": 15,
+   "rtl_cycles_per_layer": [
+    12936,
+    15394,
+    2613,
+    1079
+   ],
+   "cycles_equal_project_b_s3": true,
+   "pe_lut4_nodsp": 284,
+   "cost_proxy": 374916352,
+   "export": "build/ax/cifar/DRUM4.npz",
+   "cost_vs_exact": 0.7593582887700535
+  },
+  "DRUM_RC": {
+   "axm": "DRUM_RC",
+   "ks": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "axks": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "before_test_acc": 46.92,
+   "after_test_acc": 65.0,
+   "epochs": 4,
+   "log": [
+    {
+     "epoch": 1,
+     "lr": 0.0001,
+     "train_loss": 0.8963942922804091
+    },
+    {
+     "epoch": 2,
+     "lr": 0.0001,
+     "train_loss": 0.8795984207789104,
+     "val_int_acc": 68.12
+    },
+    {
+     "epoch": 3,
+     "lr": 0.0001,
+     "train_loss": 0.8858038548575508
+    },
+    {
+     "epoch": 4,
+     "lr": 0.0001,
+     "train_loss": 0.8738508635203044
+    }
+   ],
+   "trained_this_run": false,
+   "clamp_notes": [],
+   "rtl_images": 20,
+   "rtl_inferences_bitexact": 20,
+   "rtl_pass": true,
+   "rtl_correct_on_sample": 17,
+   "rtl_cycles_per_layer": [
+    12936,
+    15394,
+    2613,
+    1079
+   ],
+   "cycles_equal_project_b_s3": true,
+   "pe_lut4_nodsp": 481,
+   "cost_proxy": 327391744,
+   "export": "build/ax/cifar/DRUM_RC.npz",
+   "cost_vs_exact": 0.6631016042780749
+  }
+ },
+ "status": "done",
+ "pass": true
+}

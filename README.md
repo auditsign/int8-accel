@@ -662,12 +662,23 @@ EXACT PE with DSPs allowed: 69 LUT4 + 1 MULT18X18D, 144.8 MHz.
 
 ### Stretch goals (Project 3)
 
+- **S1** applies DRUM3 to one place at a time: a whole layer, or the first or last half of a
+  layer's output channels. It uses Project B's parameters with no fine-tuning, in the golden model
+  only. Per-column multipliers are not built in RTL.
+- **S2** replaces the low `AX_LOA` bits of every PE's accumulator adder with a lower-part-OR adder
+  (`rtl/pe.v`, `ml/ax/loa.py`). The low bits are ORed, the carry into the upper part is guessed from
+  the top low bits, and the upper part adds exactly. Adding a zero product changes nothing, so the
+  array's idle cycles stay neutral. The parameter defaults to 0, Project B's exact adder.
+- **S3** runs Project B's CIFAR-10 network with DRUM4 and with the cheapest MNIST DRUM_RC pick, mapped
+  by layer role (conv1 = k1, conv2 = conv3 = k2, fc = k3). It applies the same fine-tuning recipe, then
+  checks 20 test images per configuration on the RTL.
+
 <!-- BEGIN:ax_stretch -->
 | Goal | Status | Result |
 | --- | --- | --- |
-| S1 layer sensitivity map | not run yet | - |
-| S2 approximate accumulation (LOA) | not run yet | - |
-| S3 CIFAR-10 | not run yet | - |
+| S1 layer sensitivity map | done | DRUM3 in one place (Project B parameters, no fine-tuning), change vs EXACT 98.45%: largest drop conv1 first half -0.17 points, largest gain conv1 last half +0.05; DRUM3 in every layer 98.16%. The largest single-place change is 17 of 10,000 test images (`docs/ax/sensitivity.png`) |
+| S2 approximate accumulation (LOA) | done | Test accuracy by AX_LOA (low accumulator bits ORed), EXACT: 0 98.63%, 2 98.64%, 4 98.64%, 6 98.58%, 8 98.57%, 10 97.97%, 12 84.01%; DRUM4: 0 98.60%, 2 98.61%, 4 98.57%, 6 98.55%, 8 98.52%, 10 97.97%, 12 87.43%. RTL at AX_LOA = 8 (the largest within 0.5 points of exact for EXACT): EXACT 50/50 GEMMs and 20/20 inferences bit-exact, DRUM4 50/50 GEMMs and 20/20 inferences bit-exact. PE alone, -nodsp, AX_LOA = 0 -> 8: EXACT 374 -> 367 LUT4, 118.1 -> 119.1 MHz; DRUM4 284 -> 253 LUT4, 62.6 -> 63.7 MHz |
+| S3 CIFAR-10 | done | Project B's CIFAR-10 CNN, EXACT 67.72% with Project B's parameters and 69.14% after the same fine-tuning (the control; PE 374 LUT4, RTL 20/20 bit-exact); before -> after fine-tuning: DRUM4 63.35% -> 68.38%, PE 284 LUT4, cost proxy 75.9%, RTL 20/20 bit-exact; DRUM_RC 46.92% -> 65.00%, PE 481 LUT4, cost proxy 66.3%, RTL 20/20 bit-exact (DRUM_RC k = 3/3/3/3, the MNIST pick 3/3/3 mapped by layer role). The float training proxy agrees with the integer model on 89.3% of EXACT predictions (1,000 test images) |
 <!-- END:ax_stretch -->
 
 ### Limitations (Project 3)

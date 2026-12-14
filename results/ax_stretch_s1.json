@@ -1,0 +1,67 @@
+{
+ "core": "DRUM3",
+ "params": "build/export/mnist_int8.npz (Project B, no fine-tuning)",
+ "test_images": 10000,
+ "exact_test_acc": 98.45,
+ "all_layers_test_acc": 98.16,
+ "grid": {
+  "conv1": {
+   "whole": {
+    "test_acc": 98.3,
+    "change_points": -0.15000000000000568,
+    "channels": 8
+   },
+   "first_half": {
+    "test_acc": 98.28,
+    "change_points": -0.1700000000000017,
+    "channels": 4
+   },
+   "last_half": {
+    "test_acc": 98.5,
+    "change_points": 0.04999999999999716,
+    "channels": 4
+   }
+  },
+  "conv2": {
+   "whole": {
+    "test_acc": 98.35000000000001,
+    "change_points": -0.09999999999999432,
+    "channels": 16
+   },
+   "first_half": {
+    "test_acc": 98.46000000000001,
+    "change_points": 0.010000000000005116,
+    "channels": 8
+   },
+   "last_half": {
+    "test_acc": 98.41,
+    "change_points": -0.04000000000000625,
+    "channels": 8
+   }
+  },
+  "fc": {
+   "whole": {
+    "test_acc": 98.34,
+    "change_points": -0.10999999999999943,
+    "channels": 10
+   },
+   "first_half": {
+    "test_acc": 98.44000000000001,
+    "change_points": -0.009999999999990905,
+    "channels": 5
+   },
+   "last_half": {
+    "test_acc": 98.34,
+    "change_points": -0.10999999999999943,
+    "channels": 5
+   }
+  }
+ },
+ "parts": [
+  "whole",
+  "first_half",
+  "last_half"
+ ],
+ "status": "done",
+ "summary": "DRUM3 in one place, Project B parameters, no fine-tuning: EXACT 98.45%, every layer 98.16%; most sensitive: conv1 first half 98.28% (-0.17 points); map: docs/ax/sensitivity.png"
+}

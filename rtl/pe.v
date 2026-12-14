@@ -31,10 +31,16 @@
 // AXM (Project 3, APPROX_PLAN.md section 2; default 0 = EXACT = Project B): the pe_mul multiplier
 // (exact or one of the approximate multipliers). axk is DRUM_RC's k setting, latched at START and
 // broadcast; unused otherwise. AXM != 0 needs MP_IMPL = 0 (checked in accel_top).
+//
+// AX_LOA (Project 3 stretch goal S2; default 0 = Project B's exact adder): the accumulator's low
+// AX_LOA bits use a lower-part-OR adder: low = acc_low | p_low (no carries), the carry into the
+// upper part is guessed as acc[L-1] & p[L-1], the upper part adds exactly (ml/ax/loa.py). Adding a
+// zero product leaves acc unchanged, so the idle cycles stay neutral, as with the exact adder.
 module pe #(
     parameter EN_DBUF = 0,
     parameter MP_IMPL = 0,
-    parameter AXM     = 0
+    parameter AXM     = 0,
+    parameter AX_LOA  = 0
 ) (
     input  wire        clk,
     input  wire        rst,
@@ -57,6 +63,18 @@ module pe #(
 );
     wire signed [15:0] p;
     reg  signed [15:0] prod;
+    wire [31:0] p32 = {{16{prod[15]}}, prod};   // sign-extend the product to 32 bits
+    wire [31:0] acc_next;
+
+    generate
+        if (AX_LOA == 0) begin : g_add
+            assign acc_next = acc + p32;
+        end else begin : g_loa
+            wire cin = acc[AX_LOA-1] & p32[AX_LOA-1];
+            assign acc_next = {acc[31:AX_LOA] + p32[31:AX_LOA] + {{(31-AX_LOA){1'b0}}, cin},
+                               acc[AX_LOA-1:0] | p32[AX_LOA-1:0]};
+        end
+    endgenerate
 
     generate
         if (MP_IMPL == 0) begin : g_mul8
@@ -86,7 +104,7 @@ module pe #(
             if (shift)
                 acc <= acc_in;
             else
-                acc <= acc + {{16{prod[15]}}, prod};   // sign-extend the product to 32 bits
+                acc <= acc_next;
         end
     end
 

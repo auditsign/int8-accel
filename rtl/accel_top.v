@@ -20,6 +20,8 @@
 // AXM (Project 3, APPROX_PLAN.md, default 0 = EXACT = Project B): the PE multiplier, exact or one
 // of the approximate multipliers (rtl/ax). With AXM = DRUM_RC, MODE[7:6] = AXK selects k at run
 // time (latched at START, broadcast to every PE). AXM != 0 needs MP_IMPL = 0 and DATAFLOW = 0.
+// AX_LOA (Project 3 stretch goal S2, default 0 = Project B): the number of low accumulator bits that
+// use a lower-part-OR adder in every PE (rtl/pe.v); 1..16, with MP_IMPL = 0 and DATAFLOW = 0.
 module accel_top #(
     parameter N_ARR      = 8,
     parameter PPU_STAGES = 3,
@@ -32,7 +34,8 @@ module accel_top #(
     parameter DATAFLOW   = 0,
     parameter ACC_ROWS   = 1024,
     parameter MP_IMPL    = 0,       // Project 1 PE multiplier: 0 NONE (Project B), 1 MUX, 2 BRICK
-    parameter AXM        = 0        // Project 3 PE multiplier: 0 EXACT (Project B), 1..8 (accel_defines.vh)
+    parameter AXM        = 0,       // Project 3 PE multiplier: 0 EXACT (Project B), 1..8 (accel_defines.vh)
+    parameter AX_LOA     = 0        // Project 3 S2: LOA low accumulator bits, 0 = exact adder (Project B)
 ) (
     input  wire        clk,
     input  wire        rst,
@@ -73,6 +76,12 @@ module accel_top #(
         end
         if (AXM != 0 && DATAFLOW != 0) begin : g_bad_axm_ws
             approximate_multipliers_need_DATAFLOW_0 u_stop ();
+        end
+        if (AX_LOA < 0 || AX_LOA > 16) begin : g_bad_loa
+            unsupported_AX_LOA_must_be_0_to_16 u_stop ();
+        end
+        if (AX_LOA != 0 && (MP_IMPL != 0 || DATAFLOW != 0)) begin : g_bad_loa_cfg
+            approximate_accumulation_needs_MP_IMPL_0_and_DATAFLOW_0 u_stop ();
         end
     endgenerate
 
@@ -250,7 +259,7 @@ module accel_top #(
                 .im_krw(im_krw), .im_krj(im_krj), .wk_rst(wk_rst), .wk_step(wk_step), .wk_idx(wk_idx)
             );
 
-            systolic_array #(.N_ARR(N_ARR), .EN_DBUF(EN_DBUF), .MP_IMPL(MP_IMPL), .AXM(AXM)) u_arr (
+            systolic_array #(.N_ARR(N_ARR), .EN_DBUF(EN_DBUF), .MP_IMPL(MP_IMPL), .AXM(AXM), .AX_LOA(AX_LOA)) u_arr (
                 .clk(clk), .rst(erst), .clr(tile_clr), .shift(arr_shift),
                 .a_left(a_row), .b_top(b_vec), .acc_top(acc_top), .cap(cap), .dshift(dshift),
                 .prec(run_prec), .axk(run_axk)

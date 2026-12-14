@@ -333,7 +333,7 @@ mp-all: mp-qat mp-unit mp-gemm mp-net mp-model-check mp-synth mp-stretch mp-resu
 AXM     ?= EXACT
 AX_STUB  = @echo "$@: not implemented yet (APPROX_PLAN.md)"; exit 1
 
-.PHONY: ax-errors ax-unit ax-train ax-gemm ax-net ax-rc-search ax-synth ax-results ax-all
+.PHONY: ax-errors ax-unit ax-train ax-gemm ax-net ax-rc-search ax-synth ax-results ax-all ax-stretch ax-stretch-s1 ax-stretch-s2 ax-stretch-s3
 # AX1: cores self-test (every table vs an independent per-pair model, the hand-worked examples of
 # docs/ax/cores.md), then error metrics, exhaustive and MNIST-weighted -> results/ax_errors.json.
 ax-errors: $(BUILD)/export/mnist_int8.npz
@@ -381,11 +381,27 @@ ax-rc-search: $(BUILD)/export/mnist_int8.npz
 # DRUM_RC (-nodsp) and EXACT with DSPs; nextpnr seeds 1-5 -> results/ax_synth.json. PART=pe|acc|all.
 ax-synth:
 	@$(PY) scripts/ax_synth.py --part $(if $(PART),$(PART),all)
+# AX8 stretch goals: S1 layer sensitivity map (golden model), S2 approximate accumulation (LOA),
+# S3 CIFAR-10 -> results/ax_stretch_s<i>.json.
+# AX8 stretch goals. S1: per-layer / per-half DRUM3 sensitivity in the golden model -> results/
+# ax_stretch_s1.json, docs/ax/sensitivity.png. S2: LOA accumulation (AX_LOA) sweep, lints, RTL at the
+# chosen width, PE synthesis -> results/ax_stretch_s2.json (needs AX3's exports; runs ax-train if
+# missing). S3: CIFAR-10 with EXACT / DRUM4 / DRUM_RC fine-tuning (cached in ml/checkpoints/ax/) and
+# 20 images on the RTL each -> results/ax_stretch_s3.json (needs Project B's S3 export).
+ax-stretch: ax-stretch-s1 ax-stretch-s2 ax-stretch-s3
+ax-stretch-s1: $(BUILD)/export/mnist_int8.npz
+	@$(PY) scripts/ax_stretch_s1.py
+ax-stretch-s2: $(BUILD)/export/mnist_int8.npz
+	@[ -f build/ax/export/DRUM4.npz ] && [ -f build/ax/export/EXACT.npz ] || $(MAKE) --no-print-directory ax-train
+	@$(PY) scripts/ax_stretch_s2.py
+ax-stretch-s3: $(BUILD)/export/mnist_int8.npz
+	@[ -f build/export/cifar_int8.npz ] || $(MAKE) --no-print-directory stretch-s3
+	@$(PY) ml/ax/cifar_ax.py $(if $(filter 1,$(FORCE)),--force 1)
 # AX7: docs/ax/pareto.png, docs/ax/rc_search.png and the ax_* blocks of README.md and RESULTS.md.
 ax-results:
 	@$(PY) scripts/ax_results.py
 	@$(PY) scripts/make_results.py
-ax-all: ax-errors ax-unit ax-train ax-gemm ax-net ax-synth ax-rc-search ax-results
+ax-all: ax-errors ax-unit ax-train ax-gemm ax-net ax-synth ax-rc-search ax-stretch ax-results
 
 # ------------------------------------------------------------------ everything
 # Full verification over the three array sizes (plan acceptance counts).

@@ -15,7 +15,8 @@
 LUT4 = nextpnr TRELLIS_COMB used (including the LUTs of CCU2C carry cells), Fmax = nextpnr
 post-route estimate, median of the seeds. No power figures.
 --part pe | acc | all (default all). AX5's cost proxy reads the PE part. Writes results/ax_synth.json
-(the parts not run are kept) and copies the logs to results/synth_logs/ax/.
+(the parts not run are kept) and copies the logs to results/synth_logs/ax/. Sources: the AX6 commit
+(run_synth.AX_SRC, extracted to build/ax_src), not the working tree.
 """
 import argparse
 import json
@@ -86,6 +87,9 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--part", default="all", choices=["pe", "acc", "all"])
     args = ap.parse_args()
+    # Project 3's numbers come from its own sources (run_synth.AX_SRC, the AX6 commit, extracted to
+    # build/ax_src), as Project B's and Project 1's do, so later RTL edits cannot move them.
+    rs.use_tag(rs.AX_SRC, "ax_src")
     os.makedirs(rs.BUILD, exist_ok=True)
     os.makedirs(LOGS, exist_ok=True)
     res = json.load(open(OUT)) if os.path.exists(OUT) else {}
@@ -97,8 +101,8 @@ def main():
                           "booth": "Project B's soft-multiplier flow (syn/ecp5_hybrid.ys steps): Yosys Booth pass "
                                    "on every soft multiplier; reference",
                           "dsp": "synth_ecp5 with DSPs allowed; reference (DSPs hide multiplier savings)"},
-                "source": "working-tree RTL with AXM set; Project B's published synthesis numbers come from the "
-                          "project-b-final sources (results/synth.json)"})
+                "source": "Project 3's sources at the AX6 commit (run_synth.AX_SRC) with AXM set; Project B's "
+                          "published synthesis numbers come from the project-b-final sources (results/synth.json)"})
     if args.part in ("pe", "all"):
         with ThreadPoolExecutor(8) as ex:
             builds = list(ex.map(lambda a: pe_synth(*a), pe_builds()))

@@ -7,7 +7,7 @@
   "booth": "Project B's soft-multiplier flow (syn/ecp5_hybrid.ys steps): Yosys Booth pass on every soft multiplier; reference",
   "dsp": "synth_ecp5 with DSPs allowed; reference (DSPs hide multiplier savings)"
  },
- "source": "working-tree RTL with AXM set; Project B's published synthesis numbers come from the project-b-final sources (results/synth.json)",
+ "source": "Project 3's sources at the AX6 commit (run_synth.AX_SRC) with AXM set; Project B's published synthesis numbers come from the project-b-final sources (results/synth.json)",
  "pe": {
   "EXACT": {
    "nodsp": {

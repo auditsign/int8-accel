@@ -29,7 +29,7 @@ Generated from `git log` by `scripts/revisions.py` (`make results`); the tags ar
 - `5245e17` mp phase 9: final — numbers: changed, Project B: 2 results/ values (stretch_s4.json, stretch_s5.json)
 - `ac62c0e` mp phase 9: wall-clock headline, limitations for S1-S3 — numbers: none changed; some added
 
-**After `project-1-final`** (`ac62c0e`): 15 commits
+**After `project-1-final`** (`ac62c0e`): 16 commits
 
 - `1f8646a` mp: record final regression run — numbers: none changed; some added
 - `2264d0a` results: fix four Project B text errors — numbers: none changed; some added
@@ -46,6 +46,7 @@ Generated from `git log` by `scripts/revisions.py` (`make results`); the tags ar
 - `148b9dd` ax phase 4: approximate accelerator bit-exact on GEMMs and full network — numbers: none changed; some added
 - `d4e8730` ax phase 5: runtime-configurable approximation, per-layer search — numbers: none changed; some added
 - `a684b4f` ax phase 6: synthesis of approximate PEs and accelerator — numbers: none changed; some added
+- `51c3211` ax phase 7: approximate computing results, plots and README — numbers: none changed; some added
 <!-- END:revisions -->
 
 ## Project B: INT8 systolic-array CNN accelerator
@@ -769,9 +770,9 @@ EXACT PE with DSPs allowed: 69 LUT4 + 1 MULT18X18D, 144.8 MHz.
 <!-- BEGIN:ax_stretch -->
 | Goal | Status | Result |
 | --- | --- | --- |
-| S1 layer sensitivity map | not run yet | - |
-| S2 approximate accumulation (LOA) | not run yet | - |
-| S3 CIFAR-10 | not run yet | - |
+| S1 layer sensitivity map | done | DRUM3 in one place (Project B parameters, no fine-tuning), change vs EXACT 98.45%: largest drop conv1 first half -0.17 points, largest gain conv1 last half +0.05; DRUM3 in every layer 98.16%. The largest single-place change is 17 of 10,000 test images (`docs/ax/sensitivity.png`) |
+| S2 approximate accumulation (LOA) | done | Test accuracy by AX_LOA (low accumulator bits ORed), EXACT: 0 98.63%, 2 98.64%, 4 98.64%, 6 98.58%, 8 98.57%, 10 97.97%, 12 84.01%; DRUM4: 0 98.60%, 2 98.61%, 4 98.57%, 6 98.55%, 8 98.52%, 10 97.97%, 12 87.43%. RTL at AX_LOA = 8 (the largest within 0.5 points of exact for EXACT): EXACT 50/50 GEMMs and 20/20 inferences bit-exact, DRUM4 50/50 GEMMs and 20/20 inferences bit-exact. PE alone, -nodsp, AX_LOA = 0 -> 8: EXACT 374 -> 367 LUT4, 118.1 -> 119.1 MHz; DRUM4 284 -> 253 LUT4, 62.6 -> 63.7 MHz |
+| S3 CIFAR-10 | done | Project B's CIFAR-10 CNN, EXACT 67.72% with Project B's parameters and 69.14% after the same fine-tuning (the control; PE 374 LUT4, RTL 20/20 bit-exact); before -> after fine-tuning: DRUM4 63.35% -> 68.38%, PE 284 LUT4, cost proxy 75.9%, RTL 20/20 bit-exact; DRUM_RC 46.92% -> 65.00%, PE 481 LUT4, cost proxy 66.3%, RTL 20/20 bit-exact (DRUM_RC k = 3/3/3/3, the MNIST pick 3/3/3 mapped by layer role). The float training proxy agrees with the integer model on 89.3% of EXACT predictions (1,000 test images) |
 <!-- END:ax_stretch -->
 
 ### Resume bullet options

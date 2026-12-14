@@ -48,13 +48,15 @@ def mp_npz(cfg):
 
 
 def run(n_arr, n_images, sim="verilator", npz=NPZ, words=None, name=None, images=None, labels=None,
-        rtl_params=None, cfg=None, axm=None, axks=None):
+        rtl_params=None, cfg=None, axm=None, axks=None, loa=None):
     """images / labels: uint8 inputs [n, (C,) H, W] and labels of another dataset (stretch goal S3);
     by default the first n_images MNIST test images. rtl_params: RTL parameters (stretch goals), None
     for the Project B defaults. cfg: Project 1 layer widths (b1, b2, b3); None for Project B.
     axm (Project 3): the PE multiplier (ml/ax/cores.NAMES); the reference is ml/ax/int_ax with its
     product table, and AXM is added to rtl_params. axks: per-layer AXK codes (MODE[7:6]) for DRUM_RC,
-    written with each layer's GEMMs; the reference uses each layer's k."""
+    written with each layer's GEMMs; the reference uses each layer's k.
+    loa (Project 3 stretch goal S2, with axm): the PEs' LOA accumulator low bits; the reference is
+    ml/ax/loa (the caller sets AX_LOA in rtl_params)."""
     if cfg is not None:
         from ml.mp import int_mp
         cfg = tuple(cfg)
@@ -77,6 +79,11 @@ def run(n_arr, n_images, sim="verilator", npz=NPZ, words=None, name=None, images
     if cfg is not None:
         ref_logits, ref = int_mp.run_network(params, imgs, return_layers=True)
         x = int_mp.quantize_input(imgs, cfg[0])
+    elif axm is not None and loa:
+        from ml.ax import loa as loa_ref
+        assert axm != "DRUM_RC", "LOA reference: fixed multipliers only"
+        ref_logits, ref = loa_ref.run_network(params, imgs, cores.table(axm), loa, return_layers=True)
+        x = int_ref.quantize_input(imgs)
     elif axm is not None:
         ref_logits, ref = int_ax.run_network(params, imgs, axm, ks, return_layers=True)
         x = int_ref.quantize_input(imgs)

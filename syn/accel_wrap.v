@@ -13,7 +13,8 @@ module accel_wrap #(
     parameter P_CH       = 256,
     parameter DATAFLOW   = 0,        // stretch goal S4: 1 = weight-stationary engine
     parameter MP_IMPL    = 0,        // Project 1 PE multiplier: 0 NONE, 1 MUX, 2 BRICK
-    parameter AXM        = 0         // Project 3 PE multiplier: 0 EXACT, 1..8 (rtl/accel_defines.vh)
+    parameter AXM        = 0,        // Project 3 PE multiplier: 0 EXACT, 1..8 (rtl/accel_defines.vh)
+    parameter AX_LOA     = 0         // Project 3 S2: LOA accumulator low bits (0 = exact adder)
 ) (
     input  wire        clk,
     input  wire        rst,
@@ -54,7 +55,7 @@ module accel_wrap #(
     accel_top #(
         .N_ARR(N_ARR), .PPU_STAGES(PPU_STAGES), .A_BYTES(A_BYTES), .B_BYTES(B_BYTES),
         .C_BYTES(C_BYTES), .P_CH(P_CH), .DATAFLOW(DATAFLOW),
-        .MP_IMPL(MP_IMPL), .AXM(AXM)
+        .MP_IMPL(MP_IMPL), .AXM(AXM), .AX_LOA(AX_LOA)
     ) u_top (
         .clk(clk), .rst(rst_q),
         .bus_addr(addr_q), .bus_wdata(wdata_q), .bus_we(we_q), .bus_re(re_q),

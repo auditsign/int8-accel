@@ -7,7 +7,8 @@
 // Project 3 (AX6): AXM selects the multiplier; AXK (DRUM_RC's k) is a register like PREC.
 module pe_wrap #(
     parameter MP_IMPL = 0,
-    parameter AXM     = 0
+    parameter AXM     = 0,
+    parameter AX_LOA  = 0          // Project 3 S2: LOA accumulator low bits (0 = exact adder)
 ) (
     input  wire        clk,
     input  wire        rst,
@@ -39,7 +40,7 @@ module pe_wrap #(
     end
 
     /* verilator lint_off PINCONNECTEMPTY */
-    pe #(.EN_DBUF(0), .MP_IMPL(MP_IMPL), .AXM(AXM)) u_pe (
+    pe #(.EN_DBUF(0), .MP_IMPL(MP_IMPL), .AXM(AXM), .AX_LOA(AX_LOA)) u_pe (
         .clk(clk), .rst(rst_q), .clr(clr_q), .shift(shift_q),
         .a_in(a_q), .b_in(b_q), .acc_in(acc_in_q),
         .a_out(a_out), .b_out(b_out), .acc(acc),

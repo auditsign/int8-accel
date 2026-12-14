@@ -3,8 +3,8 @@
 Source of truth for where the work stands. Decisions: `DECISIONS.md`. One section per project.
 
 **Active project:** Project 3, approximate multipliers with error-aware retraining (`APPROX_PLAN.md`)
-**Current phase:** AX8 stretch goals: S1 done (results/ax_stretch_s1.json, docs/ax/sensitivity.png, uncommitted); S2 LOA next (ml/ax/loa.py and scripts/ax_stretch_s2.py written, RTL not yet); S3 CIFAR (ml/ax/cifar_ax.py written)
-**Next step:** freeze scripts/ax_synth.py to the AX6 commit's sources (a684b4f) before editing pe.v; S2 RTL (AX_LOA in pe / systolic_array / accel_top / tb_top / wrappers, guards), run_network loa reference, make ax-stretch-s2; S3 make ax-stretch-s3; commit AX8; AX9
+**Current phase:** AX9 final (AX0..AX8 committed)
+**Next step:** make clean && make all from scratch (long: includes every project's targets; Project 3's ax-all reruns the RTL checks, S2 and S3 from cached checkpoints), confirm results unchanged, PROGRESS complete, commit `ax phase 9: final`, tag project-3-final
 **Open issues:** none
 
 ## Project 3: approximate multipliers (APPROX_PLAN.md)
@@ -53,9 +53,10 @@ Regression before every commit from AX2 on: `make regress` (Project B unit, lint
 - [x] acceptance: make ax-results / make results PASS (52 blocks; earlier projects' blocks unchanged), every number from results/ax_*.json via scripts/fmt.py; make regress PASS, make mp-unit PASS
 
 ### AX8: Stretch goals (3 h each, skip any that fails twice)
-- [ ] S1 layer sensitivity map (docs/ax/sensitivity.png)
-- [ ] S2 approximate accumulation (LOA)
-- [ ] S3 CIFAR-10 (Project B S3 exists)
+- [x] S1 layer sensitivity map (scripts/ax_stretch_s1.py, docs/ax/sensitivity.png, results/ax_stretch_s1.json): DRUM3 per layer / per half of a layer's columns, golden model, Project B parameters; largest single-place change 17 of 10,000 images
+- [x] S2 approximate accumulation (LOA): AX_LOA parameter (pe, systolic_array, accel_top guards, tb_top, wrappers; default 0 = Project B), golden ml/ax/loa.py, host/run_network loa reference; sweep 0..12, RTL at AX_LOA = 8 for EXACT and DRUM4 (50/50 GEMMs, 20/20 inferences bit-exact each), 20/20 lints, 3/3 guards, PE synthesis -> results/ax_stretch_s2.json. ax_synth now builds from the AX6 commit's sources (run_synth.AX_SRC), PE part reproduced exactly
+- [x] S3 CIFAR-10 (ml/ax/cifar_ax.py): EXACT control, DRUM4, DRUM_RC (MNIST pick 3/3/3 -> k 3/3/3/3) fine-tuned (ml/checkpoints/ax/cifar_*.pt), 20/20 RTL bit-exact each, cycles = Project B S3 -> results/ax_stretch_s3.json
+- [x] regress PASS, mp-unit PASS, ax-unit PASS (results unchanged) with the AX_LOA RTL
 
 ### AX9: Final
 - [ ] make clean && make all; PROGRESS complete; commit `ax phase 9: final`; tag project-3-final

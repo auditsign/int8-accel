@@ -324,19 +324,49 @@ def _s1(e):
     cells = [(n, p) for n in g for p in e["parts"]]
     w = min(cells, key=lambda c: g[c[0]][c[1]]["test_acc"])
     b = max(cells, key=lambda c: g[c[0]][c[1]]["test_acc"])
+    big = max(abs(g[n][p]["change_points"]) for n, p in cells)
     lab = lambda c: f"{c[0]} {c[1].replace('_', ' ')}"
     return (f"DRUM3 in one place (Project B parameters, no fine-tuning), change vs EXACT {acc(e['exact_test_acc'])}: "
             f"largest drop {lab(w)} {_signed(g[w[0]][w[1]]['change_points'])} points, largest gain {lab(b)} "
-            f"{_signed(g[b[0]][b[1]]['change_points'])}; every layer {acc(e['all_layers_test_acc'])}. Every cell is within "
-            f"a few test images of EXACT, so this network shows no clear layer sensitivity "
-            f"(`docs/ax/sensitivity.png`)")
+            f"{_signed(g[b[0]][b[1]]['change_points'])}; DRUM3 in every layer {acc(e['all_layers_test_acc'])}. The "
+            f"largest single-place change is {num(big * e['test_images'] / 100)} of {num(e['test_images'])} test "
+            f"images (`docs/ax/sensitivity.png`)")
+
+
+def _s2(e):
+    sw = e["sweep_test_acc"]
+    L = e["L_rtl"]
+    pts = lambda m: ", ".join(f"{l} {acc(sw[m][str(l)])}" for l in e["sweep"])
+    r = e["rtl"]
+    syn = e["pe_synth_nodsp"]
+    pe = "; ".join(f"{m} {num(syn[f'{m}_L0']['lut4'])} -> {num(syn[f'{m}_L{L}']['lut4'])} LUT4, "
+                   f"{rnd(syn[f'{m}_L0']['fmax_mhz_median'], 1)} -> {rnd(syn[f'{m}_L{L}']['fmax_mhz_median'], 1)} MHz"
+                   for m in ("EXACT", "DRUM4") if syn.get(f"{m}_L{L}", {}).get("placed"))
+    return (f"Test accuracy by AX_LOA (low accumulator bits ORed), EXACT: {pts('EXACT')}; DRUM4: {pts('DRUM4')}. "
+            f"RTL at AX_LOA = {L} (the largest within {rnd(e['near_points'], 1)} points of exact for EXACT): "
+            + ", ".join(f"{m} {r[m]['gemm']['bitexact']}/{r[m]['gemm']['count']} GEMMs and "
+                        f"{r[m]['net_inferences_bitexact']}/{r[m]['net_images']} inferences bit-exact" for m in r)
+            + f". PE alone, -nodsp, AX_LOA = 0 -> {L}: {pe}")
+
+
+def _s3(e):
+    c = dict(e["configs"])
+    rc = c["DRUM_RC"]
+    ex = c.pop("EXACT")
+    rows = "; ".join(f"{n} {acc(v['before_test_acc'])} -> {acc(v['after_test_acc'])}, PE {num(v['pe_lut4_nodsp'])} "
+                     f"LUT4, cost proxy {pct(v['cost_vs_exact'])}, RTL {v['rtl_inferences_bitexact']}/{v['rtl_images']} "
+                     f"bit-exact" for n, v in c.items())
+    return (f"Project B's CIFAR-10 CNN, EXACT {acc(e['exact_test_acc'])} with Project B's parameters and "
+            f"{acc(ex['after_test_acc'])} after the same fine-tuning (the control; PE {num(e['exact_pe_lut4_nodsp'])} "
+            f"LUT4, RTL {ex['rtl_inferences_bitexact']}/{ex['rtl_images']} bit-exact); before -> after fine-tuning: {rows} (DRUM_RC k = {'/'.join(str(k) for k in rc['ks'])}, the MNIST pick "
+            f"{kcfg(e['drum_rc_from_mnist_pick'])} mapped by layer role). The float training proxy agrees with the "
+            f"integer model on {pct(e['proxy_prediction_agreement_exact_1000'])} of EXACT predictions (1,000 test images)")
 
 
 def b_ax_stretch(d):
     rows = []
-    goals = (("stretch_s1", "S1 layer sensitivity map", _s1),
-             ("stretch_s2", "S2 approximate accumulation (LOA)", lambda e: e.get("summary", "")),
-             ("stretch_s3", "S3 CIFAR-10", lambda e: e.get("summary", "")))
+    goals = (("stretch_s1", "S1 layer sensitivity map", _s1), ("stretch_s2", "S2 approximate accumulation (LOA)", _s2),
+             ("stretch_s3", "S3 CIFAR-10", _s3))
     for key, name, fn in goals:
         e = d.get(key)
         rows.append([name, "not run yet", "-"] if e is None else [name, e.get("status", "done"), fn(e)])
