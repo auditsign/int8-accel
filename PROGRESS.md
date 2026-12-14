@@ -83,3 +83,4 @@ Source of truth for where the work stands. Plan: `PROJECT_B_PLAN.md`. Decisions:
 - [x] RESULTS.md complete (headline table per size, accuracy, per layer N8, model error, verification, stretch S1-S5, toolchain, limitations), resume bullets, push commands
 - [x] tag project-b-final
 - [x] Post-tag polish (docs: S5 vs fastest CPU, wording): S5 adds pipe_xqa_s1 (N8 84x faster, 41x with bus), "same architecture, separately trained weights", resume bullet 1 "cycle-exact"
+- [x] Post-tag: results rounded half up instead of truncated (scripts/fmt.py, scripts/summaries.py); docs diff only last-digit changes; JSON unchanged, no simulation re-run

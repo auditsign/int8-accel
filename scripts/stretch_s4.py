@@ -26,7 +26,7 @@ from host.tiling import sub_gemms
 from model.cycle_model import gemm_perf_ws
 from scripts import run_synth
 from scripts.gen_gemm_tests import expected, make_test
-from scripts.fmt import fl
+from scripts import summaries
 
 PARAMS = {"DATAFLOW": 1}
 GEMMS = {4: 60, 8: 100, 16: 60}
@@ -128,13 +128,9 @@ def main():
         "params": PARAMS, "acc_rows": 1024, "gemm": gem, "mnist_n8": net, "synth_n8": ws, "compare_n8": cmp,
         "fmax_label": "nextpnr post-route estimate (LFE5U-85F, speed 6), median of 5 seeds",
         "latency_note": "accelerator cycles only; host im2col/pooling and bus transfers not included",
-        "summary": (f"N_ARR=8 MNIST: OS {net['cycles_os']} vs WS {net['cycles_ws']} cycles/inference "
-                    f"(utilisation {fl(100 * net['utilisation_os'], 1)}% vs {fl(100 * net['utilisation_ws'], 1)}%); "
-                    + (f"ECP5 LUT4 {cmp['os']['lut4']} vs {cmp['ws']['lut4']}, FF {cmp['os']['flip_flops']} vs "
-                       f"{cmp['ws']['flip_flops']}, EBR {cmp['os']['ebr']} vs {cmp['ws']['ebr']}, Fmax "
-                       f"{fl(cmp['os']['fmax_mhz_median'], 2)} vs {fl(cmp['ws']['fmax_mhz_median'], 2)} MHz"
-                       if ws.get("fits") else "WS did not place")),
+        "summary": None,
     }
+    res["summary"] = summaries.s4(res)
     with open("results/stretch_s4.json", "w") as f:
         json.dump(res, f, indent=1)
     print(f"stretch S4: {'PASS' if ok else 'FAIL'}: {res['summary']} -> results/stretch_s4.json")

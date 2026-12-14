@@ -19,7 +19,8 @@ from host.driver import MODE_RAW, run_gemms
 from host.run_network import run
 from model.cycle_model import gemm_perf, layer_perf
 from scripts.gen_gemm_tests import expected, make_test
-from scripts.fmt import fl
+from scripts import summaries
+from scripts.fmt import pct
 
 PARAMS = {"EN_DBUF": 1}
 GEMMS = {4: 100, 8: 100, 16: 100}
@@ -69,7 +70,7 @@ def net_check(n):
            "speedup": pb["cycles"] / pd["cycles"]}
     print(f"  N_ARR={n} MNIST: {s['logits_match']}/{IMAGES[n]} bit-exact, model "
           f"{'exact' if model_ok else 'NOT exact'}; cycles/inference {pb['cycles']} -> {pd['cycles']}, "
-          f"utilisation {fl(100 * pb['utilisation'], 1)}% -> {fl(100 * pd['utilisation'], 1)}%")
+          f"utilisation {pct(pb['utilisation'])} -> {pct(pd['utilisation'])}")
     return out
 
 
@@ -79,17 +80,15 @@ def main():
         sizes[str(n)] = {"gemm": gemm_check(n), "mnist": net_check(n)}
     ok = all(v["gemm"]["bitexact"] == v["gemm"]["count"] == v["gemm"]["model_exact"]
              and v["mnist"]["bitexact"] and v["mnist"]["model_exact"] for v in sizes.values())
-    m8 = sizes["8"]["mnist"]
     res = {
         "id": "S2", "name": "Double buffering (drain overlaps the next tile)",
         "status": "done" if ok else "failed", "pass": bool(ok), "params": PARAMS, "sizes": sizes,
         "cost": "one 32-bit shadow register per PE plus a drain counter (see results/synth_logs for "
                 "Project B's default build; S2 is not synthesised)",
         "latency_note": "accelerator cycles only; host im2col/pooling and bus transfers not included",
-        "summary": (f"MNIST N_ARR=8: {m8['cycles_base']} -> {m8['cycles_dbuf']} cycles/inference "
-                    f"({fl(m8['speedup'], 3)}x), utilisation {fl(100 * m8['utilisation_base'], 1)}% -> "
-                    f"{fl(100 * m8['utilisation_dbuf'], 1)}%; bit-exact and cycle model exact at N_ARR = 4, 8, 16"),
+        "summary": None,
     }
+    res["summary"] = summaries.s2(res)
     with open("results/stretch_s2.json", "w") as f:
         json.dump(res, f, indent=1)
     print(f"stretch S2: {'PASS' if ok else 'FAIL'} -> results/stretch_s2.json")

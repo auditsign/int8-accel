@@ -17,7 +17,7 @@ per accelerator cycle. Writes results/stretch_s5.json.
 """
 import json
 import os
-from scripts.fmt import fl
+from scripts import summaries
 
 PA = "../riscv-pipeline/results"
 
@@ -71,7 +71,6 @@ def main():
             acc[n][f"time_speedup_with_bus_vs_{k}"] = c["us_per_inference"] / acc[n]["us_with_bus"]
     ok = (xm["macs_per_inference"] == 192064 and all(c["pass"] for c in cpu.values()) and "8" in acc
           and fastest == "xqa_s1")
-    a8 = acc.get("8", {})
     res = {
         "id": "S5", "name": "Comparison with Project A", "status": "done" if ok else "failed", "pass": bool(ok),
         "source": {"cpu_cycles": f"{PA}/xqdot_mnist.json (read, not re-run)",
@@ -90,13 +89,9 @@ def main():
                   "accelerator cycles: accelerator only; host im2col and pooling not included",
                   "'with bus': plus the inference's host bus words at one word per accelerator cycle",
                   "Fmax: nextpnr post-route estimates, CPU on LFE5U-25F, accelerator on LFE5U-85F (both speed 6)"],
-        "summary": (f"N_ARR=8 vs RV32IM: {fl(a8.get('cycle_speedup_vs_base', 0), 0)}x fewer cycles, "
-                    f"{fl(a8.get('time_speedup_vs_base', 0), 0)}x faster at each core's median Fmax "
-                    f"({fl(a8.get('time_speedup_with_bus_vs_base', 0), 0)}x with bus transfers); vs RV32IM+xqdot+acc: "
-                    f"{fl(a8.get('time_speedup_vs_xqa', 0), 0)}x; vs fastest CPU (pipe_xqa_s1): "
-                    f"{fl(a8.get('time_speedup_vs_xqa_s1', 0), 0)}x "
-                    f"({fl(a8.get('time_speedup_with_bus_vs_xqa_s1', 0), 0)}x with bus)" if ok else "failed"),
+        "summary": None,
     }
+    res["summary"] = summaries.s5(res)
     with open("results/stretch_s5.json", "w") as f:
         json.dump(res, f, indent=1)
     print(f"stretch S5: {'PASS' if ok else 'FAIL'}: {res['summary']} -> results/stretch_s5.json")

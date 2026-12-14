@@ -15,7 +15,7 @@ import os
 from host.run_network import run
 from ml.cifar import NPZ, OUT as MODEL_JSON, cifar_uint8
 from model.cycle_model import MODE_RAW, layer_perf
-from scripts.fmt import fl
+from scripts import summaries
 
 N_ARR = 8
 N_IMAGES = 20
@@ -56,11 +56,9 @@ def main():
         "model_exact": bool(model_exact), "layers": layers,
         "latency_note": "accelerator cycles only (START to DONE per GEMM); host im2col, pooling and "
                         "bus transfers are not included",
-        "summary": (f"FP32 {fl(acc['fp32_test_acc'], 2)}% / INT8 {fl(acc['int8_test_acc'], 2)}% on 10,000 test images; "
-                    f"RTL N_ARR=8 bit-exact on {s['logits_match']}/{N_IMAGES} images, "
-                    f"{pi['cycles']} cycles/inference, utilisation {fl(100 * pi['utilisation'], 1)}%, "
-                    f"cycle model {'exact' if model_exact else 'NOT exact'}"),
+        "summary": None,
     }
+    res["summary"] = summaries.s3(res)
     with open("results/stretch_s3.json", "w") as f:
         json.dump(res, f, indent=1)
     print(f"stretch S3: {'PASS' if ok else 'FAIL'}: {res['summary']} -> results/stretch_s3.json")

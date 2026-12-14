@@ -4,40 +4,28 @@ Each generated block sits between `<!-- BEGIN:<name> -->` and `<!-- END:<name> -
 rewritten on every run; the prose around the blocks contains no measured numbers. Also writes
 results/toolchain.json (tool and package versions, queried from the installed tools).
 
-Rounding is never optimistic: Fmax, GOPS, inferences per second, utilisation and error figures
-are truncated (floored) to the digits shown. Accuracies on the 10,000-image test set are exact at
-two decimals.
+Every figure is rounded half up to the digits shown (scripts/fmt.py), favourable or not; integer
+means round to the nearest integer. Stretch-goal summaries are rebuilt from the stored values
+(scripts/summaries.py). Accuracies on the 10,000-image test set are exact at two decimals.
 """
 import glob
 import json
-import math
 import os
 import platform
 import re
 import subprocess
 import sys
 
+from scripts import summaries
+from scripts.fmt import num, pct, rnd
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 R = lambda f: json.load(open(os.path.join(ROOT, "results", f)))
 SIZES = ("4", "8", "16")
 
 
-def fl(x, d=1):
-    """Floor to d decimals (never rounds up)."""
-    q = 10 ** d
-    return f"{math.floor(x * q + 1e-9) / q:.{d}f}"
-
-
-def pct(x, d=1):
-    return fl(100.0 * x, d) + "%"
-
-
 def acc(x):
-    return f"{x:.2f}%"
-
-
-def num(x):
-    return f"{int(x):,}"
+    return rnd(x, 2) + "%"
 
 
 def table(head, rows):
@@ -79,7 +67,7 @@ def b_headline(d):
     e, dv = sy["ecp5"], sy["derived"]
     return "\n".join([
         f"- **Accuracy (full MNIST test set):** FP32 {acc(q['fp32_test_acc'])}; INT8 integer-only "
-        f"{acc(q['int8_test_acc'])} ({q['drop_points']:.2f} points below FP32), computed by the integer "
+        f"{acc(q['int8_test_acc'])} ({rnd(q['drop_points'], 2)} points below FP32), computed by the integer "
         f"reference `ml/int_ref.py`, which the RTL matches bit for bit on every simulated image.",
         f"- **Bit-exact:** {n8['logits_match']}/{n8['images']} full MNIST inferences at N_ARR = 8 "
         f"(every layer's A, C and pooled output), {d['net']['4']['logits_match']}/{d['net']['4']['images']} at "
@@ -88,9 +76,9 @@ def b_headline(d):
         + " random GEMMs at N_ARR = 4, 8, 16.",
         f"- **Performance at N_ARR = 8:** {num(n8['per_inference']['cycles'])} accelerator cycles per "
         f"inference, MAC utilisation {pct(n8['per_inference']['utilisation'])}; "
-        f"{fl(dv['achieved_gops_mnist'], 2)} GOPS achieved (peak {fl(dv['peak_gops'], 2)} GOPS) at the median "
-        f"post-route Fmax of {fl(e['fmax_mhz_median'])} MHz (nextpnr estimate, ECP5-85F, "
-        f"{len(e['fmax_mhz_per_seed'])} seeds); {num(math.floor(dv['inferences_per_s_compute']))} inferences/s "
+        f"{rnd(dv['achieved_gops_mnist'], 2)} GOPS achieved (peak {rnd(dv['peak_gops'], 2)} GOPS) at the median "
+        f"post-route Fmax of {rnd(e['fmax_mhz_median'])} MHz (nextpnr estimate, ECP5-85F, "
+        f"{len(e['fmax_mhz_per_seed'])} seeds); {num(dv['inferences_per_s_compute'])} inferences/s "
         f"(accelerator compute only, host im2col and pooling not included).",
         f"- **Analytical cycle model:** max error {pct(mc['max_error_overall'], 3)} against the RTL over "
         + " + ".join(str(mc['sizes'][n]['gemm']['count']) for n in SIZES)
@@ -132,7 +120,7 @@ def b_accuracy(d):
     rows = []
     for r in a["rows"]:
         rows.append((r["name"], r["weights"], r["acts"], acc(r["test_acc"]),
-                     "" if "drop" not in r else f"{r['drop']:.2f}",
+                     "" if "drop" not in r else rnd(r['drop'], 2),
                      acc(r["fakequant_test_acc"]) if "fakequant_test_acc" in r else ""))
     t1 = table(("Model", "Weights", "Activations", "Test accuracy", "Drop vs FP32 (points)",
                 "Fake-quant accuracy"), rows)
@@ -165,7 +153,7 @@ def b_layers_n8(d):
     s = d["sweep"]["sizes"]["8"]
     rows = [(l["name"], l["M"], l["N"], l["K"], num(l["macs"]), num(l["cycles"]), pct(l["utilisation"]),
              num(l["stalls"]), num(l["bytes_a"]), num(l["bytes_b"] + l["bytes_p"]), num(l["bytes_c"]),
-             fl(l["inflation"], 2) + "x") for l in s["layers"]]
+             rnd(l["inflation"], 2) + "x") for l in s["layers"]]
     return table(("Layer", "M", "N", "K", "MACs", "Cycles", "Utilisation", "Stalls", "A bytes",
                   "B + param bytes", "C bytes", "im2col inflation"), rows) + \
         "\n\nim2col inflation = A bytes loaded (including K padded to a multiple of 4) / bytes of the layer's INT8 input."
@@ -196,7 +184,7 @@ def b_headline_table(d):
             rows.append((f"{n}x{n}", "does not fit", "", "", "", "", "", "", "", ""))
             continue
         rows.append((f"{n}x{n}", num(e["lut4"]), num(e["flip_flops"]), e["mult18x18d"], e["ebr"],
-                     fl(e["fmax_mhz_median"]), fl(v["peak_gops"], 2), fl(v["achieved_gops_mnist"], 2),
+                     rnd(e["fmax_mhz_median"]), rnd(v["peak_gops"], 2), rnd(v["achieved_gops_mnist"], 2),
                      num(v["inferences_per_s_compute"]), pct(v["mac_utilisation_mnist"])))
     return (table(("Array", "LUT4", "Flip-flops", "DSPs (MULT18X18D)", "BRAMs (DP16KD)", "Fmax (MHz)",
                    "Peak GOPS", "Achieved GOPS (MNIST)", "Inferences/s", "MAC utilisation"), rows)
@@ -220,11 +208,11 @@ def b_synth(d):
             continue
         v = s["sizes"][n]["derived"]
         rows.append((f"{n}x{n}", num(e["lut4"]), num(e["flip_flops"]), e["dsp_total"], e["ebr"], e["multipliers"],
-                     fl(e["fmax_mhz_median"]), fl(e["fmax_mhz_best"])))
-        rd.append((f"{n}x{n}", fl(v["peak_gops"], 2), fl(v["achieved_gops_mnist"], 2),
-                   pct(v["mac_utilisation_mnist"]), num(math.floor(v["inferences_per_s_compute"])),
-                   num(math.floor(v["inferences_per_s_with_bus"])), fl(v["peak_gops_per_klut"], 3),
-                   fl(v["achieved_gops_per_klut"], 3)))
+                     rnd(e["fmax_mhz_median"]), rnd(e["fmax_mhz_best"])))
+        rd.append((f"{n}x{n}", rnd(v["peak_gops"], 2), rnd(v["achieved_gops_mnist"], 2),
+                   pct(v["mac_utilisation_mnist"]), num(v["inferences_per_s_compute"]),
+                   num(v["inferences_per_s_with_bus"]), rnd(v["peak_gops_per_klut"], 3),
+                   rnd(v["achieved_gops_per_klut"], 3)))
     notes = [f"- N_ARR = {n}: {s['sizes'][n]['ecp5']['dsp_fallback']}" for n in SIZES
              if s["sizes"][n]["ecp5"].get("dsp_fallback")]
     notes += [f"- N_ARR = {n}: {s['sizes'][n]['ecp5']['reason']}" for n in SIZES
@@ -263,8 +251,8 @@ def b_resume(d):
         f"1. Designed a parameterised INT8 output-stationary systolic-array CNN accelerator in Verilog "
         f"(4x4 to 16x16 PEs) with fused requantisation; bit-exact against an integer-only PyTorch-derived "
         f"reference on {n8['images']} full MNIST inferences ({acc(q['int8_test_acc'])} INT8 accuracy, "
-        f"{q['drop_points']:.2f} points below FP32); {fl(v8['achieved_gops_mnist'], 2)} GOPS at "
-        f"{fl(e8['fmax_mhz_median'])} MHz on Lattice ECP5 (nextpnr), {pct(v8['mac_utilisation_mnist'])} MAC "
+        f"{rnd(q['drop_points'], 2)} points below FP32); {rnd(v8['achieved_gops_mnist'], 2)} GOPS at "
+        f"{rnd(e8['fmax_mhz_median'])} MHz on Lattice ECP5 (nextpnr), {pct(v8['mac_utilisation_mnist'])} MAC "
         f"utilisation; analytical cycle model "
         + ("cycle-exact against the RTL." if mc["max_error_overall"] == 0
            else f"within {pct(mc['max_error_overall'], 3)} of RTL."),
@@ -272,8 +260,8 @@ def b_resume(d):
         f"Verilator and Icarus cross-checked on "
         + " + ".join(str(d['gemm'][n]['count']) for n in SIZES)
         + f" random GEMMs and full-network MNIST runs; a closed-form cycle model matched every PERF counter "
-        f"exactly and drove an array-size sweep ({big}x{big}: {fl(vb['peak_gops'], 2)} peak GOPS at "
-        f"{fl(eb['fmax_mhz_median'])} MHz, {eb['lut4']:,} LUT4 on ECP5).",
+        f"exactly and drove an array-size sweep ({big}x{big}: {rnd(vb['peak_gops'], 2)} peak GOPS at "
+        f"{rnd(eb['fmax_mhz_median'])} MHz, {eb['lut4']:,} LUT4 on ECP5).",
         f"3. Quantised a CNN to integer-only INT8 (per-channel weights, fixed-point requantisation) and ran "
         f"precision and pruning ablations: INT4-weight QAT {acc(ab['INT4 QAT']['test_acc'])}, INT8 QAT "
         f"{acc(ab['INT8 QAT']['test_acc'])} vs FP32 {acc(d['ablation']['fp32_test_acc'])}; 75% global "
@@ -289,8 +277,9 @@ def b_stretch(d):
     rows = []
     for f in files:
         s = json.load(open(f))
+        build = summaries.BY_ID.get(s.get("id"))
         rows.append((s.get("id", os.path.basename(f)), s.get("name", ""), s.get("status", ""),
-                     s.get("summary", "")))
+                     build(s) if build and s.get("status") == "done" else s.get("summary", "")))
     return table(("Goal", "Name", "Status", "Summary (from results/stretch_*.json)"), rows)
 
 
@@ -324,7 +313,7 @@ def b_s2(d):
         return "Not run."
     rows = [(f"{n}x{n}", f"{v['gemm']['bitexact']}/{v['gemm']['count']}", f"{v['gemm']['model_exact']}/{v['gemm']['count']}",
              f"{v['mnist']['logits_match']}/{v['mnist']['images']}", num(v["mnist"]["cycles_base"]),
-             num(v["mnist"]["cycles_dbuf"]), fl(v["mnist"]["speedup"], 3) + "x", pct(v["mnist"]["utilisation_base"]),
+             num(v["mnist"]["cycles_dbuf"]), rnd(v["mnist"]["speedup"], 3) + "x", pct(v["mnist"]["utilisation_base"]),
              pct(v["mnist"]["utilisation_dbuf"])) for n, v in _by_size(s["sizes"])]
     return (table(("Array", "Random GEMMs bit-exact", "Cycle model exact", "MNIST images bit-exact",
                    "Cycles / inference (Project B)", "(S2)", "Speedup", "Utilisation (Project B)", "(S2)"), rows)
@@ -362,8 +351,8 @@ def b_s4(d):
     for key, label in (("lut4", "LUT4 (TRELLIS_COMB)"), ("flip_flops", "Flip-flops"), ("mult18x18d", "MULT18X18D"),
                        ("ebr", "DP16KD (EBR)")):
         hw.append((label, num(c["os"][key]), num(c["ws"][key])))
-    hw.append(("Fmax, MHz (nextpnr post-route estimate, median of 5)", fl(c["os"]["fmax_mhz_median"], 2),
-               fl(c["ws"]["fmax_mhz_median"], 2)))
+    hw.append(("Fmax, MHz (nextpnr post-route estimate, median of 5)", rnd(c["os"]["fmax_mhz_median"], 2),
+               rnd(c["ws"]["fmax_mhz_median"], 2)))
     if "inferences_per_s" in c["ws"]:
         hw.append(("MNIST inferences/s (accelerator only)", num(c["os"]["inferences_per_s"]),
                    num(c["ws"]["inferences_per_s"])))
@@ -379,15 +368,15 @@ def b_s5(d):
         return "Not run."
     if s.get("status") == "skipped":
         return s["summary"]
-    rows = [(c["label"], num(c["cycles_per_inference"]), fl(c["fmax_mhz_median"], 2), fl(c["us_per_inference"], 1), "")
+    rows = [(c["label"], num(c["cycles_per_inference"]), rnd(c["fmax_mhz_median"], 2), rnd(c["us_per_inference"], 1), "")
             for c in s["cpu"].values()]
     for n, a in _by_size(s["accelerator"]):
-        rows.append((f"Accelerator {n}x{n}", num(a["cycles_per_inference"]), fl(a["fmax_mhz_median"], 2),
-                     fl(a["us_per_inference"], 1), fl(a["us_with_bus"], 1)))
-    sp = [(f"{n}x{n}", fl(a["cycle_speedup_vs_base"], 1) + "x", fl(a["time_speedup_vs_base"], 1) + "x",
-           fl(a["time_speedup_with_bus_vs_base"], 1) + "x", fl(a["time_speedup_vs_xqa"], 1) + "x",
-           fl(a["time_speedup_with_bus_vs_xqa"], 1) + "x", fl(a["time_speedup_vs_xqa_s1"], 1) + "x",
-           fl(a["time_speedup_with_bus_vs_xqa_s1"], 1) + "x") for n, a in _by_size(s["accelerator"])]
+        rows.append((f"Accelerator {n}x{n}", num(a["cycles_per_inference"]), rnd(a["fmax_mhz_median"], 2),
+                     rnd(a["us_per_inference"], 1), rnd(a["us_with_bus"], 1)))
+    sp = [(f"{n}x{n}", rnd(a["cycle_speedup_vs_base"], 1) + "x", rnd(a["time_speedup_vs_base"], 1) + "x",
+           rnd(a["time_speedup_with_bus_vs_base"], 1) + "x", rnd(a["time_speedup_vs_xqa"], 1) + "x",
+           rnd(a["time_speedup_with_bus_vs_xqa"], 1) + "x", rnd(a["time_speedup_vs_xqa_s1"], 1) + "x",
+           rnd(a["time_speedup_with_bus_vs_xqa_s1"], 1) + "x") for n, a in _by_size(s["accelerator"])]
     return (table(("Engine", "Cycles / inference", "Fmax, MHz", "us / inference", "us with bus"), rows) + "\n\n"
             + table(("Accelerator", "Cycle ratio vs RV32IM", "Time vs RV32IM", "with bus", "Time vs RV32IM+xqdot+acc",
                      "with bus", "Time vs pipe_xqa_s1 (fastest CPU)", "with bus"), sp)
