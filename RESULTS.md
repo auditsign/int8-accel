@@ -13,7 +13,7 @@ numbers.
 <!-- BEGIN:headline -->
 - **Accuracy (full MNIST test set):** FP32 98.63%; INT8 integer-only 98.45% (0.18 points below FP32), computed by the integer reference `ml/int_ref.py`, which the RTL matches bit for bit on every simulated image.
 - **Bit-exact:** 200/200 full MNIST inferences at N_ARR = 8 (every layer's A, C and pooled output), 50/50 at N_ARR = 4 and 50/50 at N_ARR = 16; 300/300, 300/300, 300/300 random GEMMs at N_ARR = 4, 8, 16.
-- **Performance at N_ARR = 8:** 7,451 accelerator cycles per inference, MAC utilisation 40.3%; 3.39 GOPS achieved (peak 8.42 GOPS) at the median post-route Fmax of 65.8 MHz (nextpnr estimate, ECP5-85F, 5 seeds); 8,828 inferences/s (accelerator compute only, host im2col and pooling not included).
+- **Performance at N_ARR = 8:** 7,451 accelerator cycles per inference, MAC utilisation 40.3%; 3.39 GOPS achieved (peak 8.42 GOPS) at the median post-route Fmax of 65.8 MHz (nextpnr estimate, ECP5-85F, 5 seeds); 8,828 inferences/s (accelerator compute only: host im2col, pooling and bus transfers not included).
 - **Analytical cycle model:** max error 0.000% against the RTL over 300 + 300 + 300 GEMMs and every network layer at three array sizes.
 <!-- END:headline -->
 
@@ -133,7 +133,7 @@ im2col inflation = A bytes loaded (including K padded to a multiple of 4) / byte
 | Unit (Icarus) | ppu (PPU_STAGES=2): 102588 INT8 + 20000 RAW vectors, 0 mismatches | PASS |
 | Unit (Icarus) | ppu (PPU_STAGES=3): 102588 INT8 + 20000 RAW vectors, 0 mismatches | PASS |
 | Unit (Icarus) | sram: 20064 operations, 20000 reads checked, 0 mismatches | PASS |
-| Unit (Icarus) | INT32 bound per layer (worst case |acc + b_q| < 2^31): conv1 99845, conv2 461146, fc 1308105 | PASS |
+| Static bound (Python) | INT32 bound per layer (worst case |acc + b_q| < 2^31): conv1 99845, conv2 461146, fc 1308105 | PASS |
 | GEMM N_ARR=4 (Verilator) | 300/300 random GEMMs bit-exact (C and MAC count) | PASS |
 | GEMM N_ARR=8 (Verilator) | 300/300 random GEMMs bit-exact (C and MAC count) | PASS |
 | GEMM N_ARR=16 (Verilator) | 300/300 random GEMMs bit-exact (C and MAC count) | PASS |
@@ -167,8 +167,10 @@ im2col inflation = A bytes loaded (including K padded to a multiple of 4) / byte
 #### S1: hardware im2col and max pooling (`EN_HWIM2COL = 1`)
 
 The A feeder computes im2col addresses from a raw HWC feature map, and a pooling pass writes the
-pooled map back into the A buffer as the next layer's input, so the host loads only the
-un-inflated input and reads back only the logits. Design: `docs/design_notes.md`.
+pooled map back into the A buffer as the next layer's input. conv1 still takes a host-im2col A
+matrix (with one input channel, the HWC layout would waste 3 of every 4 bytes); conv2 and the FC
+layer read the pooled maps from the A buffer, and the host reads back only the logits. Design:
+`docs/design_notes.md`.
 
 <!-- BEGIN:stretch_s1 -->
 | Array | Images | Bit-exact, model exact | Bus words / inference (Project B) | (S1) | Accelerator cycles (Project B) | (S1) | End-to-end cycles (Project B) | (S1) |
@@ -339,7 +341,7 @@ Measured numbers only, generated from `results/`:
 
 <!-- BEGIN:resume -->
 1. Designed a parameterised INT8 output-stationary systolic-array CNN accelerator in Verilog (4x4 to 16x16 PEs) with fused requantisation; bit-exact against an integer-only PyTorch-derived reference on 200 full MNIST inferences (98.45% INT8 accuracy, 0.18 points below FP32); 3.39 GOPS at 65.8 MHz on Lattice ECP5 (nextpnr), 40.3% MAC utilisation; analytical cycle model cycle-exact against the RTL.
-2. Built a bit-exact verification flow for a systolic-array accelerator: Python golden model, Verilator and Icarus cross-checked on 300 + 300 + 300 random GEMMs and full-network MNIST runs; a closed-form cycle model matched every PERF counter exactly and drove an array-size sweep (16x16: 30.13 peak GOPS at 58.8 MHz, 68,347 LUT4 on ECP5).
+2. Built a bit-exact verification flow for a systolic-array accelerator: the RTL in Verilator matched a Python golden model on 300 + 300 + 300 random GEMMs and full-network MNIST runs, and Icarus matched Verilator on 20 + 20 + 20 GEMMs (C and PERF counters); a closed-form cycle model matched every PERF counter exactly and drove an array-size sweep (16x16: 30.13 peak GOPS at 58.8 MHz, 68,347 LUT4 on ECP5).
 3. Quantised a CNN to integer-only INT8 (per-channel weights, fixed-point requantisation) and ran precision and pruning ablations: INT4-weight QAT 98.21%, INT8 QAT 98.49% vs FP32 98.63%; 75% global magnitude pruning keeps 97.33% after INT8 PTQ.
 <!-- END:resume -->
 

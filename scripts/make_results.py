@@ -80,7 +80,7 @@ def b_headline(d):
         f"{rnd(dv['achieved_gops_mnist'], 2)} GOPS achieved (peak {rnd(dv['peak_gops'], 2)} GOPS) at the median "
         f"post-route Fmax of {rnd(e['fmax_mhz_median'])} MHz (nextpnr estimate, ECP5-85F, "
         f"{len(e['fmax_mhz_per_seed'])} seeds); {num(dv['inferences_per_s_compute'])} inferences/s "
-        f"(accelerator compute only, host im2col and pooling not included).",
+        f"(accelerator compute only: host im2col, pooling and bus transfers not included).",
         f"- **Analytical cycle model:** max error {pct(mc['max_error_overall'], 3)} against the RTL over "
         + " + ".join(str(mc['sizes'][n]['gemm']['count']) for n in SIZES)
         + " GEMMs and every network layer at three array sizes.",
@@ -89,7 +89,10 @@ def b_headline(d):
 
 def b_verification(d):
     u = d["unit"]["checks"]
-    rows = [("Unit (Icarus)", c["summary"], "PASS" if c["pass"] else "FAIL") for c in u]
+    # check_unit.py's INT32 bound is a static check on the exported weights (int_ref.acc_bound), not a
+    # simulation; every other unit.json check is an Icarus testbench
+    rows = [("Static bound (Python)" if c["summary"].startswith("INT32 bound") else "Unit (Icarus)", c["summary"],
+             "PASS" if c["pass"] else "FAIL") for c in u]
     for n in SIZES:
         g = d["gemm"][n]
         rows.append((f"GEMM N_ARR={n} (Verilator)", f"{g['passed']}/{g['count']} random GEMMs bit-exact "
@@ -257,10 +260,12 @@ def b_resume(d):
         f"utilisation; analytical cycle model "
         + ("cycle-exact against the RTL." if mc["max_error_overall"] == 0
            else f"within {pct(mc['max_error_overall'], 3)} of RTL."),
-        f"2. Built a bit-exact verification flow for a systolic-array accelerator: Python golden model, "
-        f"Verilator and Icarus cross-checked on "
+        f"2. Built a bit-exact verification flow for a systolic-array accelerator: the RTL in Verilator "
+        f"matched a Python golden model on "
         + " + ".join(str(d['gemm'][n]['count']) for n in SIZES)
-        + f" random GEMMs and full-network MNIST runs; a closed-form cycle model matched every PERF counter "
+        + f" random GEMMs and full-network MNIST runs, and Icarus matched Verilator on "
+        + " + ".join(str(d['xcheck'][n]['count']) for n in SIZES)
+        + f" GEMMs (C and PERF counters); a closed-form cycle model matched every PERF counter "
         f"exactly and drove an array-size sweep ({big}x{big}: {rnd(vb['peak_gops'], 2)} peak GOPS at "
         f"{rnd(eb['fmax_mhz_median'])} MHz, {eb['lut4']:,} LUT4 on ECP5).",
         f"3. Quantised a CNN to integer-only INT8 (per-channel weights, fixed-point requantisation) and ran "

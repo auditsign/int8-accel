@@ -13,7 +13,7 @@ nextpnr post-route estimate; xc7 figures are Yosys synthesis estimates. There ar
 <!-- BEGIN:headline -->
 - **Accuracy (full MNIST test set):** FP32 98.63%; INT8 integer-only 98.45% (0.18 points below FP32), computed by the integer reference `ml/int_ref.py`, which the RTL matches bit for bit on every simulated image.
 - **Bit-exact:** 200/200 full MNIST inferences at N_ARR = 8 (every layer's A, C and pooled output), 50/50 at N_ARR = 4 and 50/50 at N_ARR = 16; 300/300, 300/300, 300/300 random GEMMs at N_ARR = 4, 8, 16.
-- **Performance at N_ARR = 8:** 7,451 accelerator cycles per inference, MAC utilisation 40.3%; 3.39 GOPS achieved (peak 8.42 GOPS) at the median post-route Fmax of 65.8 MHz (nextpnr estimate, ECP5-85F, 5 seeds); 8,828 inferences/s (accelerator compute only, host im2col and pooling not included).
+- **Performance at N_ARR = 8:** 7,451 accelerator cycles per inference, MAC utilisation 40.3%; 3.39 GOPS achieved (peak 8.42 GOPS) at the median post-route Fmax of 65.8 MHz (nextpnr estimate, ECP5-85F, 5 seeds); 8,828 inferences/s (accelerator compute only: host im2col, pooling and bus transfers not included).
 - **Analytical cycle model:** max error 0.000% against the RTL over 300 + 300 + 300 GEMMs and every network layer at three array sizes.
 <!-- END:headline -->
 
@@ -148,7 +148,7 @@ written from the formulas, not from that code. Every comparison is exact.
 | Unit (Icarus) | ppu (PPU_STAGES=2): 102588 INT8 + 20000 RAW vectors, 0 mismatches | PASS |
 | Unit (Icarus) | ppu (PPU_STAGES=3): 102588 INT8 + 20000 RAW vectors, 0 mismatches | PASS |
 | Unit (Icarus) | sram: 20064 operations, 20000 reads checked, 0 mismatches | PASS |
-| Unit (Icarus) | INT32 bound per layer (worst case |acc + b_q| < 2^31): conv1 99845, conv2 461146, fc 1308105 | PASS |
+| Static bound (Python) | INT32 bound per layer (worst case |acc + b_q| < 2^31): conv1 99845, conv2 461146, fc 1308105 | PASS |
 | GEMM N_ARR=4 (Verilator) | 300/300 random GEMMs bit-exact (C and MAC count) | PASS |
 | GEMM N_ARR=8 (Verilator) | 300/300 random GEMMs bit-exact (C and MAC count) | PASS |
 | GEMM N_ARR=16 (Verilator) | 300/300 random GEMMs bit-exact (C and MAC count) | PASS |
