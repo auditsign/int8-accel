@@ -216,7 +216,7 @@ im2col inflation = A bytes loaded (including K padded to a multiple of 4) / byte
 | 8x8 | 13,328 | 7,104 | 85 | 25 | DSP (MULT18X18D) | 65.8 | 67.7 |
 | 16x16 | 68,347 | 22,235 | 32 | 25 | PE multipliers in LUTs (Booth), PPU multipliers on MULT18X18D (syn/ecp5_hybrid.ys) | 58.8 | 60.4 |
 
-- N_ARR = 16: default mapping needs 300 MULT18X18D, more than the 156 of the LFE5U-85F: resynthesised with syn/ecp5_hybrid.ys (PPU multipliers on DSPs, the 8x8 PE multipliers in LUTs, Yosys 'booth' pass)
+- N_ARR = 16: default mapping needs 300 MULT18X18D, more than the 156 of the LFE5U-85F: resynthesised with syn/ecp5_hybrid.ys (PPU multipliers on DSPs, the PE's 8-bit x 8-bit multipliers in LUTs, Yosys 'booth' pass)
 - N_ARR = 4 critical path (seed 1): `u_top.u_ppu.g_lane[2].s1_TRELLIS_FF_Q_11` to `u_top.u_ppu.g_lane[2].sv_TRELLIS_FF_Q`
 - N_ARR = 8 critical path (seed 1): `u_top.u_ppu.g_lane[4].v_in_TRELLIS_FF_Q_35` to `u_top.u_ppu.g_lane[4].y_TRELLIS_FF_Q_12`
 - N_ARR = 16 critical path (seed 1): `u_top.g_os.u_fa.g_fetch[0].q_TRELLIS_FF_Q_2` to `u_top.u_buf.g_bank[3].u_a.mem.0.0`
@@ -442,6 +442,7 @@ Every configuration b_conv1/b_conv2/b_fc, its QAT accuracy, weight bytes and cyc
 
 - Fmax: nextpnr post-route estimate (Lattice ECP5-85F, speed grade 6), median of 5 seeds, --freq 100 target.
 - Peak GOPS and inferences/s: at the median Fmax of the N_ARR = 8 accelerator build; one MAC = 2 operations; accelerator compute only (host im2col, pooling, repacking and bus transfers not included).
+- Per-PE share inside the accelerator (N_ARR = 8, 64 PEs). BRICK and NONE (hybrid flow forced) in the accelerator table both use the hybrid flow, so their PE multipliers are soft logic with the Booth pass in both: BRICK 66,803 LUT4 minus NONE (hybrid flow forced) 21,845 = 44,958 LUT4, divided by 64 PEs = 702.5 LUT4 more per PE than a NONE PE, against 908 - 259 = 649 for one PE alone (8.2% more inside the array). An absolute share needs the logic outside the PEs; assuming a NONE PE costs inside the array what it costs alone, that is 21,845 - 64 x 259 = 5,269 LUT4, and BRICK's share is (66,803 - 5,269) / 64 = 961.5 LUT4 per PE: 5.9% above the standalone 908, so the two do not agree exactly. An earlier estimate of about 906 per PE (in a review note, not in this file; its working was not recorded) matches (66,803 - (13,249 - 64 x 69)) / 64 = 905.8, which mixes flows: it takes the non-PE logic from the default NONE build (85 MULT18X18D, PE multipliers on DSPs, against 16 in the hybrid builds) and that flow's PE (69 LUT4), so it is not a like-for-like check.
 - Source: working-tree RTL (Project 1); Project B's published synthesis numbers come from the project-b-final sources (results/synth.json).
 <!-- END:mp_synth -->
 
@@ -461,7 +462,7 @@ that row is the like-for-like logic comparison with BRICK.
 | # | Goal | Status | Result |
 | --- | --- | --- | --- |
 | S1 | Bit Fusion-style wider lanes (model only) | done (model) | 2/2/2 at N_ARR = 8: 4,613 cycles with 8-bit lanes, 4,140 with 16-bit lanes (8 P2 pairs), 3,877 with 16 P2 pairs, which need 64 B/cycle of A+B stream bandwidth vs 16 |
-| S2 | Bit-serial PE (weights walked bit by bit) | done (PE RTL + model) | PE 93 LUT4 (no result-drain path) vs BRICK 799 (-nodsp); N_ARR = 8 cycles serial / BRICK: 8/8/8 34,534 / 7,451, 2/2/2 11,320 / 4,613 |
+| S2 | Bit-serial PE (weights walked bit by bit) | done (PE RTL + model) | Same flow as the other PEs (one PE with its drain path, hybrid flow as inside the accelerator): serial 125 LUT4 vs BRICK 908, NONE 259; N_ARR = 8 cycles serial / BRICK (model): 8/8/8 34,534 / 7,451, 2/2/2 11,320 / 4,613; PE LUT4 x cycles, BRICK / serial: 8/8/8 1.57x, 2/2/2 2.96x. Lower bound (-nodsp, PE alone, no drain path): 93 LUT4 |
 | S3 | CIFAR-10 configuration search | done | 8/8/8 69.27% at 32,022 cycles, 4/4/4 66.10% at 21,084, 2/2/2 47.30% at 15,502 (N_ARR = 8, model); front: 2/2/2, 2/2/4, 4/2/2, 4/2/4, 4/2/8, 2/4/4, 2/4/8, 4/4/2, 4/4/4, 4/4/8, 8/8/4, 8/8/8; RTL bit-exact on 20/20 images (444), 20/20 images (222) |
 <!-- END:mp_stretch -->
 

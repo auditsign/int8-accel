@@ -6,6 +6,34 @@ Verilator or Icarus simulations. Fmax is a nextpnr post-route estimate (Lattice 
 grade 6); xc7 figures are Yosys synthesis estimates with no place and route. There are no power
 numbers.
 
+## Revisions after the project tags
+
+<!-- BEGIN:revisions -->
+Generated from `git log` by `scripts/revisions.py` (`make results`); the tags are not moved. A number counts as changed if a value in a `results/*.json` file differs from the commit's parent, or a number disappeared from a generated block of README.md or RESULTS.md (a changed, re-rounded or dropped figure); new files, keys, rows and blocks count as added. Commits that only refresh this list are not listed (a file cannot hold its own commit's hash).
+
+**After `project-b-final`** (`a87d201`), up to `project-1-final`: 13 commits
+
+- `3e6cf86` docs: S5 vs fastest CPU, wording — numbers: changed, Project B: 1 results/ value and 1 shown number (resume, stretch_s5.json)
+- `c6c1b7b` results: round instead of truncate — numbers: changed, Project B: 126 shown numbers (accuracy, headline, layers_n8, perf, ...)
+- `a956aa8` mp phase 0: project 1 scaffolding — numbers: none changed
+- `2fba8b3` mp phase 1: mixed-precision golden model and QAT for 27 configurations — numbers: none changed; some added
+- `482616b` mp phase 2: MUX and BRICK mixed-precision PEs, exhaustively tested — numbers: none changed; some added
+- `baeb2b7` mp phase 3: precision modes in controller and registers, random GEMMs bit-exact — numbers: changed, Project B: 1 results/ value (stretch_s2.json)
+- `c9b72ab` mp phase 4: mixed-precision full-network inference bit-exact — numbers: none changed; some added
+- `dece558` mp phase 5: cycle model for precision modes, Pareto front — numbers: none changed; some added
+- `1e04bb7` mp phase 6: synthesis of PE variants and MP accelerator — numbers: none changed; some added
+- `52081b1` mp phase 7: mixed-precision results, plots and README — numbers: none changed; some added
+- `b698a6a` mp phase 8: stretch goals S1 (wide-lane model), S2 (bit-serial PE), S3 (CIFAR-10 search) — numbers: none changed; some added
+- `8ef9365` mp phase 9: final — numbers: changed, Project B: 2 results/ values (stretch_s4.json, stretch_s5.json)
+- `944919d` mp phase 9: wall-clock headline, limitations for S1-S3 — numbers: none changed; some added
+
+**After `project-1-final`** (`944919d`): 3 commits
+
+- `5682db0` mp: record final regression run — numbers: none changed; some added
+- `2ed92b1` results: fix four Project B text errors — numbers: none changed; some added
+- `1df48c3` mp: fix write-up claims, PE area with the accelerator's flow, test START clears ERR — numbers: changed, Project 1: 12 shown numbers (mp_headline, mp_verification, mp_resume)
+<!-- END:revisions -->
+
 ## Project B: INT8 systolic-array CNN accelerator
 
 ### Headline
@@ -40,7 +68,7 @@ ECP5 LFE5U-85F (speed 6); Fmax is the nextpnr post-route estimate (median of 5 s
 | 8x8 | 13,328 | 7,104 | 85 | 25 | DSP (MULT18X18D) | 65.8 | 67.7 |
 | 16x16 | 68,347 | 22,235 | 32 | 25 | PE multipliers in LUTs (Booth), PPU multipliers on MULT18X18D (syn/ecp5_hybrid.ys) | 58.8 | 60.4 |
 
-- N_ARR = 16: default mapping needs 300 MULT18X18D, more than the 156 of the LFE5U-85F: resynthesised with syn/ecp5_hybrid.ys (PPU multipliers on DSPs, the 8x8 PE multipliers in LUTs, Yosys 'booth' pass)
+- N_ARR = 16: default mapping needs 300 MULT18X18D, more than the 156 of the LFE5U-85F: resynthesised with syn/ecp5_hybrid.ys (PPU multipliers on DSPs, the PE's 8-bit x 8-bit multipliers in LUTs, Yosys 'booth' pass)
 - N_ARR = 4 critical path (seed 1): `u_top.u_ppu.g_lane[2].s1_TRELLIS_FF_Q_11` to `u_top.u_ppu.g_lane[2].sv_TRELLIS_FF_Q`
 - N_ARR = 8 critical path (seed 1): `u_top.u_ppu.g_lane[4].v_in_TRELLIS_FF_Q_35` to `u_top.u_ppu.g_lane[4].y_TRELLIS_FF_Q_12`
 - N_ARR = 16 critical path (seed 1): `u_top.g_os.u_fa.g_fetch[0].q_TRELLIS_FF_Q_2` to `u_top.u_buf.g_bank[3].u_a.mem.0.0`
@@ -258,12 +286,13 @@ Accelerator cycles only. Source: results/stretch_s4.json, results/synth.json.
 
 #### S5: comparison with Project A (RV32IM pipeline)
 
-Project A's bit-exact INT8 MNIST inference, read from `../riscv-pipeline/results/` (not re-run),
-against this accelerator, each at its own median nextpnr Fmax. Same architecture, separately
-trained weights: the shared Project 2 checkpoint fell short of Phase 1's FP32 accuracy target, so
-Phase 1's fallback fine-tuned it (DECISIONS.md, Phase 1; figures in the first note below the
-tables), and Project 2 runs its own weights. The last CPU row, pipe_xqa_s1, is Project 2's fastest
-W8A8 core.
+Project A is the RV32IM pipeline in `../riscv-pipeline`; Project 2 is its Xqdot extension (packed
+dot-product instructions), in the same repository. Project 2's bit-exact INT8 MNIST inference on
+those cores, read from `../riscv-pipeline/results/` (not re-run), against this accelerator, each at
+its own median nextpnr Fmax. Same architecture, separately trained weights: the shared checkpoint,
+trained by Project 2, fell short of Phase 1's FP32 accuracy target, so Phase 1's fallback
+fine-tuned it (DECISIONS.md, Phase 1; figures in the first note below the tables), and Project 2
+runs its own weights. The last CPU row, pipe_xqa_s1, is Project 2's fastest W8A8 core.
 
 <!-- BEGIN:stretch_s5 -->
 | Engine | Cycles / inference | Fmax, MHz | us / inference | us with bus |
@@ -314,8 +343,9 @@ W8A8 core.
 
 - Simulation only. Fmax is a nextpnr post-route estimate; xc7 is a Yosys estimate; no power figures.
 - Cycle counts and inferences per second are accelerator compute only (PERF_CYCLES), host im2col and
-  pooling not included, unless labelled "with bus" (every bus word of the command scripts at one
-  32-bit word per cycle). Each inference reloads its weights and parameters.
+  pooling not included, unless labelled "with bus" (the command scripts' bus writes and C
+  read-backs at one 32-bit word per cycle; STATUS polling and PERF counter reads are not counted).
+  Each inference reloads its weights and parameters.
 - PERF_STALLS counts LOAD_PARAMS, TILE_SETUP, DRAIN, NEXT_TILE and DONE cycles (FLUSH is not
   counted as a stall); PERF_MAC_ACTIVE adds m_t·n_t per STREAM cycle, which totals exactly M·N·K.
 - The RTL supports N_ARR = 4, 8 and 16 only; the 32×32 row is an analytical-model extrapolation that
@@ -324,14 +354,14 @@ W8A8 core.
 - Accuracy comes from the integer reference `ml/int_ref.py`, which matches the RTL bit for bit on
   every simulated image (the full 10,000-image test set is not simulated in RTL).
 - The 16×16 ECP5 build does not use one DSP per PE: the default mapping needs more MULT18X18D than
-  the LFE5U-85F has, so `syn/ecp5_hybrid.ys` keeps the PPU multipliers on DSPs and builds the 8×8 PE
-  multipliers from LUTs (Yosys `booth`). Its LUT count and Fmax reflect that mapping.
+  the LFE5U-85F has, so `syn/ecp5_hybrid.ys` keeps the PPU multipliers on DSPs and builds the PE's
+  8-bit × 8-bit multipliers from LUTs (Yosys `booth`). Its LUT count and Fmax reflect that mapping.
 - The stretch goals are measured one at a time against Project B. S1 and S2 can be enabled together
   (linted) but that combination is not simulated; S4 is defined only with S1 and S2 off.
 - S1's "end-to-end" adds bus words to accelerator cycles; host-side quantisation and im2col/pooling
   compute are excluded on both sides, so the host-side saving of S1 is not counted.
-- S3 reuses the MNIST post-training quantisation unchanged (no QAT), and its INT8 accuracy is below
-  FP32 by the margin in the S3 table.
+- S3 reuses Project B's post-training quantisation scheme (no QAT), with its scales recalibrated
+  on CIFAR-10 training images, and its INT8 accuracy is below FP32 by the margin in the S3 table.
 - S5 compares nextpnr Fmax estimates on two different ECP5 parts (the CPU on an LFE5U-25F, the
   accelerator on an LFE5U-85F, both speed grade 6), and the accelerator side excludes host work.
 
@@ -486,6 +516,7 @@ are the B-buffer bytes the driver writes, word padding included.
 
 - Fmax: nextpnr post-route estimate (Lattice ECP5-85F, speed grade 6), median of 5 seeds, --freq 100 target.
 - Peak GOPS and inferences/s: at the median Fmax of the N_ARR = 8 accelerator build; one MAC = 2 operations; accelerator compute only (host im2col, pooling, repacking and bus transfers not included).
+- Per-PE share inside the accelerator (N_ARR = 8, 64 PEs). BRICK and NONE (hybrid flow forced) in the accelerator table both use the hybrid flow, so their PE multipliers are soft logic with the Booth pass in both: BRICK 66,803 LUT4 minus NONE (hybrid flow forced) 21,845 = 44,958 LUT4, divided by 64 PEs = 702.5 LUT4 more per PE than a NONE PE, against 908 - 259 = 649 for one PE alone (8.2% more inside the array). An absolute share needs the logic outside the PEs; assuming a NONE PE costs inside the array what it costs alone, that is 21,845 - 64 x 259 = 5,269 LUT4, and BRICK's share is (66,803 - 5,269) / 64 = 961.5 LUT4 per PE: 5.9% above the standalone 908, so the two do not agree exactly. An earlier estimate of about 906 per PE (in a review note, not in this file; its working was not recorded) matches (66,803 - (13,249 - 64 x 69)) / 64 = 905.8, which mixes flows: it takes the non-PE logic from the default NONE build (85 MULT18X18D, PE multipliers on DSPs, against 16 in the hybrid builds) and that flow's PE (69 LUT4), so it is not a like-for-like check.
 - Source: working-tree RTL (Project 1); Project B's published synthesis numbers come from the project-b-final sources (results/synth.json).
 <!-- END:mp_synth -->
 
@@ -495,7 +526,7 @@ are the B-buffer bytes the driver writes, word padding included.
 | # | Goal | Status | Result |
 | --- | --- | --- | --- |
 | S1 | Bit Fusion-style wider lanes (model only) | done (model) | 2/2/2 at N_ARR = 8: 4,613 cycles with 8-bit lanes, 4,140 with 16-bit lanes (8 P2 pairs), 3,877 with 16 P2 pairs, which need 64 B/cycle of A+B stream bandwidth vs 16 |
-| S2 | Bit-serial PE (weights walked bit by bit) | done (PE RTL + model) | PE 93 LUT4 (no result-drain path) vs BRICK 799 (-nodsp); N_ARR = 8 cycles serial / BRICK: 8/8/8 34,534 / 7,451, 2/2/2 11,320 / 4,613 |
+| S2 | Bit-serial PE (weights walked bit by bit) | done (PE RTL + model) | Same flow as the other PEs (one PE with its drain path, hybrid flow as inside the accelerator): serial 125 LUT4 vs BRICK 908, NONE 259; N_ARR = 8 cycles serial / BRICK (model): 8/8/8 34,534 / 7,451, 2/2/2 11,320 / 4,613; PE LUT4 x cycles, BRICK / serial: 8/8/8 1.57x, 2/2/2 2.96x. Lower bound (-nodsp, PE alone, no drain path): 93 LUT4 |
 | S3 | CIFAR-10 configuration search | done | 8/8/8 69.27% at 32,022 cycles, 4/4/4 66.10% at 21,084, 2/2/2 47.30% at 15,502 (N_ARR = 8, model); front: 2/2/2, 2/2/4, 4/2/2, 4/2/4, 4/2/8, 2/4/4, 2/4/8, 4/4/2, 4/4/4, 4/4/8, 8/8/4, 8/8/8; RTL bit-exact on 20/20 images (444), 20/20 images (222) |
 <!-- END:mp_stretch -->
 
@@ -510,16 +541,42 @@ are the B-buffer bytes the driver writes, word padding included.
 | 4/2/4 | 97.96% | 4,983 | 4,325 | 4,197 | 1.19x | 18,412 | 18,052 | 16 | 32 | 64 |
 | 2/2/4 | 97.93% | 4,813 | 4,240 | 4,027 | 1.20x | 15,692 | 15,332 | 16 | 32 | 64 |
 
-**S2, bit-serial PE (weights walked MSB plane first).** Unit test: P8 65,536 products + 3,000 dot products, 0 mismatches, P4 256 products + 3,000 dot products, 0 mismatches, P2 16 products + 3,000 dot products, 0 mismatches. Area is the PE alone and not like-for-like: the serial PE has no result-drain path (Project B's PE, inside the other figures, has a 32-bit drain mux) and would also need its per-plane controls (neg, dbl) broadcast, so its LUT4 figure is a lower bound. Cycles are modelled (k_steps = b x K), not simulated in an array.
+**S2, bit-serial PE (weights walked MSB plane first).** Unit test: P8 65,536 products + 3,000 dot products, 500 shift-drain + 500 shadow-drain tiles, 0 mismatches, P4 256 products + 3,000 dot products, 500 shift-drain + 500 shadow-drain tiles, 0 mismatches, P2 16 products + 3,000 dot products, 500 shift-drain + 500 shadow-drain tiles, 0 mismatches. The drain tiles run on a column of 4 chained PEs, each row with its own dot product: the rows must leave the top of the column in order, followed by zeros, through shift (EN_DBUF = 0) and through the drain shadow while the next tile computes (EN_DBUF = 1). The PE has the same accumulator handoff and drain interface as Project B's PE (shift / acc_in, and the EN_DBUF shadow), and is synthesised exactly as the NONE, MUX and BRICK "hybrid" rows: one PE in its registered wrapper (syn/pe_serial_wrap.v, built like syn/pe_wrap.v), the accelerator's hybrid flow (syn/mp_pe_serial_hybrid.ys; the serial PE has no multiplier for the Booth pass to map), nextpnr seeds 1-5 (5 placed). Still not counted: an array of serial PEs would also broadcast the per-plane controls (neg, dbl), and the PE is not integrated into the accelerator, so its cycles are modelled (k_steps = b x K), not simulated in an array. NONE has P8 only, so it runs every configuration at 8 bits; MUX and BRICK take the same cycles (k_steps = ceil(K / pairs)).
 
-| PE (-nodsp) | LUT4 | Fmax MHz (median) |
+| PE, same flow (hybrid, as inside the accelerator; with drain path) | LUT4 | FF | Fmax MHz (median) |
+| --- | --- | --- | --- |
+| NONE | 259 | 115 | 129.0 |
+| MUX | 421 | 117 | 100.7 |
+| BRICK | 908 | 117 | 66.8 |
+| SERIAL | 125 | 99 | 164.9 |
+
+| b1/b2/b3 | PE | LUT4 (same flow) | Cycles N8 (model) | PE LUT4 x cycles | PE LUT4 x cycles / serial's |
+| --- | --- | --- | --- | --- | --- |
+| 8/8/8 | NONE | 259 | 7,451 | 1,929,809 | 0.45x |
+| 8/8/8 | MUX | 421 | 7,451 | 3,136,871 | 0.73x |
+| 8/8/8 | BRICK | 908 | 7,451 | 6,765,508 | 1.57x |
+| 8/8/8 | SERIAL | 125 | 34,534 | 4,316,750 | 1.00x |
+| 4/4/4 | NONE | 259 | 7,451 | 1,929,809 | 0.81x |
+| 4/4/4 | MUX | 421 | 5,559 | 2,340,339 | 0.98x |
+| 4/4/4 | BRICK | 908 | 5,559 | 5,047,572 | 2.12x |
+| 4/4/4 | SERIAL | 125 | 19,058 | 2,382,250 | 1.00x |
+| 2/2/2 | NONE | 259 | 7,451 | 1,929,809 | 1.36x |
+| 2/2/2 | MUX | 421 | 4,613 | 1,942,073 | 1.37x |
+| 2/2/2 | BRICK | 908 | 4,613 | 4,188,604 | 2.96x |
+| 2/2/2 | SERIAL | 125 | 11,320 | 1,415,000 | 1.00x |
+
+Where the serial PE has the lower PE LUT4 x cycles: at 8/8/8 against BRICK; at 4/4/4 against BRICK; at 2/2/2 against NONE, MUX, BRICK. Area is one PE alone, and time per inference is not compared (the PE-alone Fmax is an upper bound for an array).
+
+**-nodsp, PE alone, no drain path (lower bound).** The earlier figures, kept: the serial PE as first committed (b698a6a, rebuilt from that commit's sources with its plain synth_ecp5 -nodsp template; it had no drain path), against NONE, MUX and BRICK built with plain -nodsp (no Booth pass; those three do have their drain path). Not like-for-like, so the serial LUT4 is a lower bound.
+
+| PE (-nodsp, PE alone, no drain path (lower bound)) | LUT4 | Fmax MHz (median) |
 | --- | --- | --- |
 | NONE | 374 | 115.2 |
 | MUX | 526 | 74.7 |
 | BRICK | 799 | 69.4 |
 | SERIAL | 93 | 182.4 |
 
-| b1/b2/b3 | Cycles BRICK (N8) | Cycles serial (N8) | Serial / BRICK | PE LUT4 x cycles, BRICK | PE LUT4 x cycles, serial |
+| b1/b2/b3 (-nodsp, PE alone, no drain path (lower bound)) | Cycles BRICK (N8) | Cycles serial (N8) | Serial / BRICK | PE LUT4 x cycles, BRICK | PE LUT4 x cycles, serial |
 | --- | --- | --- | --- | --- | --- |
 | 8/8/8 | 7,451 | 34,534 | 4.63x | 5,953,349 | 3,211,662 |
 | 4/4/4 | 5,559 | 19,058 | 3.43x | 4,441,641 | 1,772,394 |
@@ -569,7 +626,7 @@ Measured numbers only, generated from `results/mp_*.json`:
 <!-- BEGIN:mp_resume -->
 1. Designed a runtime-reconfigurable 8/4/2-bit PE for a systolic-array accelerator in Verilog (a bit-brick array of 16 2-bit multipliers, and a muxed alternative); multipliers exhaustively verified, and bit-exact on 1,800 random GEMMs (on both PE designs) and 600 full MNIST inferences; 1.62x fewer accelerator cycles per inference at 2/2/2 than at 8/8/8 (N_ARR = 8).
 2. Ran mixed-precision QAT over all 27 per-layer 8/4/2-bit configurations of an MNIST CNN (TWN ternary weights at 2 bits) and built the accuracy-versus-cycles Pareto front from a cycle model that is exact against the RTL (0.000% max error over 3,600 GEMM runs and every network layer); 4/4/4 98.19% vs 8/8/8 98.49%.
-3. Measured the area cost of runtime precision on Lattice ECP5 (Yosys + nextpnr post-route estimates, multipliers in LUTs as in the full accelerator): one PE grows from 259 LUT4 (INT8 only) to 421 (muxed, 1.63x) and 908 (bit-brick, 3.51x).
+3. Measured the area cost of runtime precision on Lattice ECP5 (Yosys + nextpnr post-route estimates, each PE built with the full accelerator's hybrid flow: multipliers in LUTs, Booth pass): one PE grows from 259 LUT4 (INT8 only) to 421 (muxed, 1.63x) and 908 (bit-brick, 3.51x); a bit-serial PE with the same drain path, built the same way, takes 125 LUT4 and, with modelled cycles, has 2.96x lower PE LUT4 x cycles than bit-brick at 2/2/2.
 <!-- END:mp_resume -->
 
 ### Push to GitHub (Project 1)

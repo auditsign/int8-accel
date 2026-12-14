@@ -1,23 +1,36 @@
 {
  "pass": true,
+ "drain_column_rows": 4,
  "modes": {
   "P8": {
    "products": 65536,
    "product_mismatches": 0,
    "dots": 3000,
-   "dot_mismatches": 0
+   "dot_mismatches": 0,
+   "drain_shift_tiles": 500,
+   "drain_shift_mismatches": 0,
+   "drain_shadow_tiles": 500,
+   "drain_shadow_mismatches": 0
   },
   "P4": {
    "products": 256,
    "product_mismatches": 0,
    "dots": 3000,
-   "dot_mismatches": 0
+   "dot_mismatches": 0,
+   "drain_shift_tiles": 500,
+   "drain_shift_mismatches": 0,
+   "drain_shadow_tiles": 500,
+   "drain_shadow_mismatches": 0
   },
   "P2": {
    "products": 16,
    "product_mismatches": 0,
    "dots": 3000,
-   "dot_mismatches": 0
+   "dot_mismatches": 0,
+   "drain_shift_tiles": 500,
+   "drain_shift_mismatches": 0,
+   "drain_shadow_tiles": 500,
+   "drain_shadow_mismatches": 0
   }
  }
 }

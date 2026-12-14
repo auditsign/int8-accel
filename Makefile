@@ -232,7 +232,7 @@ MP_IMPL ?= NONE
 CFG     ?= 8,8,8
 MP_STUB  = @echo "$@: not implemented yet (MIXPREC_PLAN.md)"; exit 1
 
-.PHONY: mp-qat mp-unit mp-gemm mp-net mp-model-check mp-synth mp-stretch mp-stretch-s1 mp-stretch-s2 mp-stretch-s3 mp-results mp-all
+.PHONY: mp-qat mp-unit mp-gemm mp-net mp-model-check mp-synth mp-stretch mp-stretch-s1 mp-stretch-s2 mp-stretch-s2-unit mp-stretch-s3 mp-results mp-all
 # MP1: QAT for the 27 configurations (cached per configuration in ml/checkpoints/mp/, FORCE=1
 # retrains), integer export to build/mp/export/, results/mp_configs.json; then the golden-model
 # cross-check (int_mp 8/8/8 == int_ref) and the lane self-test -> results/mp_golden.json.
@@ -296,14 +296,19 @@ mp-synth:
 mp-stretch-s1:
 	@$(PY) scripts/mp_stretch_s1.py
 # S2: bit-serial PE (rtl/stretch/pe_serial.v): unit test (every product + 3,000 dot products per
-# mode), lint, PE synthesis with the MP6 flow, cycles from the model -> results/mp_stretch_s2.json.
-mp-stretch-s2:
+# mode, and shift and shadow drain checks on a 4-PE column), lint (EN_DBUF = 0 and 1), PE synthesis
+# with the accelerator's hybrid flow (and the b698a6a lower-bound row), cycles from the model
+# -> results/mp_stretch_s2.json. mp-stretch-s2-unit runs the unit test and lint only.
+mp-stretch-s2-unit:
 	@mkdir -p $(UB) $(BUILD)/lint
 	@$(IVERILOG) -o $(UB)/tb_pe_serial.vvp tb/unit/tb_pe_serial.sv rtl/stretch/pe_serial.v > $(UB)/pe_serial_build.log 2>&1
 	@vvp -n $(UB)/tb_pe_serial.vvp > $(UB)/pe_serial_sim.log 2>&1
 	@$(PY) scripts/check_pe_serial.py
 	@verilator --lint-only -Wall rtl/stretch/pe_serial.v syn/pe_serial_wrap.v --top-module pe_serial_wrap \
 	  > $(BUILD)/lint/pe_serial_wrap.log 2>&1 || { echo "lint pe_serial_wrap failed"; exit 1; }
+	@verilator --lint-only -Wall -GEN_DBUF=1 rtl/stretch/pe_serial.v --top-module pe_serial \
+	  > $(BUILD)/lint/pe_serial_dbuf.log 2>&1 || { echo "lint pe_serial EN_DBUF=1 failed"; exit 1; }
+mp-stretch-s2: mp-stretch-s2-unit
 	@$(PY) scripts/mp_stretch_s2.py
 # S3: CIFAR-10 27-configuration search (QAT cached in ml/checkpoints/mp_cifar/, FORCE=1 retrains),
 # model Pareto front, RTL check on 20 images for 2 configurations -> results/mp_stretch_s3.json.

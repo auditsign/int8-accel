@@ -1,5 +1,7 @@
 {
  "label": "PE alone, ECP5 -nodsp, nextpnr post-route estimate (median of 5 seeds); cycles per MNIST inference at N_ARR = 8 from the cycle model (serial: k_steps = b * K, not built into the array); accelerator cycles only; time_us uses the PE-alone Fmax (an upper bound for an array)",
+ "label_same_flow": "PE alone with its drain path, ECP5 hybrid flow as inside the accelerator (soft multipliers, Yosys booth pass), nextpnr post-route estimate (median of 5 seeds); cycles per MNIST inference at N_ARR = 8 from the cycle model (NONE: P8 only, every configuration at 8 bits; MUX = BRICK: k_steps = ceil(K / pairs); serial: k_steps = b * K, not built into the array); accelerator cycles only; time_us uses the PE-alone Fmax (an upper bound for an array)",
+ "label_lower_bound": "serial_pe, pe_nodsp and the configs' non-same_flow fields: -nodsp, PE alone, the serial PE without a drain path (rebuilt from b698a6a's sources), so a lower bound for the serial PE; NONE, MUX and BRICK -nodsp have theirs",
  "serial_pe": {
   "lut4": 93,
   "flip_flops": 66,
@@ -36,26 +38,91 @@
    "fmax_mhz_median": 182.44845581054688
   }
  },
+ "serial_pe_lower_bound_source": {
+  "commit": "b698a6a",
+  "files": [
+   "rtl/stretch/pe_serial.v",
+   "syn/pe_serial_wrap.v",
+   "syn/mp_pe_serial.ys"
+  ],
+  "seeds_placed": 5
+ },
+ "serial_pe_same_flow": {
+  "lut4": 125,
+  "flip_flops": 99,
+  "fmax_mhz_per_seed": {
+   "1": 114.45575714111328,
+   "2": 170.9109649658203,
+   "3": 172.35435485839844,
+   "4": 164.93484497070312,
+   "5": 140.0167999267578
+  },
+  "fmax_mhz_median": 164.93484497070312,
+  "yosys_cells": {
+   "$scopeinfo": 1,
+   "CCU2C": 21,
+   "LUT4": 75,
+   "TRELLIS_FF": 99
+  },
+  "seeds_placed": 5,
+  "template": "syn/mp_pe_serial_hybrid.ys",
+  "wrapper": "syn/pe_serial_wrap.v"
+ },
+ "pe_same_flow": {
+  "NONE": {
+   "lut4": 259,
+   "flip_flops": 115,
+   "fmax_mhz_median": 128.9989776611328
+  },
+  "MUX": {
+   "lut4": 421,
+   "flip_flops": 117,
+   "fmax_mhz_median": 100.73536682128906
+  },
+  "BRICK": {
+   "lut4": 908,
+   "flip_flops": 117,
+   "fmax_mhz_median": 66.82258605957031
+  },
+  "SERIAL": {
+   "lut4": 125,
+   "flip_flops": 99,
+   "fmax_mhz_median": 164.93484497070312
+  }
+ },
  "unit_test": {
   "pass": true,
+  "drain_column_rows": 4,
   "modes": {
    "P8": {
     "products": 65536,
     "product_mismatches": 0,
     "dots": 3000,
-    "dot_mismatches": 0
+    "dot_mismatches": 0,
+    "drain_shift_tiles": 500,
+    "drain_shift_mismatches": 0,
+    "drain_shadow_tiles": 500,
+    "drain_shadow_mismatches": 0
    },
    "P4": {
     "products": 256,
     "product_mismatches": 0,
     "dots": 3000,
-    "dot_mismatches": 0
+    "dot_mismatches": 0,
+    "drain_shift_tiles": 500,
+    "drain_shift_mismatches": 0,
+    "drain_shadow_tiles": 500,
+    "drain_shadow_mismatches": 0
    },
    "P2": {
     "products": 16,
     "product_mismatches": 0,
     "dots": 3000,
-    "dot_mismatches": 0
+    "dot_mismatches": 0,
+    "drain_shift_tiles": 500,
+    "drain_shift_mismatches": 0,
+    "drain_shadow_tiles": 500,
+    "drain_shadow_mismatches": 0
    }
   }
  },
@@ -67,7 +134,32 @@
    "lut4_cycles_brick": 5953349,
    "lut4_cycles_serial": 3211662,
    "time_us_brick": 107.30930436114528,
-   "time_us_serial": 189.28085659360062
+   "time_us_serial": 189.28085659360062,
+   "same_flow": {
+    "NONE": {
+     "cycles": 7451,
+     "lut4_cycles": 1929809,
+     "time_us": 57.76014767786004,
+     "lut4_cycles_over_serial": 0.4470513696646783
+    },
+    "MUX": {
+     "cycles": 7451,
+     "lut4_cycles": 3136871,
+     "time_us": 73.96607800335454,
+     "lut4_cycles_over_serial": 0.726674234088145
+    },
+    "BRICK": {
+     "cycles": 7451,
+     "lut4_cycles": 6765508,
+     "time_us": 111.50421495746451,
+     "lut4_cycles_over_serial": 1.5672688944228876
+    },
+    "SERIAL": {
+     "cycles": 34534,
+     "lut4_cycles": 4316750,
+     "time_us": 209.37964931627496
+    }
+   }
   },
   "884": {
    "cycles_brick": 7051,
@@ -76,7 +168,32 @@
    "lut4_cycles_brick": 5633749,
    "lut4_cycles_serial": 2914062,
    "time_us_brick": 101.54850423438938,
-   "time_us_serial": 171.7416563532716
+   "time_us_serial": 171.7416563532716,
+   "same_flow": {
+    "NONE": {
+     "cycles": 7451,
+     "lut4_cycles": 1929809,
+     "time_us": 57.76014767786004,
+     "lut4_cycles_over_serial": 0.4927067083679071
+    },
+    "MUX": {
+     "cycles": 7051,
+     "lut4_cycles": 2968471,
+     "time_us": 69.99527794949039,
+     "lut4_cycles_over_serial": 0.7578913640135316
+    },
+    "BRICK": {
+     "cycles": 7051,
+     "lut4_cycles": 6402308,
+     "time_us": 105.518214959748,
+     "lut4_cycles_over_serial": 1.6345970511265717
+    },
+    "SERIAL": {
+     "cycles": 31334,
+     "lut4_cycles": 3916750,
+     "time_us": 189.97804863833207
+    }
+   }
   },
   "882": {
    "cycles_brick": 6851,
@@ -85,7 +202,32 @@
    "lut4_cycles_brick": 5473949,
    "lut4_cycles_serial": 2765262,
    "time_us_brick": 98.66810417101145,
-   "time_us_serial": 162.97205623310708
+   "time_us_serial": 162.97205623310708,
+   "same_flow": {
+    "NONE": {
+     "cycles": 7451,
+     "lut4_cycles": 1929809,
+     "time_us": 57.76014767786004,
+     "lut4_cycles_over_serial": 0.5192194793838704
+    },
+    "MUX": {
+     "cycles": 6851,
+     "lut4_cycles": 2884271,
+     "time_us": 68.00987792255832,
+     "lut4_cycles_over_serial": 0.7760196408152283
+    },
+    "BRICK": {
+     "cycles": 6851,
+     "lut4_cycles": 6220708,
+     "time_us": 102.52521496088974,
+     "lut4_cycles_over_serial": 1.6736955673639604
+    },
+    "SERIAL": {
+     "cycles": 29734,
+     "lut4_cycles": 3716750,
+     "time_us": 180.27724829936062
+    }
+   }
   },
   "848": {
    "cycles_brick": 6299,
@@ -94,7 +236,32 @@
    "lut4_cycles_brick": 5032901,
    "lut4_cycles_serial": 2354574,
    "time_us_brick": 90.71819999608833,
-   "time_us_serial": 138.76795990145305
+   "time_us_serial": 138.76795990145305,
+   "same_flow": {
+    "NONE": {
+     "cycles": 7451,
+     "lut4_cycles": 1929809,
+     "time_us": 57.76014767786004,
+     "lut4_cycles_over_serial": 0.6097824472707165
+    },
+    "MUX": {
+     "cycles": 6299,
+     "lut4_cycles": 2651879,
+     "time_us": 62.53017384822578,
+     "lut4_cycles_over_serial": 0.8379426494983806
+    },
+    "BRICK": {
+     "cycles": 6299,
+     "lut4_cycles": 5719492,
+     "time_us": 94.26453496404093,
+     "lut4_cycles_over_serial": 1.8072492297969824
+    },
+    "SERIAL": {
+     "cycles": 25318,
+     "lut4_cycles": 3164750,
+     "time_us": 153.50303936379945
+    }
+   }
   },
   "844": {
    "cycles_brick": 5899,
@@ -103,7 +270,32 @@
    "lut4_cycles_brick": 4713301,
    "lut4_cycles_serial": 2056974,
    "time_us_brick": 84.95739986933243,
-   "time_us_serial": 121.22875966112406
+   "time_us_serial": 121.22875966112406,
+   "same_flow": {
+    "NONE": {
+     "cycles": 7451,
+     "lut4_cycles": 1929809,
+     "time_us": 57.76014767786004,
+     "lut4_cycles_over_serial": 0.6980048829008048
+    },
+    "MUX": {
+     "cycles": 5899,
+     "lut4_cycles": 2483479,
+     "time_us": 58.559373794361626,
+     "lut4_cycles_over_serial": 0.8982653042770594
+    },
+    "BRICK": {
+     "cycles": 5899,
+     "lut4_cycles": 5356292,
+     "time_us": 88.27853496632441,
+     "lut4_cycles_over_serial": 1.9373512975856768
+    },
+    "SERIAL": {
+     "cycles": 22118,
+     "lut4_cycles": 2764750,
+     "time_us": 134.10143868585655
+    }
+   }
   },
   "842": {
    "cycles_brick": 5699,
@@ -112,7 +304,32 @@
    "lut4_cycles_brick": 4553501,
    "lut4_cycles_serial": 1908174,
    "time_us_brick": 82.0769998059545,
-   "time_us_serial": 112.45915954095955
+   "time_us_serial": 112.45915954095955,
+   "same_flow": {
+    "NONE": {
+     "cycles": 7451,
+     "lut4_cycles": 1929809,
+     "time_us": 57.76014767786004,
+     "lut4_cycles_over_serial": 0.7524355200311921
+    },
+    "MUX": {
+     "cycles": 5699,
+     "lut4_cycles": 2399279,
+     "time_us": 56.57397376742954,
+     "lut4_cycles_over_serial": 0.9354826006433375
+    },
+    "BRICK": {
+     "cycles": 5699,
+     "lut4_cycles": 5174692,
+     "time_us": 85.28553496746615,
+     "lut4_cycles_over_serial": 2.0176204308412125
+    },
+    "SERIAL": {
+     "cycles": 20518,
+     "lut4_cycles": 2564750,
+     "time_us": 124.4006383468851
+    }
+   }
   },
   "828": {
    "cycles_brick": 5723,
@@ -121,7 +338,32 @@
    "lut4_cycles_brick": 4572677,
    "lut4_cycles_serial": 1926030,
    "time_us_brick": 82.42264781355985,
-   "time_us_serial": 113.5115115553793
+   "time_us_serial": 113.5115115553793,
+   "same_flow": {
+    "NONE": {
+     "cycles": 7451,
+     "lut4_cycles": 1929809,
+     "time_us": 57.76014767786004,
+     "lut4_cycles_over_serial": 0.7454597778850797
+    },
+    "MUX": {
+     "cycles": 5723,
+     "lut4_cycles": 2409383,
+     "time_us": 56.812221770661395,
+     "lut4_cycles_over_serial": 0.9307128923225495
+    },
+    "BRICK": {
+     "cycles": 5723,
+     "lut4_cycles": 5196484,
+     "time_us": 85.64469496732914,
+     "lut4_cycles_over_serial": 2.007333268952197
+    },
+    "SERIAL": {
+     "cycles": 20710,
+     "lut4_cycles": 2588750,
+     "time_us": 125.56473438756167
+    }
+   }
   },
   "824": {
    "cycles_brick": 5323,
@@ -130,7 +372,32 @@
    "lut4_cycles_brick": 4253077,
    "lut4_cycles_serial": 1628430,
    "time_us_brick": 76.66184768680397,
-   "time_us_serial": 95.97231131505029
+   "time_us_serial": 95.97231131505029,
+   "same_flow": {
+    "NONE": {
+     "cycles": 7451,
+     "lut4_cycles": 1929809,
+     "time_us": 57.76014767786004,
+     "lut4_cycles_over_serial": 0.8816945745288407
+    },
+    "MUX": {
+     "cycles": 5323,
+     "lut4_cycles": 2240983,
+     "time_us": 52.84142171679724,
+     "lut4_cycles_over_serial": 1.023864306110794
+    },
+    "BRICK": {
+     "cycles": 5323,
+     "lut4_cycles": 4833284,
+     "time_us": 79.65869496961263,
+     "lut4_cycles_over_serial": 2.2082394060536834
+    },
+    "SERIAL": {
+     "cycles": 17510,
+     "lut4_cycles": 2188750,
+     "time_us": 106.16313370961878
+    }
+   }
   },
   "822": {
    "cycles_brick": 5123,
@@ -139,7 +406,32 @@
    "lut4_cycles_brick": 4093277,
    "lut4_cycles_serial": 1479630,
    "time_us_brick": 73.78144762342602,
-   "time_us_serial": 87.20271119488578
+   "time_us_serial": 87.20271119488578,
+   "same_flow": {
+    "NONE": {
+     "cycles": 7451,
+     "lut4_cycles": 1929809,
+     "time_us": 57.76014767786004,
+     "lut4_cycles_over_serial": 0.9703627906976744
+    },
+    "MUX": {
+     "cycles": 5123,
+     "lut4_cycles": 2156783,
+     "time_us": 50.85602168986516,
+     "lut4_cycles_over_serial": 1.0844917661847895
+    },
+    "BRICK": {
+     "cycles": 5123,
+     "lut4_cycles": 4651684,
+     "time_us": 76.66569497075436,
+     "lut4_cycles_over_serial": 2.338998868636078
+    },
+    "SERIAL": {
+     "cycles": 15910,
+     "lut4_cycles": 1988750,
+     "time_us": 96.46233337064733
+    }
+   }
   },
   "488": {
    "cycles_brick": 7111,
@@ -148,7 +440,32 @@
    "lut4_cycles_brick": 5681689,
    "lut4_cycles_serial": 2927082,
    "time_us_brick": 102.41262425340277,
-   "time_us_serial": 172.508996363786
+   "time_us_serial": 172.508996363786,
+   "same_flow": {
+    "NONE": {
+     "cycles": 7451,
+     "lut4_cycles": 1929809,
+     "time_us": 57.76014767786004,
+     "lut4_cycles_over_serial": 0.4905150918218212
+    },
+    "MUX": {
+     "cycles": 7111,
+     "lut4_cycles": 2993731,
+     "time_us": 70.59089795757001,
+     "lut4_cycles_over_serial": 0.7609407129694351
+    },
+    "BRICK": {
+     "cycles": 7111,
+     "lut4_cycles": 6456788,
+     "time_us": 106.41611495940548,
+     "lut4_cycles_over_serial": 1.641173794242867
+    },
+    "SERIAL": {
+     "cycles": 31474,
+     "lut4_cycles": 3934250,
+     "time_us": 190.82686866799207
+    }
+   }
   },
   "484": {
    "cycles_brick": 6711,
@@ -157,7 +474,32 @@
    "lut4_cycles_brick": 5362089,
    "lut4_cycles_serial": 2629482,
    "time_us_brick": 96.65182412664689,
-   "time_us_serial": 154.96979612345697
+   "time_us_serial": 154.96979612345697,
+   "same_flow": {
+    "NONE": {
+     "cycles": 7451,
+     "lut4_cycles": 1929809,
+     "time_us": 57.76014767786004,
+     "lut4_cycles_over_serial": 0.5460306995826555
+    },
+    "MUX": {
+     "cycles": 6711,
+     "lut4_cycles": 2825331,
+     "time_us": 66.62009790370585,
+     "lut4_cycles_over_serial": 0.7994145858385796
+    },
+    "BRICK": {
+     "cycles": 6711,
+     "lut4_cycles": 6093588,
+     "time_us": 100.43011496168896,
+     "lut4_cycles_over_serial": 1.7241530734950838
+    },
+    "SERIAL": {
+     "cycles": 28274,
+     "lut4_cycles": 3534250,
+     "time_us": 171.42526799004918
+    }
+   }
   },
   "482": {
    "cycles_brick": 6511,
@@ -166,7 +508,32 @@
    "lut4_cycles_brick": 5202289,
    "lut4_cycles_serial": 2480682,
    "time_us_brick": 93.77142406326894,
-   "time_us_serial": 146.2001960032925
+   "time_us_serial": 146.2001960032925,
+   "same_flow": {
+    "NONE": {
+     "cycles": 7451,
+     "lut4_cycles": 1929809,
+     "time_us": 57.76014767786004,
+     "lut4_cycles_over_serial": 0.5787835345280048
+    },
+    "MUX": {
+     "cycles": 6511,
+     "lut4_cycles": 2741131,
+     "time_us": 64.63469787677379,
+     "lut4_cycles_over_serial": 0.8221132188648121
+    },
+    "BRICK": {
+     "cycles": 6511,
+     "lut4_cycles": 5911988,
+     "time_us": 97.43711496283069,
+     "lut4_cycles_over_serial": 1.7731087950813527
+    },
+    "SERIAL": {
+     "cycles": 26674,
+     "lut4_cycles": 3334250,
+     "time_us": 161.72446765107773
+    }
+   }
   },
   "448": {
    "cycles_brick": 5959,
@@ -175,7 +542,32 @@
    "lut4_cycles_brick": 4761241,
    "lut4_cycles_serial": 2069994,
    "time_us_brick": 85.82151988834582,
-   "time_us_serial": 121.99609967163845
+   "time_us_serial": 121.99609967163845,
+   "same_flow": {
+    "NONE": {
+     "cycles": 7451,
+     "lut4_cycles": 1929809,
+     "time_us": 57.76014767786004,
+     "lut4_cycles_over_serial": 0.693614520621799
+    },
+    "MUX": {
+     "cycles": 5959,
+     "lut4_cycles": 2508739,
+     "time_us": 59.15499380244125,
+     "lut4_cycles_over_serial": 0.9016943121574266
+    },
+    "BRICK": {
+     "cycles": 5959,
+     "lut4_cycles": 5410772,
+     "time_us": 89.17643496598188,
+     "lut4_cycles_over_serial": 1.9447468775271812
+    },
+    "SERIAL": {
+     "cycles": 22258,
+     "lut4_cycles": 2782250,
+     "time_us": 134.95025871551655
+    }
+   }
   },
   "444": {
    "cycles_brick": 5559,
@@ -184,7 +576,32 @@
    "lut4_cycles_brick": 4441641,
    "lut4_cycles_serial": 1772394,
    "time_us_brick": 80.06071976158994,
-   "time_us_serial": 104.45689943130944
+   "time_us_serial": 104.45689943130944,
+   "same_flow": {
+    "NONE": {
+     "cycles": 7451,
+     "lut4_cycles": 1929809,
+     "time_us": 57.76014767786004,
+     "lut4_cycles_over_serial": 0.8100782873334033
+    },
+    "MUX": {
+     "cycles": 5559,
+     "lut4_cycles": 2340339,
+     "time_us": 55.184193748577094,
+     "lut4_cycles_over_serial": 0.9824069682023298
+    },
+    "BRICK": {
+     "cycles": 5559,
+     "lut4_cycles": 5047572,
+     "time_us": 83.19043496826536,
+     "lut4_cycles_over_serial": 2.118825480113338
+    },
+    "SERIAL": {
+     "cycles": 19058,
+     "lut4_cycles": 2382250,
+     "time_us": 115.54865803757366
+    }
+   }
   },
   "442": {
    "cycles_brick": 5359,
@@ -193,7 +610,32 @@
    "lut4_cycles_brick": 4281841,
    "lut4_cycles_serial": 1623594,
    "time_us_brick": 77.18031969821199,
-   "time_us_serial": 95.68729931114494
+   "time_us_serial": 95.68729931114494,
+   "same_flow": {
+    "NONE": {
+     "cycles": 7451,
+     "lut4_cycles": 1929809,
+     "time_us": 57.76014767786004,
+     "lut4_cycles_over_serial": 0.8843207698476343
+    },
+    "MUX": {
+     "cycles": 5359,
+     "lut4_cycles": 2256139,
+     "time_us": 53.19879372164501,
+     "lut4_cycles_over_serial": 1.0338590903883607
+    },
+    "BRICK": {
+     "cycles": 5359,
+     "lut4_cycles": 4865972,
+     "time_us": 80.19743496940711,
+     "lut4_cycles_over_serial": 2.229795852904113
+    },
+    "SERIAL": {
+     "cycles": 17458,
+     "lut4_cycles": 2182250,
+     "time_us": 105.84785769860221
+    }
+   }
   },
   "428": {
    "cycles_brick": 5383,
@@ -202,7 +644,32 @@
    "lut4_cycles_brick": 4301017,
    "lut4_cycles_serial": 1641450,
    "time_us_brick": 77.52596770581734,
-   "time_us_serial": 96.73965132556468
+   "time_us_serial": 96.73965132556468,
+   "same_flow": {
+    "NONE": {
+     "cycles": 7451,
+     "lut4_cycles": 1929809,
+     "time_us": 57.76014767786004,
+     "lut4_cycles_over_serial": 0.8747009631728045
+    },
+    "MUX": {
+     "cycles": 5383,
+     "lut4_cycles": 2266243,
+     "time_us": 53.43704172487686,
+     "lut4_cycles_over_serial": 1.0271922946175638
+    },
+    "BRICK": {
+     "cycles": 5383,
+     "lut4_cycles": 4887764,
+     "time_us": 80.5565949692701,
+     "lut4_cycles_over_serial": 2.2154171104815865
+    },
+    "SERIAL": {
+     "cycles": 17650,
+     "lut4_cycles": 2206250,
+     "time_us": 107.01195373927878
+    }
+   }
   },
   "424": {
    "cycles_brick": 4983,
@@ -211,7 +678,32 @@
    "lut4_cycles_brick": 3981417,
    "lut4_cycles_serial": 1343850,
    "time_us_brick": 71.76516757906145,
-   "time_us_serial": 79.20045108523567
+   "time_us_serial": 79.20045108523567,
+   "same_flow": {
+    "NONE": {
+     "cycles": 7451,
+     "lut4_cycles": 1929809,
+     "time_us": 57.76014767786004,
+     "lut4_cycles_over_serial": 1.068406366782007
+    },
+    "MUX": {
+     "cycles": 4983,
+     "lut4_cycles": 2097843,
+     "time_us": 49.46624167101271,
+     "lut4_cycles_over_serial": 1.161435570934256
+    },
+    "BRICK": {
+     "cycles": 4983,
+     "lut4_cycles": 4524564,
+     "time_us": 74.57059497155358,
+     "lut4_cycles_over_serial": 2.50494892733564
+    },
+    "SERIAL": {
+     "cycles": 14450,
+     "lut4_cycles": 1806250,
+     "time_us": 87.61035306133589
+    }
+   }
   },
   "422": {
    "cycles_brick": 4783,
@@ -220,7 +712,32 @@
    "lut4_cycles_brick": 3821617,
    "lut4_cycles_serial": 1195050,
    "time_us_brick": 68.88476751568352,
-   "time_us_serial": 70.43085096507117
+   "time_us_serial": 70.43085096507117,
+   "same_flow": {
+    "NONE": {
+     "cycles": 7451,
+     "lut4_cycles": 1929809,
+     "time_us": 57.76014767786004,
+     "lut4_cycles_over_serial": 1.2014375097276264
+    },
+    "MUX": {
+     "cycles": 4783,
+     "lut4_cycles": 2013643,
+     "time_us": 47.480841644080634,
+     "lut4_cycles_over_serial": 1.2536298832684825
+    },
+    "BRICK": {
+     "cycles": 4783,
+     "lut4_cycles": 4342964,
+     "time_us": 71.57759497269531,
+     "lut4_cycles_over_serial": 2.7037908171206224
+    },
+    "SERIAL": {
+     "cycles": 12850,
+     "lut4_cycles": 1606250,
+     "time_us": 77.90955272236444
+    }
+   }
   },
   "288": {
    "cycles_brick": 6941,
@@ -229,7 +746,32 @@
    "lut4_cycles_brick": 5545859,
    "lut4_cycles_serial": 2784792,
    "time_us_brick": 99.96428419953152,
-   "time_us_serial": 164.12306624887867
+   "time_us_serial": 164.12306624887867,
+   "same_flow": {
+    "NONE": {
+     "cycles": 7451,
+     "lut4_cycles": 1929809,
+     "time_us": 57.76014767786004,
+     "lut4_cycles_over_serial": 0.515578145872295
+    },
+    "MUX": {
+     "cycles": 6941,
+     "lut4_cycles": 2922161,
+     "time_us": 68.90330793467774,
+     "lut4_cycles_over_serial": 0.7807002404488378
+    },
+    "BRICK": {
+     "cycles": 6941,
+     "lut4_cycles": 6302428,
+     "time_us": 103.87206496037595,
+     "lut4_cycles_over_serial": 1.683790542345712
+    },
+    "SERIAL": {
+     "cycles": 29944,
+     "lut4_cycles": 3743000,
+     "time_us": 181.55047834385064
+    }
+   }
   },
   "284": {
    "cycles_brick": 6541,
@@ -238,7 +780,32 @@
    "lut4_cycles_brick": 5226259,
    "lut4_cycles_serial": 2487192,
    "time_us_brick": 94.20348407277564,
-   "time_us_serial": 146.58386600854968
+   "time_us_serial": 146.58386600854968,
+   "same_flow": {
+    "NONE": {
+     "cycles": 7451,
+     "lut4_cycles": 1929809,
+     "time_us": 57.76014767786004,
+     "lut4_cycles_over_serial": 0.5772686209991026
+    },
+    "MUX": {
+     "cycles": 6541,
+     "lut4_cycles": 2753761,
+     "time_us": 64.93250788081359,
+     "lut4_cycles_over_serial": 0.8237394555788214
+    },
+    "BRICK": {
+     "cycles": 6541,
+     "lut4_cycles": 5939228,
+     "time_us": 97.88606496265943,
+     "lut4_cycles_over_serial": 1.7766162129823513
+    },
+    "SERIAL": {
+     "cycles": 26744,
+     "lut4_cycles": 3343000,
+     "time_us": 162.14887766590775
+    }
+   }
   },
   "282": {
    "cycles_brick": 6341,
@@ -247,7 +814,32 @@
    "lut4_cycles_brick": 5066459,
    "lut4_cycles_serial": 2338392,
    "time_us_brick": 91.32308400939769,
-   "time_us_serial": 137.81426588838517
+   "time_us_serial": 137.81426588838517,
+   "same_flow": {
+    "NONE": {
+     "cycles": 7451,
+     "lut4_cycles": 1929809,
+     "time_us": 57.76014767786004,
+     "lut4_cycles_over_serial": 0.6140022271714922
+    },
+    "MUX": {
+     "cycles": 6341,
+     "lut4_cycles": 2669561,
+     "time_us": 62.94710785388151,
+     "lut4_cycles_over_serial": 0.8493671651288578
+    },
+    "BRICK": {
+     "cycles": 6341,
+     "lut4_cycles": 5757628,
+     "time_us": 94.89306496380117,
+     "lut4_cycles_over_serial": 1.831889277760102
+    },
+    "SERIAL": {
+     "cycles": 25144,
+     "lut4_cycles": 3143000,
+     "time_us": 152.4480773269363
+    }
+   }
   },
   "248": {
    "cycles_brick": 5789,
@@ -256,7 +848,32 @@
    "lut4_cycles_brick": 4625411,
    "lut4_cycles_serial": 1927704,
    "time_us_brick": 83.37317983447457,
-   "time_us_serial": 113.61016955673115
+   "time_us_serial": 113.61016955673115,
+   "same_flow": {
+    "NONE": {
+     "cycles": 7451,
+     "lut4_cycles": 1929809,
+     "time_us": 57.76014767786004,
+     "lut4_cycles_over_serial": 0.7448124276341181
+    },
+    "MUX": {
+     "cycles": 5789,
+     "lut4_cycles": 2437169,
+     "time_us": 57.46740377954898,
+     "lut4_cycles_over_serial": 0.9406287147819374
+    },
+    "BRICK": {
+     "cycles": 5789,
+     "lut4_cycles": 5256412,
+     "time_us": 86.63238496695237,
+     "lut4_cycles_over_serial": 2.0287194133539175
+    },
+    "SERIAL": {
+     "cycles": 20728,
+     "lut4_cycles": 2591000,
+     "time_us": 125.6738683913751
+    }
+   }
   },
   "244": {
    "cycles_brick": 5389,
@@ -265,7 +882,32 @@
    "lut4_cycles_brick": 4305811,
    "lut4_cycles_serial": 1630104,
    "time_us_brick": 77.61237970771869,
-   "time_us_serial": 96.07096931640214
+   "time_us_serial": 96.07096931640214,
+   "same_flow": {
+    "NONE": {
+     "cycles": 7451,
+     "lut4_cycles": 1929809,
+     "time_us": 57.76014767786004,
+     "lut4_cycles_over_serial": 0.8807891373801917
+    },
+    "MUX": {
+     "cycles": 5389,
+     "lut4_cycles": 2268769,
+     "time_us": 53.49660372568483,
+     "lut4_cycles_over_serial": 1.0354947512551347
+    },
+    "BRICK": {
+     "cycles": 5389,
+     "lut4_cycles": 4893212,
+     "time_us": 80.64638496923584,
+     "lut4_cycles_over_serial": 2.2333235965312643
+    },
+    "SERIAL": {
+     "cycles": 17528,
+     "lut4_cycles": 2191000,
+     "time_us": 106.2722677134322
+    }
+   }
   },
   "242": {
    "cycles_brick": 5189,
@@ -274,7 +916,32 @@
    "lut4_cycles_brick": 4146011,
    "lut4_cycles_serial": 1481304,
    "time_us_brick": 74.73197964434074,
-   "time_us_serial": 87.30136919623763
+   "time_us_serial": 87.30136919623763,
+   "same_flow": {
+    "NONE": {
+     "cycles": 7451,
+     "lut4_cycles": 1929809,
+     "time_us": 57.76014767786004,
+     "lut4_cycles_over_serial": 0.9692661978905073
+    },
+    "MUX": {
+     "cycles": 5189,
+     "lut4_cycles": 2184569,
+     "time_us": 51.511203698752745,
+     "lut4_cycles_over_serial": 1.0972219989954797
+    },
+    "BRICK": {
+     "cycles": 5189,
+     "lut4_cycles": 4711612,
+     "time_us": 77.65338497037759,
+     "lut4_cycles_over_serial": 2.3664550477147164
+    },
+    "SERIAL": {
+     "cycles": 15928,
+     "lut4_cycles": 1991000,
+     "time_us": 96.57146737446075
+    }
+   }
   },
   "228": {
    "cycles_brick": 5213,
@@ -283,7 +950,32 @@
    "lut4_cycles_brick": 4165187,
    "lut4_cycles_serial": 1499160,
    "time_us_brick": 75.07762765194609,
-   "time_us_serial": 88.35372121065737
+   "time_us_serial": 88.35372121065737,
+   "same_flow": {
+    "NONE": {
+     "cycles": 7451,
+     "lut4_cycles": 1929809,
+     "time_us": 57.76014767786004,
+     "lut4_cycles_over_serial": 0.9577215880893301
+    },
+    "MUX": {
+     "cycles": 5213,
+     "lut4_cycles": 2194673,
+     "time_us": 51.7494517019846,
+     "lut4_cycles_over_serial": 1.089167741935484
+    },
+    "BRICK": {
+     "cycles": 5213,
+     "lut4_cycles": 4733404,
+     "time_us": 78.01254497024057,
+     "lut4_cycles_over_serial": 2.3490838709677417
+    },
+    "SERIAL": {
+     "cycles": 16120,
+     "lut4_cycles": 2015000,
+     "time_us": 97.73556341513734
+    }
+   }
   },
   "224": {
    "cycles_brick": 4813,
@@ -292,7 +984,32 @@
    "lut4_cycles_brick": 3845587,
    "lut4_cycles_serial": 1201560,
    "time_us_brick": 69.3168275251902,
-   "time_us_serial": 70.81452097032836
+   "time_us_serial": 70.81452097032836,
+   "same_flow": {
+    "NONE": {
+     "cycles": 7451,
+     "lut4_cycles": 1929809,
+     "time_us": 57.76014767786004,
+     "lut4_cycles_over_serial": 1.194928173374613
+    },
+    "MUX": {
+     "cycles": 4813,
+     "lut4_cycles": 2026273,
+     "time_us": 47.778651648120444,
+     "lut4_cycles_over_serial": 1.2546582043343653
+    },
+    "BRICK": {
+     "cycles": 4813,
+     "lut4_cycles": 4370204,
+     "time_us": 72.02654497252405,
+     "lut4_cycles_over_serial": 2.70600866873065
+    },
+    "SERIAL": {
+     "cycles": 12920,
+     "lut4_cycles": 1615000,
+     "time_us": 78.33396273719444
+    }
+   }
   },
   "222": {
    "cycles_brick": 4613,
@@ -301,7 +1018,32 @@
    "lut4_cycles_brick": 3685787,
    "lut4_cycles_serial": 1052760,
    "time_us_brick": 66.43642746181226,
-   "time_us_serial": 62.04492085016386
+   "time_us_serial": 62.04492085016386,
+   "same_flow": {
+    "NONE": {
+     "cycles": 7451,
+     "lut4_cycles": 1929809,
+     "time_us": 57.76014767786004,
+     "lut4_cycles_over_serial": 1.3638226148409893
+    },
+    "MUX": {
+     "cycles": 4613,
+     "lut4_cycles": 1942073,
+     "time_us": 45.79325162118837,
+     "lut4_cycles_over_serial": 1.3724897526501767
+    },
+    "BRICK": {
+     "cycles": 4613,
+     "lut4_cycles": 4188604,
+     "time_us": 69.0335449736658,
+     "lut4_cycles_over_serial": 2.9601441696113073
+    },
+    "SERIAL": {
+     "cycles": 11320,
+     "lut4_cycles": 1415000,
+     "time_us": 68.63316239822299
+    }
+   }
   }
  }
 }

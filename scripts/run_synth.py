@@ -4,8 +4,8 @@ N_ARR = 4, 8, 16, plus derived throughput figures.
 ECP5: synth_ecp5 (syn/ecp5.ys), then nextpnr-ecp5 --85k --package CABGA381 --speed 6 --freq 100
 --timing-allow-fail with seeds 1-5. If Yosys maps more MULT18X18D than the LFE5U-85F has (156),
 the size is resynthesised with syn/ecp5_hybrid.ys: only multipliers with both operands >= 10 bits
-(the PPU's) go to DSPs, the 8x8 PE multipliers become soft logic (SOFT_MUL_PASS). If no seed
-places, the size is recorded as not fitting, with nextpnr's error and the Yosys cell counts.
+(the PPU's) go to DSPs, the PE's 8-bit x 8-bit multipliers become soft logic (SOFT_MUL_PASS). If
+no seed places, the size is recorded as not fitting, with nextpnr's error and the Yosys cell counts.
 A nextpnr report newer than its netlist is reused (make clean removes them).
 xc7: synth_xilinx -family xc7 (syn/xc7.ys), labelled "Yosys synthesis estimate, no place and route".
 
@@ -134,8 +134,8 @@ def synth_ecp5(n):
     note = None
     if cells.get("MULT18X18D", 0) > ECP5_DSP:
         note = (f"default mapping needs {cells['MULT18X18D']} MULT18X18D, more than the {ECP5_DSP} of the "
-                f"LFE5U-85F: resynthesised with syn/ecp5_hybrid.ys (PPU multipliers on DSPs, the 8x8 PE "
-                f"multipliers in LUTs" + (f", Yosys '{SOFT_MUL_PASS}' pass" if SOFT_MUL_PASS else "") + ")")
+                f"LFE5U-85F: resynthesised with syn/ecp5_hybrid.ys (PPU multipliers on DSPs, the PE's 8-bit "
+                f"x 8-bit multipliers in LUTs" + (f", Yosys '{SOFT_MUL_PASS}' pass" if SOFT_MUL_PASS else "") + ")")
         out = os.path.join(BUILD, f"ecp5_N{n}_hybrid")
         cells = yosys("ecp5_hybrid.ys", n, out, SOFT_MUL_PASS)
     return n, out, cells, note

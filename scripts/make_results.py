@@ -8,6 +8,8 @@ Every figure is rounded half up to the digits shown (scripts/fmt.py), favourable
 means round to the nearest integer. Stretch-goal summaries are rebuilt from the stored values
 (scripts/summaries.py). Accuracies on the 10,000-image test set are exact at two decimals.
 Project 1's blocks (`mp_*`) come from scripts/mp_results.py and read only results/mp_*.json.
+The `revisions` block of RESULTS.md (commits after each project tag) comes from git, through
+scripts/revisions.py.
 """
 import glob
 import json
@@ -17,7 +19,7 @@ import re
 import subprocess
 import sys
 
-from scripts import mp_results, summaries
+from scripts import mp_results, revisions, summaries
 from scripts.fmt import num, pct, rnd
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -217,7 +219,10 @@ def b_synth(d):
                    pct(v["mac_utilisation_mnist"]), num(v["inferences_per_s_compute"]),
                    num(v["inferences_per_s_with_bus"]), rnd(v["peak_gops_per_klut"], 3),
                    rnd(v["achieved_gops_per_klut"], 3)))
-    notes = [f"- N_ARR = {n}: {s['sizes'][n]['ecp5']['dsp_fallback']}" for n in SIZES
+    # results/synth.json (built from project-b-final) says "the 8x8 PE multipliers", which reads like the
+    # 8x8 array; the wording is fixed here and in scripts/run_synth.py, the stored figures are unchanged
+    notes = [f"- N_ARR = {n}: " + s['sizes'][n]['ecp5']['dsp_fallback'].replace(
+                 "the 8x8 PE multipliers", "the PE's 8-bit x 8-bit multipliers") for n in SIZES
              if s["sizes"][n]["ecp5"].get("dsp_fallback")]
     notes += [f"- N_ARR = {n}: {s['sizes'][n]['ecp5']['reason']}" for n in SIZES
               if not s["sizes"][n]["ecp5"].get("fits", True)]
@@ -396,6 +401,7 @@ BLOCKS = {"headline": b_headline, "verification": b_verification, "accuracy": b_
           "stretch_s4": b_s4, "stretch_s5": b_s5}
 # Project 1 blocks take the mp_* results (d["mp"]), loaded only when a document uses them
 BLOCKS.update({name: (lambda f: lambda d: f(d["mp"]))(fn) for name, fn in mp_results.BLOCKS.items()})
+BLOCKS["revisions"] = revisions.block          # from git log, not from results/
 
 
 def main():

@@ -289,13 +289,49 @@ def b_mp_synth(d):
     rows = [(cfgs(k), num(v)) for k, v in dv["BRICK"]["inferences_per_s"].items()] if "BRICK" in dv else []
     t4 = table(("Front configuration (BRICK, N_ARR = 8)", "Inferences / s"), rows)
     return "\n\n".join([t1, t2, t3, t4]) + (f"\n\n- Fmax: {s['fmax_label']}.\n- Peak GOPS and inferences/s: "
-                                           f"{dv['label']}.\n- Source: {s['source']}.")
+                                           f"{dv['label']}.\n- {_pe_share_note(s)}\n- Source: {s['source']}.")
+
+
+def _pe_share(s):
+    """BRICK's LUT4 per PE inside the N_ARR = 8 accelerator, from same-flow totals (both hybrid)."""
+    pe, ac = s["pe"], s["accelerator"]
+    n_pe = ac["BRICK"]["n_arr"] ** 2
+    br, nh, nd = ac["BRICK"]["lut4"], ac["NONE_hybrid"]["lut4"], ac["NONE"]["lut4"]
+    pn, pb, pn_dsp = pe["NONE"]["hybrid"]["lut4"], pe["BRICK"]["hybrid"]["lut4"], pe["NONE"]["dsp"]["lut4"]
+    extra = (br - nh) / n_pe                  # BRICK minus NONE per PE, inside the array
+    rest = nh - n_pe * pn                     # logic outside the PEs, if a NONE PE costs inside what it costs alone
+    share = (br - rest) / n_pe
+    rest_mixed = nd - n_pe * pn_dsp           # the same estimate from the default NONE build (DSP-flow PE)
+    return dict(n_pe=n_pe, br=br, nh=nh, nd=nd, pn=pn, pb=pb, pn_dsp=pn_dsp, extra=extra, extra_alone=pb - pn,
+                rest=rest, share=share, rest_mixed=rest_mixed, share_mixed=(br - rest_mixed) / n_pe,
+                dsp_nd=ac["NONE"]["mult18x18d"], dsp_br=ac["BRICK"]["mult18x18d"])
+
+
+def _pe_share_note(s):
+    v = _pe_share(s)
+    above = lambda a, b: rnd(100 * (a / b - 1), 1)       # percent above
+    return (f"Per-PE share inside the accelerator (N_ARR = 8, {v['n_pe']} PEs). BRICK and NONE (hybrid flow forced) in "
+            f"the accelerator table both use the hybrid flow, so their PE multipliers are soft logic with the Booth "
+            f"pass in both: BRICK {num(v['br'])} LUT4 minus "
+            f"NONE (hybrid flow forced) {num(v['nh'])} = {num(v['br'] - v['nh'])} LUT4, divided by {v['n_pe']} PEs = "
+            f"{rnd(v['extra'], 1)} LUT4 more per PE than a NONE PE, against {num(v['pb'])} - {num(v['pn'])} = "
+            f"{num(v['extra_alone'])} for one PE alone ({above(v['extra'], v['extra_alone'])}% more inside the array). "
+            f"An absolute share needs the logic outside the PEs; assuming a NONE PE costs inside the array what it "
+            f"costs alone, that is {num(v['nh'])} - {v['n_pe']} x {num(v['pn'])} = {num(v['rest'])} LUT4, and BRICK's "
+            f"share is ({num(v['br'])} - {num(v['rest'])}) / {v['n_pe']} = {rnd(v['share'], 1)} LUT4 per PE: "
+            f"{above(v['share'], v['pb'])}% above the standalone {num(v['pb'])}, so the two do not agree exactly. "
+            f"An earlier estimate of about {num(v['share_mixed'])} per PE (in a review note, not in this file; its "
+            f"working was not recorded) matches ({num(v['br'])} - ({num(v['nd'])} - {v['n_pe']} x {num(v['pn_dsp'])})) "
+            f"/ {v['n_pe']} = {rnd(v['share_mixed'], 1)}, which mixes flows: it takes the non-PE logic from the "
+            f"default NONE build ({v['dsp_nd']} MULT18X18D, PE multipliers on DSPs, against {v['dsp_br']} in the "
+            f"hybrid builds) and that flow's PE ({num(v['pn_dsp'])} LUT4), so it is not a like-for-like check.")
 
 
 def b_mp_resume(d):
     par, net, syn, mc, gem = d["pareto"], d["net"], d["synth"], d["model_check"], d["gemm"]
     u = _uniform(d)
     pe = syn["pe"]
+    s2 = d.get("stretch_s2")
     gc = _gemm_counts(d)
     return "\n".join([
         f"1. Designed a runtime-reconfigurable 8/4/2-bit PE for a systolic-array accelerator in Verilog (a "
@@ -310,9 +346,14 @@ def b_mp_resume(d):
         f"{num(mc['gemms'])} GEMM runs and every network layer); 4/4/4 {acc(u['444']['test_acc'])} vs 8/8/8 "
         f"{acc(u['888']['test_acc'])}.",
         f"3. Measured the area cost of runtime precision on Lattice ECP5 (Yosys + nextpnr post-route estimates, "
-        f"multipliers in LUTs as in the full accelerator): one PE grows from {num(pe['NONE']['hybrid']['lut4'])} LUT4 "
-        f"(INT8 only) to {num(pe['MUX']['hybrid']['lut4'])} (muxed, {rnd(pe['MUX']['hybrid']['lut4_vs_none'], 2)}x) "
-        f"and {num(pe['BRICK']['hybrid']['lut4'])} (bit-brick, {rnd(pe['BRICK']['hybrid']['lut4_vs_none'], 2)}x).",
+        f"each PE built with the full accelerator's hybrid flow: multipliers in LUTs, Booth pass): one PE grows from "
+        f"{num(pe['NONE']['hybrid']['lut4'])} LUT4 (INT8 only) to {num(pe['MUX']['hybrid']['lut4'])} (muxed, "
+        f"{rnd(pe['MUX']['hybrid']['lut4_vs_none'], 2)}x) and {num(pe['BRICK']['hybrid']['lut4'])} (bit-brick, "
+        f"{rnd(pe['BRICK']['hybrid']['lut4_vs_none'], 2)}x)"
+        + (f"; a bit-serial PE with the same drain path, built the same way, takes "
+           f"{num(s2['pe_same_flow']['SERIAL']['lut4'])} LUT4 and, with modelled cycles, has "
+           f"{rnd(s2['configs']['222']['same_flow']['BRICK']['lut4_cycles_over_serial'], 2)}x lower PE LUT4 x cycles "
+           f"than bit-brick at 2/2/2" if s2 else "") + ".",
     ])
 
 
@@ -328,13 +369,17 @@ def b_mp_stretch(d):
                      f"{sm['222_N8_peak_stream_bw']['fusion']} B/cycle of A+B stream bandwidth vs "
                      f"{sm['222_N8_peak_stream_bw']['lane8']}"))
     if s2:
-        c = s2["configs"]
+        c, ph = s2["configs"], s2["pe_same_flow"]
+        sf = {k: c[k]["same_flow"] for k in ("888", "222")}
         rows.append(("S2", "Bit-serial PE (weights walked bit by bit)", "done (PE RTL + model)",
-                     f"PE {num(s2['serial_pe']['lut4'])} LUT4 (no result-drain path) vs BRICK "
-                     f"{num(s2['pe_nodsp']['BRICK']['lut4'])} (-nodsp); "
-                     f"N_ARR = 8 cycles serial / BRICK: 8/8/8 {num(c['888']['cycles_serial'])} / "
-                     f"{num(c['888']['cycles_brick'])}, 2/2/2 {num(c['222']['cycles_serial'])} / "
-                     f"{num(c['222']['cycles_brick'])}"))
+                     f"Same flow as the other PEs (one PE with its drain path, hybrid flow as inside the "
+                     f"accelerator): serial {num(ph['SERIAL']['lut4'])} LUT4 vs BRICK {num(ph['BRICK']['lut4'])}, "
+                     f"NONE {num(ph['NONE']['lut4'])}; N_ARR = 8 cycles serial / BRICK (model): 8/8/8 "
+                     f"{num(c['888']['cycles_serial'])} / {num(c['888']['cycles_brick'])}, 2/2/2 "
+                     f"{num(c['222']['cycles_serial'])} / {num(c['222']['cycles_brick'])}; PE LUT4 x cycles, BRICK / "
+                     f"serial: 8/8/8 {rnd(sf['888']['BRICK']['lut4_cycles_over_serial'], 2)}x, 2/2/2 "
+                     f"{rnd(sf['222']['BRICK']['lut4_cycles_over_serial'], 2)}x. Lower bound (-nodsp, PE alone, no "
+                     f"drain path): {num(s2['serial_pe']['lut4'])} LUT4"))
     if s3:
         rows.append(("S3", "CIFAR-10 configuration search", s3.get("status", ""), s3.get("summary", "")))
     return table(("#", "Goal", "Status", "Result"), rows) if rows else "(no stretch results)"
@@ -359,24 +404,61 @@ def b_mp_stretch_detail(d):
              "Bytes lane8", "Bytes fusion", "B/cycle lane8", "B/cycle lane16", "B/cycle fusion"), rows))
     s2 = d.get("stretch_s2")
     if s2:
+        u = s2["unit_test"]
+        um = u["modes"]
+        ph, sp = s2["pe_same_flow"], s2["serial_pe_same_flow"]
+        lb = s2["serial_pe_lower_bound_source"]
+        t_area = table(("PE, same flow (hybrid, as inside the accelerator; with drain path)", "LUT4", "FF",
+                        "Fmax MHz (median)"),
+                       [(k, num(v["lut4"]), num(v["flip_flops"]), rnd(v["fmax_mhz_median"])) for k, v in ph.items()])
+        rows = []
+        for k in ("888", "444", "222"):
+            sf = s2["configs"][k]["same_flow"]
+            for p in ("NONE", "MUX", "BRICK", "SERIAL"):
+                e = sf[p]
+                rows.append((cfgs(k), p, num(ph[p]["lut4"]), num(e["cycles"]), num(e["lut4_cycles"]),
+                             rnd(e["lut4_cycles_over_serial"], 2) + "x" if p != "SERIAL" else "1.00x"))
+        t_lc = table(("b1/b2/b3", "PE", "LUT4 (same flow)", "Cycles N8 (model)", "PE LUT4 x cycles",
+                      "PE LUT4 x cycles / serial's"), rows)
         pes = s2["pe_nodsp"]
-        rows = [(k, num(v["lut4"]), rnd(v["fmax_mhz_median"])) for k, v in pes.items()]
-        t = table(("PE (-nodsp)", "LUT4", "Fmax MHz (median)"), rows)
+        t_lb = table(("PE (-nodsp, PE alone, no drain path (lower bound))", "LUT4", "Fmax MHz (median)"),
+                     [(k, num(v["lut4"]), rnd(v["fmax_mhz_median"])) for k, v in pes.items()])
         rows = []
         for k in ("888", "444", "222"):
             e = s2["configs"][k]
             rows.append((cfgs(k), num(e["cycles_brick"]), num(e["cycles_serial"]), rnd(e["serial_over_brick"], 2) + "x",
                          num(e["lut4_cycles_brick"]), num(e["lut4_cycles_serial"])))
-        u = s2["unit_test"]["modes"]
-        out.append("**S2, bit-serial PE (weights walked MSB plane first).** Unit test: " + ", ".join(
-            f"{m} {num(v['products'])} products + {num(v['dots'])} dot products, "
-            f"{v['product_mismatches'] + v['dot_mismatches']} mismatches" for m, v in u.items())
-            + ". Area is the PE alone and not like-for-like: the serial PE has no result-drain path (Project B's "
-              "PE, inside the other figures, has a 32-bit drain mux) and would also need its per-plane controls "
-              "(neg, dbl) broadcast, so its LUT4 figure is a lower bound. Cycles are modelled (k_steps = b x K), not "
-              "simulated in an array.\n\n" + t
-            + "\n\n" + table(("b1/b2/b3", "Cycles BRICK (N8)", "Cycles serial (N8)", "Serial / BRICK",
-                              "PE LUT4 x cycles, BRICK", "PE LUT4 x cycles, serial"), rows))
+        t_lbc = table(("b1/b2/b3 (-nodsp, PE alone, no drain path (lower bound))", "Cycles BRICK (N8)",
+                       "Cycles serial (N8)", "Serial / BRICK", "PE LUT4 x cycles, BRICK",
+                       "PE LUT4 x cycles, serial"), rows)
+        wins = {k: [p for p in ("NONE", "MUX", "BRICK")
+                    if s2["configs"][k]["same_flow"][p]["lut4_cycles_over_serial"] > 1] for k in ("888", "444", "222")}
+        out.append(
+            "**S2, bit-serial PE (weights walked MSB plane first).** Unit test: " + ", ".join(
+                f"{m} {num(v['products'])} products + {num(v['dots'])} dot products, {num(v['drain_shift_tiles'])} "
+                f"shift-drain + {num(v['drain_shadow_tiles'])} shadow-drain tiles, "
+                f"{sum(x for n, x in v.items() if n.endswith('mismatches'))} mismatches" for m, v in um.items())
+            + f". The drain tiles run on a column of {u['drain_column_rows']} chained PEs, each row with its own dot "
+              "product: the rows must leave the top of the column in order, followed by zeros, through shift "
+              "(EN_DBUF = 0) and through the drain shadow while the next tile computes (EN_DBUF = 1). The PE has the "
+              "same accumulator handoff and drain interface as Project B's PE (shift / acc_in, and the EN_DBUF "
+              "shadow), and is synthesised exactly as the NONE, MUX and BRICK \"hybrid\" rows: one PE in its "
+              "registered wrapper (syn/pe_serial_wrap.v, built like syn/pe_wrap.v), the accelerator's hybrid flow "
+              f"({sp['template']}; the serial PE has no multiplier for the Booth pass to map), nextpnr seeds 1-5 "
+              f"({sp['seeds_placed']} placed). Still not counted: an array of serial PEs would also broadcast "
+              "the per-plane controls (neg, dbl), and the PE is not integrated into the accelerator, so its "
+              "cycles are modelled (k_steps = b x K), not simulated in an array. NONE has P8 only, so it runs "
+              "every configuration at 8 bits; MUX and BRICK take the same cycles (k_steps = ceil(K / pairs)).\n\n"
+            + t_area + "\n\n" + t_lc + "\n\n"
+            + "Where the serial PE has the lower PE LUT4 x cycles: " + "; ".join(
+                f"at {cfgs(k)} against {', '.join(v) if v else 'none of the others'}" for k, v in wins.items())
+            + ". Area is one PE alone, and time per inference is not compared (the PE-alone Fmax is an upper "
+              "bound for an array).\n\n"
+            + "**-nodsp, PE alone, no drain path (lower bound).** The earlier figures, kept: the serial PE as first "
+              f"committed ({lb['commit']}, rebuilt from that commit's sources with its plain synth_ecp5 -nodsp "
+              "template; it had no drain path), against NONE, MUX and BRICK built with plain -nodsp (no Booth pass; "
+              "those three do have their drain path). Not like-for-like, so the serial LUT4 is a lower bound.\n\n"
+            + t_lb + "\n\n" + t_lbc)
     s3 = d.get("stretch_s3")
     if s3:
         c = s3["configs"]

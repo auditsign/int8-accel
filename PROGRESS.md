@@ -3,7 +3,7 @@
 Source of truth for where the work stands. Decisions: `DECISIONS.md`. One section per project.
 
 **Active project:** Project 1, runtime-reconfigurable mixed-precision PE (`MIXPREC_PLAN.md`)
-**Current phase:** Project 1 complete (tag project-1-final). MP8 stretch goals S1, S2, S3 all done
+**Current phase:** Project 1 complete (tag project-1-final). MP8 stretch goals S1, S2, S3 all done. Post-tag close-out of Projects B and 1 done (see the end of the Project 1 section)
 **Next step:** none for Project 1. Push with `git push` and `git push --tags` (owner). Next project: Project 3 (APPROX_PLAN.md)
 **Open issues:** none
 
@@ -61,6 +61,12 @@ Regression before every commit from MP2 on: `make regress` (Project B unit, lint
 ### MP9: Final
 - [x] make clean && make all (Project B and Project 1 targets): all PASS; every results/*.json identical except the regenerated `summary` strings of stretch_s4/s5 (rounding, DECISIONS MP9); synthesis logs differ only in run times (restored)
 - [x] PROGRESS done, Project 1 push notes in RESULTS.md; commit `mp phase 9: final`, tag project-1-final
+
+### After the tags (owner requests; tags not moved, see the "Revisions after the project tags" list in RESULTS.md)
+- [x] 5682db0 regression record (results/mp_regress.json, results/regress_log.jsonl); 2ed92b1 four Project B text errors; 1df48c3 Project 1 write-up fixes, hybrid-flow PE area, START-clears-ERR test
+- [x] Close-out (2026-12-14, commit "close-out: fair bit-serial area, per-PE share, revision log"): Project B wording (Project A / Project 2 defined, bus words, S3 PTQ, 8-bit x 8-bit); S2 bit-serial PE with drain path (shift / acc_in, EN_DBUF shadow), drain unit test, same-flow (hybrid) synthesis, LUT4 x cycles table, lower-bound rows rebuilt from b698a6a; per-PE share note (mp_synth block); revision list (scripts/revisions.py)
+- [x] Checks before that commit: make regress PASS, identical to Project B (results/regress_log.jsonl line 4); mp-unit PASS; mp-gemm PASS on all 6 builds incl. the directed PREC 11 / STATUS.ERR test, results unchanged; mp-stretch-s2-unit PASS (drain tests); make results twice, second run no change. A follow-up commit only refreshes the revision list
+- Next: nothing for Projects B and 1. Push with `git push` and `git push --tags` (owner). Next project: Project 3 (APPROX_PLAN.md)
 
 ## Project B: INT8 systolic-array CNN accelerator (PROJECT_B_PLAN.md), complete (tag project-b-final)
 

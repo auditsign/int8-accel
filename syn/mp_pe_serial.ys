@@ -1,6 +1,0 @@
-# Lattice ECP5 synthesis of the bit-serial PE of stretch goal S2 in its registered wrapper.
-# Template for scripts/run_synth.yosys: @OPTS@ (-nodsp; the PE has no multiplier) and @OUT@; the
-# PE is read explicitly from rtl/stretch/ (@RTL@, @N_ARR@ and @CHPARAM@ are not used).
-read_verilog rtl/stretch/pe_serial.v syn/pe_serial_wrap.v
-synth_ecp5 -top pe_serial_wrap @OPTS@ -json @OUT@.json
-tee -q -o @OUT@_stat.txt stat
