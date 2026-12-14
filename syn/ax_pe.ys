@@ -1,0 +1,8 @@
+# Lattice ECP5 synthesis of one PE in its registered wrapper (APPROX_PLAN.md AX6).
+# Template: scripts/ax_synth.py (through run_synth.yosys) replaces @RTL@ (rtl/*.v, rtl/mp/*.v,
+# rtl/ax/*.v), @CHPARAM@ (-set AXM 0..8), @OPTS@ (-nodsp, the plan's flow: every multiplier in
+# LUTs; or empty: DSPs allowed, the EXACT reference) and @OUT@. @N_ARR@ is not used.
+read_verilog -Irtl @RTL@ syn/pe_wrap.v
+chparam @CHPARAM@ pe_wrap
+synth_ecp5 -top pe_wrap @OPTS@ -json @OUT@.json
+tee -q -o @OUT@_stat.txt stat

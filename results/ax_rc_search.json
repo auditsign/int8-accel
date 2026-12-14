@@ -1,0 +1,1777 @@
+{
+ "configs": 64,
+ "trained_this_run": 0,
+ "recipe": {
+  "epochs": 1,
+  "lr": 0.0001,
+  "batch": 64,
+  "seed": 0,
+  "device": "mps",
+  "start": "ml/checkpoints/mnist_fp32.pt with Project B's activation scales",
+  "tables": "DRUM_RC at each layer's k (ml/ax/cores.table('DRUM_RC', k))"
+ },
+ "layer_macs": [
+  48672,
+  139392,
+  4000
+ ],
+ "pe_lut4_nodsp": {
+  "8": 374,
+  "5": 323,
+  "4": 284,
+  "3": 248
+ },
+ "pe_for_k": {
+  "8": "EXACT",
+  "5": "DRUM5",
+  "4": "DRUM4",
+  "3": "DRUM3"
+ },
+ "cost_proxy": "sum over layers of MACs x -nodsp PE LUT4 at that layer's k (results/ax_synth.json)",
+ "front_on": "validation accuracy (5,000 held-out training images); test accuracy only reported",
+ "front": [
+  "333",
+  "334",
+  "335",
+  "435",
+  "438",
+  "538"
+ ],
+ "rtl_points": [
+  "333",
+  "334",
+  "335"
+ ],
+ "rtl_rule": "front configurations within 0.5 points of 888's validation accuracy, lowest cost first (888 excluded); then other configurations within 0.5 points, lowest cost first; then the most accurate remaining",
+ "entries": {
+  "888": {
+   "key": "888",
+   "ks": [
+    8,
+    8,
+    8
+   ],
+   "axks": [
+    0,
+    0,
+    0
+   ],
+   "val_acc": 99.16,
+   "test_acc": 98.59,
+   "epochs": 1,
+   "log": [
+    {
+     "epoch": 1,
+     "lr": 0.0001,
+     "train_loss": 0.03578174169036475
+    }
+   ],
+   "export": "build/ax/rc/888.npz",
+   "cost_proxy": 71831936,
+   "on_front": false,
+   "cost_vs_exact": 1.0
+  },
+  "885": {
+   "key": "885",
+   "ks": [
+    8,
+    8,
+    5
+   ],
+   "axks": [
+    0,
+    0,
+    1
+   ],
+   "val_acc": 99.16,
+   "test_acc": 98.56,
+   "epochs": 1,
+   "log": [
+    {
+     "epoch": 1,
+     "lr": 0.0001,
+     "train_loss": 0.035864847956801005
+    }
+   ],
+   "export": "build/ax/rc/885.npz",
+   "cost_proxy": 71627936,
+   "on_front": false,
+   "cost_vs_exact": 0.9971600375632365
+  },
+  "884": {
+   "key": "884",
+   "ks": [
+    8,
+    8,
+    4
+   ],
+   "axks": [
+    0,
+    0,
+    2
+   ],
+   "val_acc": 99.14,
+   "test_acc": 98.50999999999999,
+   "epochs": 1,
+   "log": [
+    {
+     "epoch": 1,
+     "lr": 0.0001,
+     "train_loss": 0.036440932978825134
+    }
+   ],
+   "export": "build/ax/rc/884.npz",
+   "cost_proxy": 71471936,
+   "on_front": false,
+   "cost_vs_exact": 0.9949883015821821
+  },
+  "883": {
+   "key": "883",
+   "ks": [
+    8,
+    8,
+    3
+   ],
+   "axks": [
+    0,
+    0,
+    3
+   ],
+   "val_acc": 99.03999999999999,
+   "test_acc": 98.42999999999999,
+   "epochs": 1,
+   "log": [
+    {
+     "epoch": 1,
+     "lr": 0.0001,
+     "train_loss": 0.03873201591419903
+    }
+   ],
+   "export": "build/ax/rc/883.npz",
+   "cost_proxy": 71327936,
+   "on_front": false,
+   "cost_vs_exact": 0.9929836222150549
+  },
+  "858": {
+   "key": "858",
+   "ks": [
+    8,
+    5,
+    8
+   ],
+   "axks": [
+    0,
+    1,
+    0
+   ],
+   "val_acc": 99.2,
+   "test_acc": 98.58,
+   "epochs": 1,
+   "log": [
+    {
+     "epoch": 1,
+     "lr": 0.0001,
+     "train_loss": 0.035988672124255786
+    }
+   ],
+   "export": "build/ax/rc/858.npz",
+   "cost_proxy": 64722944,
+   "on_front": false,
+   "cost_vs_exact": 0.9010329890036655
+  },
+  "855": {
+   "key": "855",
+   "ks": [
+    8,
+    5,
+    5
+   ],
+   "axks": [
+    0,
+    1,
+    1
+   ],
+   "val_acc": 99.14,
+   "test_acc": 98.58,
+   "epochs": 1,
+   "log": [
+    {
+     "epoch": 1,
+     "lr": 0.0001,
+     "train_loss": 0.036032686333900145
+    }
+   ],
+   "export": "build/ax/rc/855.npz",
+   "cost_proxy": 64518944,
+   "on_front": false,
+   "cost_vs_exact": 0.8981930265669019
+  },
+  "854": {
+   "key": "854",
+   "ks": [
+    8,
+    5,
+    4
+   ],
+   "axks": [
+    0,
+    1,
+    2
+   ],
+   "val_acc": 99.14,
+   "test_acc": 98.5,
+   "epochs": 1,
+   "log": [
+    {
+     "epoch": 1,
+     "lr": 0.0001,
+     "train_loss": 0.03669838351905346
+    }
+   ],
+   "export": "build/ax/rc/854.npz",
+   "cost_proxy": 64362944,
+   "on_front": false,
+   "cost_vs_exact": 0.8960212905858475
+  },
+  "853": {
+   "key": "853",
+   "ks": [
+    8,
+    5,
+    3
+   ],
+   "axks": [
+    0,
+    1,
+    3
+   ],
+   "val_acc": 99.08,
+   "test_acc": 98.45,
+   "epochs": 1,
+   "log": [
+    {
+     "epoch": 1,
+     "lr": 0.0001,
+     "train_loss": 0.03894367249824784
+    }
+   ],
+   "export": "build/ax/rc/853.npz",
+   "cost_proxy": 64218944,
+   "on_front": false,
+   "cost_vs_exact": 0.8940166112187203
+  },
+  "848": {
+   "key": "848",
+   "ks": [
+    8,
+    4,
+    8
+   ],
+   "axks": [
+    0,
+    2,
+    0
+   ],
+   "val_acc": 99.18,
+   "test_acc": 98.56,
+   "epochs": 1,
+   "log": [
+    {
+     "epoch": 1,
+     "lr": 0.0001,
+     "train_loss": 0.03649068027531559
+    }
+   ],
+   "export": "build/ax/rc/848.npz",
+   "cost_proxy": 59286656,
+   "on_front": false,
+   "cost_vs_exact": 0.8253523335358802
+  },
+  "845": {
+   "key": "845",
+   "ks": [
+    8,
+    4,
+    5
+   ],
+   "axks": [
+    0,
+    2,
+    1
+   ],
+   "val_acc": 99.18,
+   "test_acc": 98.58,
+   "epochs": 1,
+   "log": [
+    {
+     "epoch": 1,
+     "lr": 0.0001,
+     "train_loss": 0.03658148396597667
+    }
+   ],
+   "export": "build/ax/rc/845.npz",
+   "cost_proxy": 59082656,
+   "on_front": false,
+   "cost_vs_exact": 0.8225123710991167
+  },
+  "844": {
+   "key": "844",
+   "ks": [
+    8,
+    4,
+    4
+   ],
+   "axks": [
+    0,
+    2,
+    2
+   ],
+   "val_acc": 99.2,
+   "test_acc": 98.45,
+   "epochs": 1,
+   "log": [
+    {
+     "epoch": 1,
+     "lr": 0.0001,
+     "train_loss": 0.03716154545816508
+    }
+   ],
+   "export": "build/ax/rc/844.npz",
+   "cost_proxy": 58926656,
+   "on_front": false,
+   "cost_vs_exact": 0.8203406351180622
+  },
+  "843": {
+   "key": "843",
+   "ks": [
+    8,
+    4,
+    3
+   ],
+   "axks": [
+    0,
+    2,
+    3
+   ],
+   "val_acc": 99.14,
+   "test_acc": 98.34,
+   "epochs": 1,
+   "log": [
+    {
+     "epoch": 1,
+     "lr": 0.0001,
+     "train_loss": 0.03951571688103405
+    }
+   ],
+   "export": "build/ax/rc/843.npz",
+   "cost_proxy": 58782656,
+   "on_front": false,
+   "cost_vs_exact": 0.8183359557509351
+  },
+  "838": {
+   "key": "838",
+   "ks": [
+    8,
+    3,
+    8
+   ],
+   "axks": [
+    0,
+    3,
+    0
+   ],
+   "val_acc": 99.18,
+   "test_acc": 98.46000000000001,
+   "epochs": 1,
+   "log": [
+    {
+     "epoch": 1,
+     "lr": 0.0001,
+     "train_loss": 0.03826654274124991
+    }
+   ],
+   "export": "build/ax/rc/838.npz",
+   "cost_proxy": 54268544,
+   "on_front": false,
+   "cost_vs_exact": 0.7554932669502322
+  },
+  "835": {
+   "key": "835",
+   "ks": [
+    8,
+    3,
+    5
+   ],
+   "axks": [
+    0,
+    3,
+    1
+   ],
+   "val_acc": 99.16,
+   "test_acc": 98.45,
+   "epochs": 1,
+   "log": [
+    {
+     "epoch": 1,
+     "lr": 0.0001,
+     "train_loss": 0.03831635633409023
+    }
+   ],
+   "export": "build/ax/rc/835.npz",
+   "cost_proxy": 54064544,
+   "on_front": false,
+   "cost_vs_exact": 0.7526533045134688
+  },
+  "834": {
+   "key": "834",
+   "ks": [
+    8,
+    3,
+    4
+   ],
+   "axks": [
+    0,
+    3,
+    2
+   ],
+   "val_acc": 99.03999999999999,
+   "test_acc": 98.37,
+   "epochs": 1,
+   "log": [
+    {
+     "epoch": 1,
+     "lr": 0.0001,
+     "train_loss": 0.038920699694752696
+    }
+   ],
+   "export": "build/ax/rc/834.npz",
+   "cost_proxy": 53908544,
+   "on_front": false,
+   "cost_vs_exact": 0.7504815685324143
+  },
+  "833": {
+   "key": "833",
+   "ks": [
+    8,
+    3,
+    3
+   ],
+   "axks": [
+    0,
+    3,
+    3
+   ],
+   "val_acc": 98.78,
+   "test_acc": 98.22999999999999,
+   "epochs": 1,
+   "log": [
+    {
+     "epoch": 1,
+     "lr": 0.0001,
+     "train_loss": 0.042038149876350704
+    }
+   ],
+   "export": "build/ax/rc/833.npz",
+   "cost_proxy": 53764544,
+   "on_front": false,
+   "cost_vs_exact": 0.7484768891652871
+  },
+  "588": {
+   "key": "588",
+   "ks": [
+    5,
+    8,
+    8
+   ],
+   "axks": [
+    1,
+    0,
+    0
+   ],
+   "val_acc": 99.18,
+   "test_acc": 98.57000000000001,
+   "epochs": 1,
+   "log": [
+    {
+     "epoch": 1,
+     "lr": 0.0001,
+     "train_loss": 0.03589261463846673
+    }
+   ],
+   "export": "build/ax/rc/588.npz",
+   "cost_proxy": 69349664,
+   "on_front": false,
+   "cost_vs_exact": 0.9654433370694617
+  },
+  "585": {
+   "key": "585",
+   "ks": [
+    5,
+    8,
+    5
+   ],
+   "axks": [
+    1,
+    0,
+    1
+   ],
+   "val_acc": 99.2,
+   "test_acc": 98.57000000000001,
+   "epochs": 1,
+   "log": [
+    {
+     "epoch": 1,
+     "lr": 0.0001,
+     "train_loss": 0.03595657234476371
+    }
+   ],
+   "export": "build/ax/rc/585.npz",
+   "cost_proxy": 69145664,
+   "on_front": false,
+   "cost_vs_exact": 0.9626033746326982
+  },
+  "584": {
+   "key": "584",
+   "ks": [
+    5,
+    8,
+    4
+   ],
+   "axks": [
+    1,
+    0,
+    2
+   ],
+   "val_acc": 99.16,
+   "test_acc": 98.5,
+   "epochs": 1,
+   "log": [
+    {
+     "epoch": 1,
+     "lr": 0.0001,
+     "train_loss": 0.03658422172821381
+    }
+   ],
+   "export": "build/ax/rc/584.npz",
+   "cost_proxy": 68989664,
+   "on_front": false,
+   "cost_vs_exact": 0.9604316386516437
+  },
+  "583": {
+   "key": "583",
+   "ks": [
+    5,
+    8,
+    3
+   ],
+   "axks": [
+    1,
+    0,
+    3
+   ],
+   "val_acc": 99.16,
+   "test_acc": 98.41,
+   "epochs": 1,
+   "log": [
+    {
+     "epoch": 1,
+     "lr": 0.0001,
+     "train_loss": 0.039060924375836144
+    }
+   ],
+   "export": "build/ax/rc/583.npz",
+   "cost_proxy": 68845664,
+   "on_front": false,
+   "cost_vs_exact": 0.9584269592845166
+  },
+  "558": {
+   "key": "558",
+   "ks": [
+    5,
+    5,
+    8
+   ],
+   "axks": [
+    1,
+    1,
+    0
+   ],
+   "val_acc": 99.18,
+   "test_acc": 98.57000000000001,
+   "epochs": 1,
+   "log": [
+    {
+     "epoch": 1,
+     "lr": 0.0001,
+     "train_loss": 0.03594251444624229
+    }
+   ],
+   "export": "build/ax/rc/558.npz",
+   "cost_proxy": 62240672,
+   "on_front": false,
+   "cost_vs_exact": 0.8664763260731272
+  },
+  "555": {
+   "key": "555",
+   "ks": [
+    5,
+    5,
+    5
+   ],
+   "axks": [
+    1,
+    1,
+    1
+   ],
+   "val_acc": 99.18,
+   "test_acc": 98.52,
+   "epochs": 1,
+   "log": [
+    {
+     "epoch": 1,
+     "lr": 0.0001,
+     "train_loss": 0.035987335279651665
+    }
+   ],
+   "export": "build/ax/rc/555.npz",
+   "cost_proxy": 62036672,
+   "on_front": false,
+   "cost_vs_exact": 0.8636363636363636
+  },
+  "554": {
+   "key": "554",
+   "ks": [
+    5,
+    5,
+    4
+   ],
+   "axks": [
+    1,
+    1,
+    2
+   ],
+   "val_acc": 99.14,
+   "test_acc": 98.48,
+   "epochs": 1,
+   "log": [
+    {
+     "epoch": 1,
+     "lr": 0.0001,
+     "train_loss": 0.036631688430160285
+    }
+   ],
+   "export": "build/ax/rc/554.npz",
+   "cost_proxy": 61880672,
+   "on_front": false,
+   "cost_vs_exact": 0.8614646276553092
+  },
+  "553": {
+   "key": "553",
+   "ks": [
+    5,
+    5,
+    3
+   ],
+   "axks": [
+    1,
+    1,
+    3
+   ],
+   "val_acc": 99.06,
+   "test_acc": 98.42999999999999,
+   "epochs": 1,
+   "log": [
+    {
+     "epoch": 1,
+     "lr": 0.0001,
+     "train_loss": 0.03915951860208403
+    }
+   ],
+   "export": "build/ax/rc/553.npz",
+   "cost_proxy": 61736672,
+   "on_front": false,
+   "cost_vs_exact": 0.8594599482881821
+  },
+  "548": {
+   "key": "548",
+   "ks": [
+    5,
+    4,
+    8
+   ],
+   "axks": [
+    1,
+    2,
+    0
+   ],
+   "val_acc": 99.16,
+   "test_acc": 98.56,
+   "epochs": 1,
+   "log": [
+    {
+     "epoch": 1,
+     "lr": 0.0001,
+     "train_loss": 0.036588898731768134
+    }
+   ],
+   "export": "build/ax/rc/548.npz",
+   "cost_proxy": 56804384,
+   "on_front": false,
+   "cost_vs_exact": 0.7907956706053418
+  },
+  "545": {
+   "key": "545",
+   "ks": [
+    5,
+    4,
+    5
+   ],
+   "axks": [
+    1,
+    2,
+    1
+   ],
+   "val_acc": 99.18,
+   "test_acc": 98.53,
+   "epochs": 1,
+   "log": [
+    {
+     "epoch": 1,
+     "lr": 0.0001,
+     "train_loss": 0.03668802266906608
+    }
+   ],
+   "export": "build/ax/rc/545.npz",
+   "cost_proxy": 56600384,
+   "on_front": false,
+   "cost_vs_exact": 0.7879557081685784
+  },
+  "544": {
+   "key": "544",
+   "ks": [
+    5,
+    4,
+    4
+   ],
+   "axks": [
+    1,
+    2,
+    2
+   ],
+   "val_acc": 99.1,
+   "test_acc": 98.49,
+   "epochs": 1,
+   "log": [
+    {
+     "epoch": 1,
+     "lr": 0.0001,
+     "train_loss": 0.03716286110031334
+    }
+   ],
+   "export": "build/ax/rc/544.npz",
+   "cost_proxy": 56444384,
+   "on_front": false,
+   "cost_vs_exact": 0.7857839721875239
+  },
+  "543": {
+   "key": "543",
+   "ks": [
+    5,
+    4,
+    3
+   ],
+   "axks": [
+    1,
+    2,
+    3
+   ],
+   "val_acc": 99.02,
+   "test_acc": 98.34,
+   "epochs": 1,
+   "log": [
+    {
+     "epoch": 1,
+     "lr": 0.0001,
+     "train_loss": 0.03991421425857327
+    }
+   ],
+   "export": "build/ax/rc/543.npz",
+   "cost_proxy": 56300384,
+   "on_front": false,
+   "cost_vs_exact": 0.7837792928203967
+  },
+  "538": {
+   "key": "538",
+   "ks": [
+    5,
+    3,
+    8
+   ],
+   "axks": [
+    1,
+    3,
+    0
+   ],
+   "val_acc": 99.22,
+   "test_acc": 98.52,
+   "epochs": 1,
+   "log": [
+    {
+     "epoch": 1,
+     "lr": 0.0001,
+     "train_loss": 0.038270236101069235
+    }
+   ],
+   "export": "build/ax/rc/538.npz",
+   "cost_proxy": 51786272,
+   "on_front": true,
+   "cost_vs_exact": 0.720936604019694
+  },
+  "535": {
+   "key": "535",
+   "ks": [
+    5,
+    3,
+    5
+   ],
+   "axks": [
+    1,
+    3,
+    1
+   ],
+   "val_acc": 99.16,
+   "test_acc": 98.4,
+   "epochs": 1,
+   "log": [
+    {
+     "epoch": 1,
+     "lr": 0.0001,
+     "train_loss": 0.038291271755708886
+    }
+   ],
+   "export": "build/ax/rc/535.npz",
+   "cost_proxy": 51582272,
+   "on_front": false,
+   "cost_vs_exact": 0.7180966415829305
+  },
+  "534": {
+   "key": "534",
+   "ks": [
+    5,
+    3,
+    4
+   ],
+   "axks": [
+    1,
+    3,
+    2
+   ],
+   "val_acc": 99.1,
+   "test_acc": 98.42,
+   "epochs": 1,
+   "log": [
+    {
+     "epoch": 1,
+     "lr": 0.0001,
+     "train_loss": 0.03901957930394195
+    }
+   ],
+   "export": "build/ax/rc/534.npz",
+   "cost_proxy": 51426272,
+   "on_front": false,
+   "cost_vs_exact": 0.715924905601876
+  },
+  "533": {
+   "key": "533",
+   "ks": [
+    5,
+    3,
+    3
+   ],
+   "axks": [
+    1,
+    3,
+    3
+   ],
+   "val_acc": 98.98,
+   "test_acc": 98.33,
+   "epochs": 1,
+   "log": [
+    {
+     "epoch": 1,
+     "lr": 0.0001,
+     "train_loss": 0.04197725943103433
+    }
+   ],
+   "export": "build/ax/rc/533.npz",
+   "cost_proxy": 51282272,
+   "on_front": false,
+   "cost_vs_exact": 0.7139202262347488
+  },
+  "488": {
+   "key": "488",
+   "ks": [
+    4,
+    8,
+    8
+   ],
+   "axks": [
+    2,
+    0,
+    0
+   ],
+   "val_acc": 99.16,
+   "test_acc": 98.52,
+   "epochs": 1,
+   "log": [
+    {
+     "epoch": 1,
+     "lr": 0.0001,
+     "train_loss": 0.036518581266836686
+    }
+   ],
+   "export": "build/ax/rc/488.npz",
+   "cost_proxy": 67451456,
+   "on_front": false,
+   "cost_vs_exact": 0.9390176536519912
+  },
+  "485": {
+   "key": "485",
+   "ks": [
+    4,
+    8,
+    5
+   ],
+   "axks": [
+    2,
+    0,
+    1
+   ],
+   "val_acc": 99.18,
+   "test_acc": 98.54,
+   "epochs": 1,
+   "log": [
+    {
+     "epoch": 1,
+     "lr": 0.0001,
+     "train_loss": 0.03640201770934191
+    }
+   ],
+   "export": "build/ax/rc/485.npz",
+   "cost_proxy": 67247456,
+   "on_front": false,
+   "cost_vs_exact": 0.9361776912152278
+  },
+  "484": {
+   "key": "484",
+   "ks": [
+    4,
+    8,
+    4
+   ],
+   "axks": [
+    2,
+    0,
+    2
+   ],
+   "val_acc": 99.11999999999999,
+   "test_acc": 98.55000000000001,
+   "epochs": 1,
+   "log": [
+    {
+     "epoch": 1,
+     "lr": 0.0001,
+     "train_loss": 0.037010685185884885
+    }
+   ],
+   "export": "build/ax/rc/484.npz",
+   "cost_proxy": 67091456,
+   "on_front": false,
+   "cost_vs_exact": 0.9340059552341733
+  },
+  "483": {
+   "key": "483",
+   "ks": [
+    4,
+    8,
+    3
+   ],
+   "axks": [
+    2,
+    0,
+    3
+   ],
+   "val_acc": 98.98,
+   "test_acc": 98.46000000000001,
+   "epochs": 1,
+   "log": [
+    {
+     "epoch": 1,
+     "lr": 0.0001,
+     "train_loss": 0.03942711808058349
+    }
+   ],
+   "export": "build/ax/rc/483.npz",
+   "cost_proxy": 66947456,
+   "on_front": false,
+   "cost_vs_exact": 0.9320012758670461
+  },
+  "458": {
+   "key": "458",
+   "ks": [
+    4,
+    5,
+    8
+   ],
+   "axks": [
+    2,
+    1,
+    0
+   ],
+   "val_acc": 99.16,
+   "test_acc": 98.59,
+   "epochs": 1,
+   "log": [
+    {
+     "epoch": 1,
+     "lr": 0.0001,
+     "train_loss": 0.03643692503178662
+    }
+   ],
+   "export": "build/ax/rc/458.npz",
+   "cost_proxy": 60342464,
+   "on_front": false,
+   "cost_vs_exact": 0.8400506426556567
+  },
+  "455": {
+   "key": "455",
+   "ks": [
+    4,
+    5,
+    5
+   ],
+   "axks": [
+    2,
+    1,
+    1
+   ],
+   "val_acc": 99.18,
+   "test_acc": 98.56,
+   "epochs": 1,
+   "log": [
+    {
+     "epoch": 1,
+     "lr": 0.0001,
+     "train_loss": 0.03633383893092925
+    }
+   ],
+   "export": "build/ax/rc/455.npz",
+   "cost_proxy": 60138464,
+   "on_front": false,
+   "cost_vs_exact": 0.8372106802188932
+  },
+  "454": {
+   "key": "454",
+   "ks": [
+    4,
+    5,
+    4
+   ],
+   "axks": [
+    2,
+    1,
+    2
+   ],
+   "val_acc": 99.16,
+   "test_acc": 98.53,
+   "epochs": 1,
+   "log": [
+    {
+     "epoch": 1,
+     "lr": 0.0001,
+     "train_loss": 0.03697966860959476
+    }
+   ],
+   "export": "build/ax/rc/454.npz",
+   "cost_proxy": 59982464,
+   "on_front": false,
+   "cost_vs_exact": 0.8350389442378388
+  },
+  "453": {
+   "key": "453",
+   "ks": [
+    4,
+    5,
+    3
+   ],
+   "axks": [
+    2,
+    1,
+    3
+   ],
+   "val_acc": 99.06,
+   "test_acc": 98.49,
+   "epochs": 1,
+   "log": [
+    {
+     "epoch": 1,
+     "lr": 0.0001,
+     "train_loss": 0.03965817313519391
+    }
+   ],
+   "export": "build/ax/rc/453.npz",
+   "cost_proxy": 59838464,
+   "on_front": false,
+   "cost_vs_exact": 0.8330342648707115
+  },
+  "448": {
+   "key": "448",
+   "ks": [
+    4,
+    4,
+    8
+   ],
+   "axks": [
+    2,
+    2,
+    0
+   ],
+   "val_acc": 99.18,
+   "test_acc": 98.57000000000001,
+   "epochs": 1,
+   "log": [
+    {
+     "epoch": 1,
+     "lr": 0.0001,
+     "train_loss": 0.03670692944174463
+    }
+   ],
+   "export": "build/ax/rc/448.npz",
+   "cost_proxy": 54906176,
+   "on_front": false,
+   "cost_vs_exact": 0.7643699871878714
+  },
+  "445": {
+   "key": "445",
+   "ks": [
+    4,
+    4,
+    5
+   ],
+   "axks": [
+    2,
+    2,
+    1
+   ],
+   "val_acc": 99.11999999999999,
+   "test_acc": 98.57000000000001,
+   "epochs": 1,
+   "log": [
+    {
+     "epoch": 1,
+     "lr": 0.0001,
+     "train_loss": 0.036690096788853405
+    }
+   ],
+   "export": "build/ax/rc/445.npz",
+   "cost_proxy": 54702176,
+   "on_front": false,
+   "cost_vs_exact": 0.7615300247511079
+  },
+  "444": {
+   "key": "444",
+   "ks": [
+    4,
+    4,
+    4
+   ],
+   "axks": [
+    2,
+    2,
+    2
+   ],
+   "val_acc": 99.22,
+   "test_acc": 98.59,
+   "epochs": 1,
+   "log": [
+    {
+     "epoch": 1,
+     "lr": 0.0001,
+     "train_loss": 0.03728118245127526
+    }
+   ],
+   "export": "build/ax/rc/444.npz",
+   "cost_proxy": 54546176,
+   "on_front": false,
+   "cost_vs_exact": 0.7593582887700535
+  },
+  "443": {
+   "key": "443",
+   "ks": [
+    4,
+    4,
+    3
+   ],
+   "axks": [
+    2,
+    2,
+    3
+   ],
+   "val_acc": 99.06,
+   "test_acc": 98.42999999999999,
+   "epochs": 1,
+   "log": [
+    {
+     "epoch": 1,
+     "lr": 0.0001,
+     "train_loss": 0.0398441902894188
+    }
+   ],
+   "export": "build/ax/rc/443.npz",
+   "cost_proxy": 54402176,
+   "on_front": false,
+   "cost_vs_exact": 0.7573536094029263
+  },
+  "438": {
+   "key": "438",
+   "ks": [
+    4,
+    3,
+    8
+   ],
+   "axks": [
+    2,
+    3,
+    0
+   ],
+   "val_acc": 99.16,
+   "test_acc": 98.52,
+   "epochs": 1,
+   "log": [
+    {
+     "epoch": 1,
+     "lr": 0.0001,
+     "train_loss": 0.0387255372044715
+    }
+   ],
+   "export": "build/ax/rc/438.npz",
+   "cost_proxy": 49888064,
+   "on_front": true,
+   "cost_vs_exact": 0.6945109206022235
+  },
+  "435": {
+   "key": "435",
+   "ks": [
+    4,
+    3,
+    5
+   ],
+   "axks": [
+    2,
+    3,
+    1
+   ],
+   "val_acc": 99.11999999999999,
+   "test_acc": 98.5,
+   "epochs": 1,
+   "log": [
+    {
+     "epoch": 1,
+     "lr": 0.0001,
+     "train_loss": 0.038762984303723685
+    }
+   ],
+   "export": "build/ax/rc/435.npz",
+   "cost_proxy": 49684064,
+   "on_front": true,
+   "cost_vs_exact": 0.69167095816546
+  },
+  "434": {
+   "key": "434",
+   "ks": [
+    4,
+    3,
+    4
+   ],
+   "axks": [
+    2,
+    3,
+    2
+   ],
+   "val_acc": 99.02,
+   "test_acc": 98.48,
+   "epochs": 1,
+   "log": [
+    {
+     "epoch": 1,
+     "lr": 0.0001,
+     "train_loss": 0.03928800596933473
+    }
+   ],
+   "export": "build/ax/rc/434.npz",
+   "cost_proxy": 49528064,
+   "on_front": false,
+   "cost_vs_exact": 0.6894992221844055
+  },
+  "433": {
+   "key": "433",
+   "ks": [
+    4,
+    3,
+    3
+   ],
+   "axks": [
+    2,
+    3,
+    3
+   ],
+   "val_acc": 98.92,
+   "test_acc": 98.32,
+   "epochs": 1,
+   "log": [
+    {
+     "epoch": 1,
+     "lr": 0.0001,
+     "train_loss": 0.042330777817016295
+    }
+   ],
+   "export": "build/ax/rc/433.npz",
+   "cost_proxy": 49384064,
+   "on_front": false,
+   "cost_vs_exact": 0.6874945428172784
+  },
+  "388": {
+   "key": "388",
+   "ks": [
+    3,
+    8,
+    8
+   ],
+   "axks": [
+    3,
+    0,
+    0
+   ],
+   "val_acc": 99.14,
+   "test_acc": 98.52,
+   "epochs": 1,
+   "log": [
+    {
+     "epoch": 1,
+     "lr": 0.0001,
+     "train_loss": 0.038322926459935576
+    }
+   ],
+   "export": "build/ax/rc/388.npz",
+   "cost_proxy": 65699264,
+   "on_front": false,
+   "cost_vs_exact": 0.9146247151127878
+  },
+  "385": {
+   "key": "385",
+   "ks": [
+    3,
+    8,
+    5
+   ],
+   "axks": [
+    3,
+    0,
+    1
+   ],
+   "val_acc": 99.14,
+   "test_acc": 98.52,
+   "epochs": 1,
+   "log": [
+    {
+     "epoch": 1,
+     "lr": 0.0001,
+     "train_loss": 0.0382403856920925
+    }
+   ],
+   "export": "build/ax/rc/385.npz",
+   "cost_proxy": 65495264,
+   "on_front": false,
+   "cost_vs_exact": 0.9117847526760242
+  },
+  "384": {
+   "key": "384",
+   "ks": [
+    3,
+    8,
+    4
+   ],
+   "axks": [
+    3,
+    0,
+    2
+   ],
+   "val_acc": 99.14,
+   "test_acc": 98.5,
+   "epochs": 1,
+   "log": [
+    {
+     "epoch": 1,
+     "lr": 0.0001,
+     "train_loss": 0.038726814424449744
+    }
+   ],
+   "export": "build/ax/rc/384.npz",
+   "cost_proxy": 65339264,
+   "on_front": false,
+   "cost_vs_exact": 0.9096130166949697
+  },
+  "383": {
+   "key": "383",
+   "ks": [
+    3,
+    8,
+    3
+   ],
+   "axks": [
+    3,
+    0,
+    3
+   ],
+   "val_acc": 99.0,
+   "test_acc": 98.47,
+   "epochs": 1,
+   "log": [
+    {
+     "epoch": 1,
+     "lr": 0.0001,
+     "train_loss": 0.0409757299142805
+    }
+   ],
+   "export": "build/ax/rc/383.npz",
+   "cost_proxy": 65195264,
+   "on_front": false,
+   "cost_vs_exact": 0.9076083373278426
+  },
+  "358": {
+   "key": "358",
+   "ks": [
+    3,
+    5,
+    8
+   ],
+   "axks": [
+    3,
+    1,
+    0
+   ],
+   "val_acc": 99.1,
+   "test_acc": 98.49,
+   "epochs": 1,
+   "log": [
+    {
+     "epoch": 1,
+     "lr": 0.0001,
+     "train_loss": 0.03837463174895807
+    }
+   ],
+   "export": "build/ax/rc/358.npz",
+   "cost_proxy": 58590272,
+   "on_front": false,
+   "cost_vs_exact": 0.8156577041164531
+  },
+  "355": {
+   "key": "355",
+   "ks": [
+    3,
+    5,
+    5
+   ],
+   "axks": [
+    3,
+    1,
+    1
+   ],
+   "val_acc": 99.1,
+   "test_acc": 98.48,
+   "epochs": 1,
+   "log": [
+    {
+     "epoch": 1,
+     "lr": 0.0001,
+     "train_loss": 0.03837787154587832
+    }
+   ],
+   "export": "build/ax/rc/355.npz",
+   "cost_proxy": 58386272,
+   "on_front": false,
+   "cost_vs_exact": 0.8128177416796897
+  },
+  "354": {
+   "key": "354",
+   "ks": [
+    3,
+    5,
+    4
+   ],
+   "axks": [
+    3,
+    1,
+    2
+   ],
+   "val_acc": 99.11999999999999,
+   "test_acc": 98.52,
+   "epochs": 1,
+   "log": [
+    {
+     "epoch": 1,
+     "lr": 0.0001,
+     "train_loss": 0.038922446131299845
+    }
+   ],
+   "export": "build/ax/rc/354.npz",
+   "cost_proxy": 58230272,
+   "on_front": false,
+   "cost_vs_exact": 0.8106460056986352
+  },
+  "353": {
+   "key": "353",
+   "ks": [
+    3,
+    5,
+    3
+   ],
+   "axks": [
+    3,
+    1,
+    3
+   ],
+   "val_acc": 99.03999999999999,
+   "test_acc": 98.48,
+   "epochs": 1,
+   "log": [
+    {
+     "epoch": 1,
+     "lr": 0.0001,
+     "train_loss": 0.041222176532447335
+    }
+   ],
+   "export": "build/ax/rc/353.npz",
+   "cost_proxy": 58086272,
+   "on_front": false,
+   "cost_vs_exact": 0.808641326331508
+  },
+  "348": {
+   "key": "348",
+   "ks": [
+    3,
+    4,
+    8
+   ],
+   "axks": [
+    3,
+    2,
+    0
+   ],
+   "val_acc": 99.08,
+   "test_acc": 98.44000000000001,
+   "epochs": 1,
+   "log": [
+    {
+     "epoch": 1,
+     "lr": 0.0001,
+     "train_loss": 0.03862288871258497
+    }
+   ],
+   "export": "build/ax/rc/348.npz",
+   "cost_proxy": 53153984,
+   "on_front": false,
+   "cost_vs_exact": 0.7399770486486679
+  },
+  "345": {
+   "key": "345",
+   "ks": [
+    3,
+    4,
+    5
+   ],
+   "axks": [
+    3,
+    2,
+    1
+   ],
+   "val_acc": 99.03999999999999,
+   "test_acc": 98.46000000000001,
+   "epochs": 1,
+   "log": [
+    {
+     "epoch": 1,
+     "lr": 0.0001,
+     "train_loss": 0.038681062701209024
+    }
+   ],
+   "export": "build/ax/rc/345.npz",
+   "cost_proxy": 52949984,
+   "on_front": false,
+   "cost_vs_exact": 0.7371370862119044
+  },
+  "344": {
+   "key": "344",
+   "ks": [
+    3,
+    4,
+    4
+   ],
+   "axks": [
+    3,
+    2,
+    2
+   ],
+   "val_acc": 99.1,
+   "test_acc": 98.54,
+   "epochs": 1,
+   "log": [
+    {
+     "epoch": 1,
+     "lr": 0.0001,
+     "train_loss": 0.03941055695563555
+    }
+   ],
+   "export": "build/ax/rc/344.npz",
+   "cost_proxy": 52793984,
+   "on_front": false,
+   "cost_vs_exact": 0.73496535023085
+  },
+  "343": {
+   "key": "343",
+   "ks": [
+    3,
+    4,
+    3
+   ],
+   "axks": [
+    3,
+    2,
+    3
+   ],
+   "val_acc": 99.03999999999999,
+   "test_acc": 98.36,
+   "epochs": 1,
+   "log": [
+    {
+     "epoch": 1,
+     "lr": 0.0001,
+     "train_loss": 0.04224563519074158
+    }
+   ],
+   "export": "build/ax/rc/343.npz",
+   "cost_proxy": 52649984,
+   "on_front": false,
+   "cost_vs_exact": 0.7329606708637227
+  },
+  "338": {
+   "key": "338",
+   "ks": [
+    3,
+    3,
+    8
+   ],
+   "axks": [
+    3,
+    3,
+    0
+   ],
+   "val_acc": 99.03999999999999,
+   "test_acc": 98.50999999999999,
+   "epochs": 1,
+   "log": [
+    {
+     "epoch": 1,
+     "lr": 0.0001,
+     "train_loss": 0.03969469819678502
+    }
+   ],
+   "export": "build/ax/rc/338.npz",
+   "cost_proxy": 48135872,
+   "on_front": false,
+   "cost_vs_exact": 0.67011798206302
+  },
+  "335": {
+   "key": "335",
+   "ks": [
+    3,
+    3,
+    5
+   ],
+   "axks": [
+    3,
+    3,
+    1
+   ],
+   "val_acc": 99.03999999999999,
+   "test_acc": 98.54,
+   "epochs": 1,
+   "log": [
+    {
+     "epoch": 1,
+     "lr": 0.0001,
+     "train_loss": 0.039604002871296624
+    }
+   ],
+   "export": "build/ax/rc/335.npz",
+   "cost_proxy": 47931872,
+   "on_front": true,
+   "cost_vs_exact": 0.6672780196262564
+  },
+  "334": {
+   "key": "334",
+   "ks": [
+    3,
+    3,
+    4
+   ],
+   "axks": [
+    3,
+    3,
+    2
+   ],
+   "val_acc": 98.94,
+   "test_acc": 98.52,
+   "epochs": 1,
+   "log": [
+    {
+     "epoch": 1,
+     "lr": 0.0001,
+     "train_loss": 0.04005419372089884
+    }
+   ],
+   "export": "build/ax/rc/334.npz",
+   "cost_proxy": 47775872,
+   "on_front": true,
+   "cost_vs_exact": 0.6651062836452021
+  },
+  "333": {
+   "key": "333",
+   "ks": [
+    3,
+    3,
+    3
+   ],
+   "axks": [
+    3,
+    3,
+    3
+   ],
+   "val_acc": 98.83999999999999,
+   "test_acc": 98.28,
+   "epochs": 1,
+   "log": [
+    {
+     "epoch": 1,
+     "lr": 0.0001,
+     "train_loss": 0.04290389880937609
+    }
+   ],
+   "export": "build/ax/rc/333.npz",
+   "cost_proxy": 47631872,
+   "on_front": true,
+   "cost_vs_exact": 0.6631016042780749
+  }
+ },
+ "pass": true
+}

@@ -3,8 +3,8 @@
 Source of truth for where the work stands. Decisions: `DECISIONS.md`. One section per project.
 
 **Active project:** Project 3, approximate multipliers with error-aware retraining (`APPROX_PLAN.md`)
-**Current phase:** AX5 (DRUM_RC per-layer search): 64-configuration fine-tuning running (ml/ax/rc_search.py --train-only, log build/ax5_rc_train.log, checkpoints ml/checkpoints/ax/rc/); PE synthesis done (make ax-synth PART=pe -> results/ax_synth.json, the cost proxy's input)
-**Next step:** fix select_rtl_points to fill from non-front configurations (advisor); when training ends, make ax-rc-search (cached: costs, front, picks, RTL 3 x 100 images); then AX6 accelerator synthesis (make ax-synth PART=acc)
+**Current phase:** AX6 (synthesis): PE and accelerator runs done (results/ax_synth.json); commit AX6, then AX7 (scripts/ax_results.py, README / RESULTS sections drafted)
+**Next step:** commit AX6 (synth logs, ax-synth target); make ax-results, review blocks, commit AX7; AX8 S2 (LOA: freeze ax_synth to the AX6 commit's sources first), S3 (CIFAR, ml/ax/cifar_ax.py)
 **Open issues:** none
 
 ## Project 3: approximate multipliers (APPROX_PLAN.md)
@@ -39,9 +39,9 @@ Regression before every commit from AX2 on: `make regress` (Project B unit, lint
 - [x] acceptance: everything bit-exact; make regress PASS (identical), make mp-unit PASS; advisor consulted before commit
 
 ### AX5: Per-layer configuration with DRUM_RC
-- [ ] 64-configuration search (1 epoch each, cached) -> results/ax_rc_search.json
-- [ ] RTL check of the best 3 configurations, 100 images each, AXK per layer
-- [ ] acceptance: 64/64 recorded, 300/300 inferences bit-exact
+- [x] 64-configuration search (ml/ax/rc_search.py: 1 epoch each from Project B's model, MPS, checkpoints ml/checkpoints/ax/rc/; golden val and test accuracy; cost proxy from AX6's -nodsp PE LUT4, PE synthesis run first) -> results/ax_rc_search.json; front (validation accuracy): 333, 334, 335, 435, 438, 538
+- [x] RTL check of the 3 picks (333, 334, 335: lowest-cost front points within 0.5 points of 888's validation accuracy), 100 images each, host writes AXK per layer: 300/300 bit-exact, cycles = Project B (results/ax_net.json rc_points)
+- [x] acceptance: 64/64 recorded, 300/300 inferences bit-exact; make regress PASS (identical), make mp-unit PASS
 
 ### AX6: Synthesis
 - [ ] PE alone (syn/pe_wrap.v) for all 9 multipliers, synth_ecp5 -nodsp, nextpnr seeds 1-5

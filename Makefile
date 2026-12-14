@@ -368,8 +368,14 @@ endif
 ax-net:
 	@$(PY) scripts/ax_net.py --images $(if $(filter command line,$(origin IMAGES)),$(IMAGES),100) \
 	  $(if $(filter command line,$(origin AXM)),--axm $(AXM))
-ax-rc-search:
-	$(AX_STUB)
+# AX5: 64 per-layer DRUM_RC configurations, each fine-tuned 1 epoch (cached in ml/checkpoints/ax/rc/),
+# golden accuracy and the LUT cost proxy (needs the PE synthesis of `make ax-synth`, run here with
+# --part pe if results/ax_synth.json is missing) -> results/ax_rc_search.json; then the 3 picks on
+# the RTL, 100 images each, AXK set per layer -> results/ax_net.json (rc_points).
+ax-rc-search: $(BUILD)/export/mnist_int8.npz
+	@[ -f results/ax_synth.json ] || $(PY) scripts/ax_synth.py --part pe
+	@$(PY) ml/ax/rc_search.py $(if $(filter 1,$(FORCE)),--force 1)
+	@$(PY) scripts/ax_net.py --rc --images $(if $(filter command line,$(origin IMAGES)),$(IMAGES),100)
 ax-synth:
 	$(AX_STUB)
 ax-results:
