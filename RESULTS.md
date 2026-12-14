@@ -29,7 +29,7 @@ Generated from `git log` by `scripts/revisions.py` (`make results`); the tags ar
 - `5245e17` mp phase 9: final — numbers: changed, Project B: 2 results/ values (stretch_s4.json, stretch_s5.json)
 - `ac62c0e` mp phase 9: wall-clock headline, limitations for S1-S3 — numbers: none changed; some added
 
-**After `project-1-final`** (`ac62c0e`): 7 commits
+**After `project-1-final`** (`ac62c0e`): 15 commits
 
 - `1f8646a` mp: record final regression run — numbers: none changed; some added
 - `2264d0a` results: fix four Project B text errors — numbers: none changed; some added
@@ -38,6 +38,14 @@ Generated from `git log` by `scripts/revisions.py` (`make results`); the tags ar
 - `a499934` results: say the revision list comes from git, not results/ — numbers: none changed
 - `57c7752` docs: update commit hashes after history rewrite — numbers: none changed
 - `b841dd4` docs: never credit Claude as a co-author — numbers: none changed
+- `b708c7b` ax phase 0: project 3 scaffolding — numbers: none changed
+- `a87b8b2` ax phase 1: approximate multiplier models and error characterisation — numbers: none changed; some added
+- `02fb0ee` ax phase 1: zero operand gives a zero product (the array relies on it) — numbers: changed, Project 3: 74 results/ values (ax_errors.json)
+- `97149b5` ax phase 2: approximate multipliers in RTL, exhaustively verified — numbers: none changed; some added
+- `55414a9` ax phase 3: accuracy and error-aware fine-tuning per multiplier — numbers: none changed; some added
+- `148b9dd` ax phase 4: approximate accelerator bit-exact on GEMMs and full network — numbers: none changed; some added
+- `d4e8730` ax phase 5: runtime-configurable approximation, per-layer search — numbers: none changed; some added
+- `a684b4f` ax phase 6: synthesis of approximate PEs and accelerator — numbers: none changed; some added
 <!-- END:revisions -->
 
 ## Project B: INT8 systolic-array CNN accelerator
@@ -647,3 +655,144 @@ git push --tags
 `git push` sends every local commit the remote does not have yet: Project 1's commits from
 `mp phase 0` on, the later fixes, and any earlier commits not pushed before. `git push --tags` sends
 the tag `project-1-final` (and `project-b-final`, if it was not pushed before).
+
+## Project 3: approximate multipliers with error-aware retraining
+
+Same rules as Projects B and 1: every number is generated from `results/ax_*.json` by `make results`.
+Accuracy is the integer golden model (`ml/ax/int_ax.py`, the multiplier's 256 x 256 product table)
+on the 10,000 MNIST test images. RTL bit-exactness covers the stated samples. LUT counts come from
+`synth_ecp5 -nodsp` (every multiplier in LUTs). Fmax is a nextpnr post-route estimate (median of 5
+seeds). Cycle counts do not depend on the multiplier (checked against Project B's cycle model on
+every RTL run). No power numbers. Nothing ran on hardware.
+
+### Headline
+
+<!-- BEGIN:ax_headline -->
+- **Accuracy before -> after error-aware fine-tuning (integer model, 10,000 MNIST test images):** EXACT 98.45% -> 98.63%, TRUNC4 98.43% -> 98.69%, TRUNC6 98.40% -> 98.64%, TRUNC8 97.24% -> 98.22%, MITCHELL 98.40% -> 98.65%, DRUM3 98.16% -> 98.43%, DRUM4 98.43% -> 98.60%, DRUM5 98.45% -> 98.61%. EXACT, fine-tuned the same way, is the control for the extra training.
+- **PE area and speed (one PE, ECP5, `synth_ecp5 -nodsp`, nextpnr LUT4, median Fmax of 5 seeds; change vs EXACT 374 LUT4 at 118.1 MHz):** TRUNC4 321 (-14.2%) at 72.2 MHz, TRUNC6 302 (-19.3%) at 70.1 MHz, TRUNC8 212 (-43.3%) at 84.3 MHz, MITCHELL 335 (-10.4%) at 60.7 MHz, DRUM3 248 (-33.7%) at 64.1 MHz, DRUM4 284 (-24.1%) at 62.6 MHz, DRUM5 323 (-13.6%) at 61.3 MHz. DRUM_RC (k = 8, 5, 4, 3 at run time) is larger than EXACT: 481 LUT4 (+28.6%) at 48.9 MHz. Every approximate PE has a lower Fmax estimate than EXACT. Against Yosys's Booth-mapped exact multiplier (Project B's soft-multiplier flow: EXACT 259 LUT4 at 130.4 MHz), only TRUNC8 (213) and DRUM3 (258) are smaller in the same flow.
+- **Accelerator N_ARR = 8 (ECP5, `-nodsp`, nextpnr post-route, median of 5 seeds):** EXACT 44,707 LUT4 at 59.6 MHz, DRUM4 37,397 LUT4 (0.84x) at 57.9 MHz, DRUM_RC 50,865 LUT4 (1.14x) at 43.9 MHz; EXACT with DSPs: 13,164 LUT4 + 85 DSP at 65.7 MHz.
+- **DRUM_RC per-layer search (64 configurations, k for conv1/conv2/fc, front on validation accuracy):** lowest-cost RTL pick 3/3/3: validation 98.84% vs 8/8/8 99.16%, test 98.28% vs 98.59%, at 66.3% of 8/8/8's LUT cost proxy; lowest-cost configuration with 8/8/8's validation accuracy or better: 4/3/8 (validation 99.16%, test 98.52%) at 69.5% (fixed-multiplier PEs priced per layer; the run-time DRUM_RC PE itself is larger than EXACT).
+- **Bit-exact:** all 9 multipliers exhaustively against their product tables (65,536 pairs each, DRUM_RC at all 4 settings); 2,000/2,000 random GEMMs; 900/900 full-network inferences (100 per multiplier) and 300/300 for the 3 DRUM_RC picks with AXK set per layer, layer by layer against `ml/ax/int_ax.py`; cycle counts equal Project B's.
+<!-- END:ax_headline -->
+
+### Accuracy before and after error-aware fine-tuning
+
+Project B's integer parameters (before), then 2 epochs of error-aware fine-tuning from Project B's
+model (Adam, lr 1e-4, seed 0, 2 more epochs once if validation accuracy is more than 1 point below
+EXACT's). Validation: training images 55,000 to 59,999. EXACT, fine-tuned the same way, is the
+control for the extra training.
+
+<!-- BEGIN:ax_accuracy -->
+| Multiplier | test before | test after | change (points) | val before | val after | epochs |
+| --- | --- | --- | --- | --- | --- | --- |
+| EXACT | 98.45% | 98.63% | 0.18 | 99.18% | 99.14% | 2 |
+| TRUNC4 | 98.43% | 98.69% | 0.26 | 99.20% | 99.16% | 2 |
+| TRUNC6 | 98.40% | 98.64% | 0.24 | 99.10% | 99.20% | 2 |
+| TRUNC8 | 97.24% | 98.22% | 0.98 | 97.70% | 98.80% | 2 |
+| MITCHELL | 98.40% | 98.65% | 0.25 | 99.14% | 99.22% | 2 |
+| DRUM3 | 98.16% | 98.43% | 0.27 | 98.58% | 99.00% | 2 |
+| DRUM4 | 98.43% | 98.60% | 0.17 | 99.02% | 99.24% | 2 |
+| DRUM5 | 98.45% | 98.61% | 0.16 | 99.12% | 99.22% | 2 |
+<!-- END:ax_accuracy -->
+
+### Error metrics
+
+Exhaustive over all 65,536 signed operand pairs, and weighted by the MNIST operand distribution
+(Project B's network on 1,000 training images). Errors are `T - a * b`. NMED = MED / 16,384.
+
+<!-- BEGIN:ax_errors -->
+| Multiplier | MED | MRED | NMED | max abs | bias | error rate | MNIST MED | MNIST MRED | MNIST bias | MNIST error rate |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| TRUNC4 | 7.76 | 1.22% | 0.047% | 37 | 0.00 | 89.8% | 3.95 | 3.95% | -0.06 | 46.9% |
+| TRUNC6 | 41.15 | 8.90% | 0.251% | 241 | 0.00 | 97.3% | 21.05 | 32.76% | -0.81 | 51.3% |
+| TRUNC8 | 191.24 | 60.22% | 1.167% | 1,089 | 0.01 | 99.2% | 119.25 | 232.45% | -7.22 | 52.1% |
+| MITCHELL | 151.34 | 3.70% | 0.924% | 1,024 | 0.00 | 87.9% | 33.73 | 3.47% | -2.20 | 43.8% |
+| DRUM3 | 478.68 | 12.29% | 2.922% | 9,216 | 0.14 | 97.8% | 137.44 | 12.51% | -13.41 | 49.5% |
+| DRUM4 | 240.69 | 5.86% | 1.469% | 4,352 | 0.07 | 94.7% | 66.07 | 5.33% | -6.06 | 44.5% |
+| DRUM5 | 120.56 | 2.67% | 0.736% | 2,112 | 0.03 | 85.7% | 30.43 | 2.12% | -1.97 | 36.0% |
+<!-- END:ax_errors -->
+
+### DRUM_RC per-layer search (front and RTL picks)
+
+<!-- BEGIN:ax_rc -->
+| k conv1/conv2/fc | val acc | test acc | cost proxy | vs 8/8/8 | RTL check |
+| --- | --- | --- | --- | --- | --- |
+| 3/3/3 | 98.84% | 98.28% | 47,631,872 | 66.3% | yes |
+| 3/3/4 | 98.94% | 98.52% | 47,775,872 | 66.5% | yes |
+| 3/3/5 | 99.04% | 98.54% | 47,931,872 | 66.7% | yes |
+| 4/3/5 | 99.12% | 98.50% | 49,684,064 | 69.2% |  |
+| 4/3/8 | 99.16% | 98.52% | 49,888,064 | 69.5% |  |
+| 5/3/8 | 99.22% | 98.52% | 51,786,272 | 72.1% |  |
+<!-- END:ax_rc -->
+
+### Synthesis
+
+<!-- BEGIN:ax_synth -->
+| Multiplier | PE LUT4 -nodsp | change vs EXACT | FF | Fmax MHz | LUT4 Booth flow | Fmax MHz Booth flow |
+| --- | --- | --- | --- | --- | --- | --- |
+| EXACT | 374 | - | 115 | 118.1 | 259 | 130.4 |
+| TRUNC4 | 321 | -14.2% | 115 | 72.2 | 321 | 73.5 |
+| TRUNC6 | 302 | -19.3% | 115 | 70.1 | 302 | 70.8 |
+| TRUNC8 | 212 | -43.3% | 115 | 84.3 | 213 | 83.9 |
+| MITCHELL | 335 | -10.4% | 115 | 60.7 | 335 | 63.5 |
+| DRUM3 | 248 | -33.7% | 115 | 64.1 | 258 | 60.5 |
+| DRUM4 | 284 | -24.1% | 115 | 62.6 | 332 | 55.3 |
+| DRUM5 | 323 | -13.6% | 115 | 61.3 | 332 | 55.7 |
+| DRUM_RC | 481 | +28.6% | 117 | 48.9 | 593 | 49.9 |
+
+EXACT PE with DSPs allowed: 69 LUT4 + 1 MULT18X18D, 144.8 MHz.
+
+| Accelerator N_ARR = 8 | flow | LUT4 | FF | DSP | EBR | Fmax MHz |
+| --- | --- | --- | --- | --- | --- | --- |
+| EXACT | nodsp | 44,707 | 7,104 | 0 | 25 | 59.6 |
+| DRUM4 | nodsp | 37,397 | 7,104 | 0 | 25 | 57.9 |
+| DRUM_RC | nodsp | 50,865 | 7,108 | 0 | 25 | 43.9 |
+| EXACT | dsp | 13,164 | 7,104 | 85 | 25 | 65.7 |
+<!-- END:ax_synth -->
+
+### Verification
+
+<!-- BEGIN:ax_verification -->
+| Level | What | Result |
+| --- | --- | --- |
+| Error model | ml/ax/cores.py tables vs an independent per-pair model, the spec's hand-worked examples | 12 tables, 0 mismatches; 16/16 examples |
+| Unit | pe_mul for every AXM on all 65,536 signed pairs (DRUM_RC at 4 AXK), Icarus | 12/12 exhaustive runs with 0 mismatches (65,536 pairs each), 53/53 lint runs clean, 3/3 guards stop elaboration |
+| Random GEMMs | C vs int_ax bit for bit, PERF counters vs Project B's cycle model | 2,000/2,000 bit-exact, 2,000/2,000 cycle-exact (N_ARR = 8: 9 multipliers x 200; DRUM4 N_ARR = 4: 50, DRUM4 N_ARR = 16: 50, DRUM_RC N_ARR = 4: 50, DRUM_RC N_ARR = 16: 50) |
+| Directed | MODE read-back (AXK bits), AXK latched at START, ignored by fixed multipliers | 13/13 pass |
+| Cross-simulator | Icarus vs Verilator, C and PERF | 90/90 identical |
+| Network | 100 test images per multiplier, fine-tuned parameters, A / C / pooled per layer vs int_ax | 900/900 inferences bit-exact |
+| DRUM_RC per layer | the 3 picks, AXK written per layer, 100 images each | 300/300 bit-exact |
+<!-- END:ax_verification -->
+
+### Stretch goals
+
+<!-- BEGIN:ax_stretch -->
+| Goal | Status | Result |
+| --- | --- | --- |
+| S1 layer sensitivity map | not run yet | - |
+| S2 approximate accumulation (LOA) | not run yet | - |
+| S3 CIFAR-10 | not run yet | - |
+<!-- END:ax_stretch -->
+
+### Resume bullet options
+
+Measured numbers only, generated from `results/ax_*.json`:
+
+<!-- BEGIN:ax_resume -->
+1. Added 8 approximate multipliers (truncated, Mitchell logarithmic, DRUM with k = 3/4/5, and a run-time configurable DRUM) to an INT8 systolic-array accelerator in Verilog behind one parameter; verified bit-exact on all 65,536 operand pairs, 2,000 random GEMMs and 900 full MNIST inferences against a table-driven golden model, with cycle counts unchanged.
+2. Error-aware fine-tuning through each multiplier's error table (straight-through gradient): TRUNC8 97.24% -> 98.22% and DRUM4 98.60% MNIST accuracy vs 98.63% exact (same fine-tuning); measured the cost on ECP5 with every multiplier in LUTs: TRUNC8 43.3% and DRUM4 24.1% fewer PE LUTs than the exact multiplier, but lower Fmax estimates, and against Yosys's Booth-mapped exact multiplier only TRUNC8 and DRUM3 are smaller.
+3. Searched 64 per-layer settings of the run-time DRUM unit with per-setting fine-tuning; 3/3/3 keeps 98.28% test accuracy (all exact: 98.59%) at 66.3% of the exact LUT cost proxy, confirmed bit-exact in RTL with the precision switched per layer by a register write.
+<!-- END:ax_resume -->
+
+### Push to GitHub (Project 3)
+
+From this folder, with the remote of the earlier push notes already set up:
+
+```
+git push
+git push --tags
+```
+
+`git push` sends every local commit the remote does not have yet: Project 3's commits from
+`ax phase 0` on, and any earlier commits not pushed before. `git push --tags` sends the tag
+`project-3-final` (and the earlier project tags, if they were not pushed before).

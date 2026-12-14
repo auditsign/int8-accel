@@ -381,10 +381,11 @@ ax-rc-search: $(BUILD)/export/mnist_int8.npz
 # DRUM_RC (-nodsp) and EXACT with DSPs; nextpnr seeds 1-5 -> results/ax_synth.json. PART=pe|acc|all.
 ax-synth:
 	@$(PY) scripts/ax_synth.py --part $(if $(PART),$(PART),all)
+# AX7: docs/ax/pareto.png, docs/ax/rc_search.png and the ax_* blocks of README.md and RESULTS.md.
 ax-results:
-	$(AX_STUB)
-ax-all:
-	$(AX_STUB)
+	@$(PY) scripts/ax_results.py
+	@$(PY) scripts/make_results.py
+ax-all: ax-errors ax-unit ax-train ax-gemm ax-net ax-synth ax-rc-search ax-results
 
 # ------------------------------------------------------------------ everything
 # Full verification over the three array sizes (plan acceptance counts).
@@ -397,8 +398,9 @@ net-all:
 	@$(MAKE) --no-print-directory net N_ARR=4 IMAGES=50
 	@$(MAKE) --no-print-directory net N_ARR=16 IMAGES=50
 
-# Project B's targets, then Project 1's (MIXPREC_PLAN.md section 4: mp-all after Project B's targets)
-all: check-tools train quant lint unit gemm-all xcheck-all net-all model-check sweep ablate synth stretch waves results mp-all
+# Project B's targets, then Project 1's (MIXPREC_PLAN.md section 4: mp-all after Project B's targets), then
+# Project 3's (APPROX_PLAN.md section 4: ax-all after earlier projects' targets)
+all: check-tools train quant lint unit gemm-all xcheck-all net-all model-check sweep ablate synth stretch waves results mp-all ax-all
 
 clean:
 	rm -rf build

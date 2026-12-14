@@ -1,0 +1,358 @@
+"""Project 3 plots and generated document blocks (APPROX_PLAN.md AX7; `make ax-results`).
+
+Plots: docs/ax/pareto.png (MNIST test accuracy against PE LUT4, -nodsp, one point per multiplier
+before and after error-aware fine-tuning, joined by an arrow) and docs/ax/rc_search.png (validation
+accuracy against the LUT cost proxy for the 64 DRUM_RC per-layer configurations, front highlighted,
+RTL picks marked).
+Blocks: every `<!-- BEGIN:ax_* -->` block of README.md and RESULTS.md (BLOCKS below) is filled by
+scripts/make_results.py, which imports BLOCKS from here; every number comes from results/ax_*.json
+through scripts/fmt.py (round half up). Earlier projects' blocks are untouched.
+"""
+import json
+import os
+
+from scripts.fmt import num, pct, rnd
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+NAMES = ("EXACT", "TRUNC4", "TRUNC6", "TRUNC8", "MITCHELL", "DRUM3", "DRUM4", "DRUM5", "DRUM_RC")
+FIXED = NAMES[:-1]
+
+
+def R(f):
+    p = os.path.join(ROOT, "results", f)
+    return json.load(open(p)) if os.path.exists(p) else None
+
+
+def acc(x):
+    return rnd(x, 2) + "%"
+
+
+def table(head, rows):
+    out = ["| " + " | ".join(head) + " |", "|" + "|".join(" --- " for _ in head) + "|"]
+    out += ["| " + " | ".join(str(c) for c in r) + " |" for r in rows]
+    return "\n".join(out)
+
+
+def kcfg(key):
+    return "/".join(key)
+
+
+def load():
+    d = {k: R(f"ax_{k}.json") for k in ("errors", "unit", "accuracy", "gemm", "net", "rc_search", "synth",
+                                        "stretch_s1", "stretch_s2", "stretch_s3")}
+    return d
+
+
+def lut(d, name, flow="nodsp"):
+    return d["synth"]["pe"][name][flow]["lut4"]
+
+
+# ----------------------------------------------------------------------------- plots
+def plots(d):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    os.makedirs(os.path.join(ROOT, "docs", "ax"), exist_ok=True)
+    accd = d["accuracy"]["multipliers"]
+    fig, ax = plt.subplots(figsize=(7.5, 4.8), dpi=110)
+    cols = {"EXACT": "#333333", "TRUNC4": "#8fb3de", "TRUNC6": "#4f86c6", "TRUNC8": "#1f4f96",
+            "MITCHELL": "#c25b56", "DRUM3": "#9ccf8f", "DRUM4": "#5aa64a", "DRUM5": "#2f6f24"}
+    for n in FIXED:
+        x = lut(d, n)
+        b, a = accd[n]["before_test_acc"], accd[n]["after_test_acc"]
+        ax.scatter([x], [b], s=30, facecolors="none", edgecolors=cols[n], zorder=3)
+        ax.scatter([x], [a], s=34, color=cols[n], zorder=4, label=n)
+        if abs(a - b) > 1e-9:
+            ax.annotate("", (x, a), (x, b), arrowprops=dict(arrowstyle="->", color=cols[n], lw=1.1), zorder=2)
+        off = {"DRUM5": (5, -11), "EXACT": (5, 3)}.get(n, (5, 3))     # DRUM5 sits next to TRUNC4
+        ax.annotate(n, (x, a), textcoords="offset points", xytext=off, fontsize=7.5, color=cols[n])
+    ax.set_xlabel("PE LUT4, ECP5 synth_ecp5 -nodsp (nextpnr TRELLIS_COMB)")
+    ax.set_ylabel("MNIST test accuracy, integer model (%)")
+    ax.set_title("Multipliers: before (open) and after (filled) error-aware fine-tuning", fontsize=10)
+    ax.grid(alpha=0.3)
+    fig.tight_layout()
+    fig.savefig(os.path.join(ROOT, "docs", "ax", "pareto.png"))
+    plt.close(fig)
+
+    rc = d["rc_search"]
+    ent = rc["entries"]
+    fig, ax = plt.subplots(figsize=(7.5, 4.8), dpi=110)
+    off = [k for k in ent if not ent[k]["on_front"]]
+    ax.scatter([ent[k]["cost_vs_exact"] for k in off], [ent[k]["val_acc"] for k in off], s=20, color="#9aa4b1",
+               label="configuration", zorder=2)
+    fr = rc["front"]
+    ax.plot([ent[k]["cost_vs_exact"] for k in fr], [ent[k]["val_acc"] for k in fr], "-o", color="#1f5fa8", ms=5,
+            lw=1.5, label="front", zorder=3)
+    for k in fr:
+        ax.annotate(kcfg(k), (ent[k]["cost_vs_exact"], ent[k]["val_acc"]), textcoords="offset points",
+                    xytext=(4, 4), fontsize=7, color="#1f5fa8")
+    ref = ent["888"]
+    ax.annotate("8/8/8 (all exact)", (ref["cost_vs_exact"], ref["val_acc"]), textcoords="offset points",
+                xytext=(-80, 8), fontsize=7, color="#333", arrowprops=dict(arrowstyle="-", color="#999", lw=0.8))
+    pk = rc["rtl_points"]
+    ax.scatter([ent[k]["cost_vs_exact"] for k in pk], [ent[k]["val_acc"] for k in pk], s=90, facecolors="none",
+               edgecolors="#c2410c", lw=1.5, label="RTL check (100 images)", zorder=4)
+    ax.set_xlabel("cost proxy: sum over layers of MACs x PE LUT4 at that layer's k, relative to 8/8/8")
+    ax.set_ylabel("validation accuracy, integer model (%)")
+    ax.set_title("DRUM_RC per-layer k (conv1/conv2/fc), 1 epoch error-aware fine-tuning each", fontsize=10)
+    ax.grid(alpha=0.3)
+    ax.legend(loc="lower right", fontsize=8)
+    fig.tight_layout()
+    fig.savefig(os.path.join(ROOT, "docs", "ax", "rc_search.png"))
+    plt.close(fig)
+
+
+# ----------------------------------------------------------------------------- blocks
+def _signed(x, digits=2):
+    return ("+" if x >= 0 else "-") + rnd(abs(x), digits)
+
+
+def _best_rc(d):
+    """The RTL-checked DRUM_RC configuration with the lowest cost proxy (the picks are near-exact)."""
+    rc = d["rc_search"]
+    return min(rc["rtl_points"], key=lambda k: rc["entries"][k]["cost_proxy"])
+
+
+def _match_rc(d):
+    """Lowest-cost configuration (8/8/8 excluded) whose validation accuracy is at least 8/8/8's."""
+    ent = d["rc_search"]["entries"]
+    ok = [k for k, e in ent.items() if k != "888" and e["val_acc"] >= ent["888"]["val_acc"]]
+    return min(ok, key=lambda k: (ent[k]["cost_proxy"], k)) if ok else None
+
+
+def _gemm_tot(d):
+    g = d["gemm"]
+    return (sum(e["count"] for e in g.values()), sum(e["bitexact"] for e in g.values()),
+            sum(e["cycle_model_exact"] for e in g.values()))
+
+
+def _net_tot(d):
+    m = d["net"]["multipliers"]
+    return sum(e["images"] for e in m.values()), sum(e["inferences_bitexact"] for e in m.values())
+
+
+def _pe_phrase(d, n, flow="nodsp"):
+    """'DRUM4 284 (-24.1%) at 62.6 MHz' against EXACT in the same flow."""
+    e, b = d["synth"]["pe"][n][flow], d["synth"]["pe"]["EXACT"][flow]
+    ch = e["lut4"] / b["lut4"] - 1
+    sign = "-" if ch < 0 else "+"
+    return f"{n} {num(e['lut4'])} ({sign}{pct(abs(ch))}) at {rnd(e['fmax_mhz_median'], 1)} MHz"
+
+
+def _booth_smaller(d):
+    pe = d["synth"]["pe"]
+    base = pe["EXACT"]["booth"]["lut4"]
+    return [n for n in NAMES[1:] if pe[n]["booth"]["lut4"] < base]
+
+
+def b_ax_headline(d):
+    a, s = d["accuracy"]["multipliers"], d["synth"]
+    pe = s["pe"]
+    rc = d["rc_search"]
+    best = _best_rc(d)
+    be = rc["entries"][best]
+    ex = rc["entries"]["888"]
+    gt, gok, _ = _gemm_tot(d)
+    nt, nok = _net_tot(d)
+    rcp = d["net"]["rc_points"]
+    rct = sum(e["images"] for e in rcp.values())
+    rok = sum(e["inferences_bitexact"] for e in rcp.values())
+    acc_rows = ", ".join(f"{n} {acc(a[n]['before_test_acc'])} -> {acc(a[n]['after_test_acc'])}" for n in FIXED)
+    ex_n, ex_b = pe["EXACT"]["nodsp"], pe["EXACT"]["booth"]
+    rcn = pe["DRUM_RC"]["nodsp"]
+    smaller = _booth_smaller(d)
+    booth = " and ".join(f"{n} ({num(pe[n]['booth']['lut4'])})" for n in smaller) or "none"
+    lines = [
+        f"- **Accuracy before -> after error-aware fine-tuning (integer model, 10,000 MNIST test images):** {acc_rows}. "
+        f"EXACT, fine-tuned the same way, is the control for the extra training.",
+        f"- **PE area and speed (one PE, ECP5, `synth_ecp5 -nodsp`, nextpnr LUT4, median Fmax of 5 seeds; change vs "
+        f"EXACT {num(ex_n['lut4'])} LUT4 at {rnd(ex_n['fmax_mhz_median'], 1)} MHz):** "
+        + ", ".join(_pe_phrase(d, n) for n in FIXED[1:]) +
+        f". DRUM_RC (k = 8, 5, 4, 3 at run time) is larger than EXACT: {num(rcn['lut4'])} LUT4 "
+        f"({'+' if rcn['lut4'] >= ex_n['lut4'] else '-'}{pct(abs(rcn['lut4'] / ex_n['lut4'] - 1))}) at "
+        f"{rnd(rcn['fmax_mhz_median'], 1)} MHz. Every approximate PE has a lower Fmax estimate than EXACT. "
+        f"Against Yosys's Booth-mapped exact multiplier (Project B's soft-multiplier flow: EXACT "
+        f"{num(ex_b['lut4'])} LUT4 at {rnd(ex_b['fmax_mhz_median'], 1)} MHz), only {booth} are smaller in the same flow.",
+    ]
+    accel = s.get("accelerator", {})
+    if accel:
+        e, d4, rcx, ed = accel["EXACT_nodsp"], accel["DRUM4_nodsp"], accel["DRUM_RC_nodsp"], accel["EXACT_dsp"]
+        lines.append(
+            f"- **Accelerator N_ARR = 8 (ECP5, `-nodsp`, nextpnr post-route, median of 5 seeds):** EXACT "
+            f"{num(e['lut4'])} LUT4 at {rnd(e['fmax_mhz_median'], 1)} MHz, DRUM4 {num(d4['lut4'])} LUT4 "
+            f"({rnd(d4['lut4_vs_exact_nodsp'], 2)}x) at {rnd(d4['fmax_mhz_median'], 1)} MHz, DRUM_RC {num(rcx['lut4'])} "
+            f"LUT4 ({rnd(rcx['lut4_vs_exact_nodsp'], 2)}x) at {rnd(rcx['fmax_mhz_median'], 1)} MHz; EXACT with DSPs: "
+            f"{num(ed['lut4'])} LUT4 + {ed['mult18x18d']} DSP at {rnd(ed['fmax_mhz_median'], 1)} MHz.")
+    match = _match_rc(d)
+    mt = rc["entries"][match] if match else None
+    lines += [
+        f"- **DRUM_RC per-layer search (64 configurations, k for conv1/conv2/fc, front on validation accuracy):** "
+        f"lowest-cost RTL pick {kcfg(best)}: validation {acc(be['val_acc'])} vs 8/8/8 {acc(ex['val_acc'])}, test "
+        f"{acc(be['test_acc'])} vs {acc(ex['test_acc'])}, at {pct(be['cost_vs_exact'])} of 8/8/8's LUT cost proxy"
+        + (f"; lowest-cost configuration with 8/8/8's validation accuracy or better: {kcfg(match)} (validation "
+           f"{acc(mt['val_acc'])}, test {acc(mt['test_acc'])}) at {pct(mt['cost_vs_exact'])}" if mt else "")
+        + " (fixed-multiplier PEs priced per layer; the run-time DRUM_RC PE itself is larger than EXACT).",
+        f"- **Bit-exact:** all 9 multipliers exhaustively against their product tables (65,536 pairs each, DRUM_RC at all "
+        f"4 settings); {num(gok)}/{num(gt)} random GEMMs; {num(nok)}/{num(nt)} full-network inferences "
+        f"(100 per multiplier) and {num(rok)}/{num(rct)} for the 3 DRUM_RC picks with AXK set per layer, layer by layer "
+        f"against `ml/ax/int_ax.py`; cycle counts equal Project B's.",
+    ]
+    return "\n".join(lines)
+
+
+def b_ax_errors(d):
+    m = d["errors"]["multipliers"]
+    rows = []
+    for n in FIXED[1:]:
+        ex, mn = m[n]["exhaustive"], m[n]["mnist"]
+        rows.append([n, rnd(ex["med"], 2), pct(ex["mred"], 2), pct(ex["nmed"], 3), num(ex["max_abs"]),
+                     rnd(ex["bias"], 2), pct(ex["error_rate"], 1), rnd(mn["med"], 2), pct(mn["mred"], 2),
+                     rnd(mn["bias"], 2), pct(mn["error_rate"], 1)])
+    return table(["Multiplier", "MED", "MRED", "NMED", "max abs", "bias", "error rate", "MNIST MED", "MNIST MRED",
+                  "MNIST bias", "MNIST error rate"], rows)
+
+
+def b_ax_accuracy(d):
+    a = d["accuracy"]
+    m = a["multipliers"]
+    rows = [[n, acc(m[n]["before_test_acc"]), acc(m[n]["after_test_acc"]),
+             rnd(m[n]["after_test_acc"] - m[n]["before_test_acc"], 2), acc(m[n]["before_val_acc"]),
+             acc(m[n]["after_val_acc"]), m[n]["epochs"]] for n in FIXED]
+    return table(["Multiplier", "test before", "test after", "change (points)", "val before", "val after", "epochs"],
+                 rows)
+
+
+def b_ax_synth(d):
+    s = d["synth"]
+    rows = []
+    for n in NAMES:
+        e, b = s["pe"][n]["nodsp"], s["pe"][n]["booth"]
+        ch = (_signed(100 * (e["lut4"] / s["pe"]["EXACT"]["nodsp"]["lut4"] - 1), 1) + "%") if n != "EXACT" else "-"
+        rows.append([n, num(e["lut4"]), ch, num(e["flip_flops"]), rnd(e["fmax_mhz_median"], 1), num(b["lut4"]),
+                     rnd(b["fmax_mhz_median"], 1)])
+    out = [table(["Multiplier", "PE LUT4 -nodsp", "change vs EXACT", "FF", "Fmax MHz", "LUT4 Booth flow",
+                  "Fmax MHz Booth flow"], rows)]
+    dsp = s["pe"]["EXACT"]["dsp"]
+    out.append(f"\nEXACT PE with DSPs allowed: {num(dsp['lut4'])} LUT4 + {dsp['mult18x18d']} MULT18X18D, "
+               f"{rnd(dsp['fmax_mhz_median'], 1)} MHz.")
+    acc_ = s.get("accelerator")
+    if acc_:
+        rows = [[v["axm"], v["flow"], num(v["lut4"]), num(v["flip_flops"]), v["mult18x18d"], v["ebr"],
+                 rnd(v["fmax_mhz_median"], 1)] for v in acc_.values() if v.get("placed")]
+        out.append("\n" + table(["Accelerator N_ARR = 8", "flow", "LUT4", "FF", "DSP", "EBR", "Fmax MHz"], rows))
+    return "\n".join(out)
+
+
+def b_ax_rc(d):
+    rc = d["rc_search"]
+    ent = rc["entries"]
+    rows = []
+    for k in rc["front"]:
+        e = ent[k]
+        rows.append([kcfg(k), acc(e["val_acc"]), acc(e["test_acc"]), num(e["cost_proxy"]), pct(e["cost_vs_exact"]),
+                     "yes" if k in rc["rtl_points"] else ""])
+    for k in rc["rtl_points"]:
+        if k not in rc["front"]:
+            e = ent[k]
+            rows.append([kcfg(k) + " (not on front)", acc(e["val_acc"]), acc(e["test_acc"]), num(e["cost_proxy"]),
+                         pct(e["cost_vs_exact"]), "yes"])
+    return table(["k conv1/conv2/fc", "val acc", "test acc", "cost proxy", "vs 8/8/8", "RTL check"], rows)
+
+
+def b_ax_verification(d):
+    u, g = d["unit"], d["gemm"]
+    gt, gok, gm = _gemm_tot(d)
+    nt, nok = _net_tot(d)
+    rcp = d["net"]["rc_points"]
+    n8 = [e for e in g.values() if e["n_arr"] == 8]
+    other = sorted((e for e in g.values() if e["n_arr"] != 8), key=lambda e: (NAMES.index(e["axm"]), e["n_arr"]))
+    sets = (f"N_ARR = 8: {len(n8)} multipliers x {n8[0]['count']}; "
+            + ", ".join(f"{e['axm']} N_ARR = {e['n_arr']}: {e['count']}" for e in other))
+    directed = sum(e["directed"]["pass"] for e in g.values())
+    xc = [e["xcheck"] for e in g.values() if "xcheck" in e]
+    rows = [
+        ["Error model", "ml/ax/cores.py tables vs an independent per-pair model, the spec's hand-worked examples",
+         f"{d['errors']['self_test']['tables_checked']} tables, {d['errors']['self_test']['table_mismatches']} mismatches; "
+         f"{d['errors']['self_test']['doc_examples_pass']}/{d['errors']['self_test']['doc_examples']} examples"],
+        ["Unit", "pe_mul for every AXM on all 65,536 signed pairs (DRUM_RC at 4 AXK), Icarus", u["summary"]],
+        ["Random GEMMs", "C vs int_ax bit for bit, PERF counters vs Project B's cycle model", f"{num(gok)}/{num(gt)} "
+         f"bit-exact, {num(gm)}/{num(gt)} cycle-exact ({sets})"],
+        ["Directed", "MODE read-back (AXK bits), AXK latched at START, ignored by fixed multipliers",
+         f"{directed}/{len(g)} pass"],
+        ["Cross-simulator", "Icarus vs Verilator, C and PERF", f"{sum(x['identical'] for x in xc)}/"
+         f"{sum(x['cases'] for x in xc)} identical"],
+        ["Network", "100 test images per multiplier, fine-tuned parameters, A / C / pooled per layer vs int_ax",
+         f"{num(nok)}/{num(nt)} inferences bit-exact"],
+        ["DRUM_RC per layer", "the 3 picks, AXK written per layer, 100 images each",
+         f"{sum(e['inferences_bitexact'] for e in rcp.values())}/{sum(e['images'] for e in rcp.values())} bit-exact"],
+    ]
+    return table(["Level", "What", "Result"], rows)
+
+
+def b_ax_resume(d):
+    a = d["accuracy"]["multipliers"]
+    pe = d["synth"]["pe"]
+    rc = d["rc_search"]
+    best = _best_rc(d)
+    be = rc["entries"][best]
+    gt, gok, _ = _gemm_tot(d)
+    nt, nok = _net_tot(d)
+    ex = pe["EXACT"]["nodsp"]
+    t8, d4 = pe["TRUNC8"]["nodsp"], pe["DRUM4"]["nodsp"]
+    smaller = _booth_smaller(d)
+    return "\n".join([
+        f"1. Added 8 approximate multipliers (truncated, Mitchell logarithmic, DRUM with k = 3/4/5, and a run-time "
+        f"configurable DRUM) to an INT8 systolic-array accelerator in Verilog behind one parameter; verified bit-exact "
+        f"on all 65,536 operand pairs, {num(gok)} random GEMMs and {num(nok)} full MNIST inferences against a "
+        f"table-driven golden model, with cycle counts unchanged.",
+        f"2. Error-aware fine-tuning through each multiplier's error table (straight-through gradient): TRUNC8 "
+        f"{acc(a['TRUNC8']['before_test_acc'])} -> {acc(a['TRUNC8']['after_test_acc'])} and DRUM4 "
+        f"{acc(a['DRUM4']['after_test_acc'])} MNIST accuracy vs {acc(a['EXACT']['after_test_acc'])} exact (same "
+        f"fine-tuning); measured the cost on ECP5 with every multiplier in LUTs: TRUNC8 "
+        f"{pct(1 - t8['lut4'] / ex['lut4'])} and DRUM4 {pct(1 - d4['lut4'] / ex['lut4'])} fewer PE LUTs than the exact "
+        f"multiplier, but lower Fmax estimates, and against Yosys's Booth-mapped exact multiplier only "
+        f"{' and '.join(smaller) if smaller else 'none'} {'is' if len(smaller) == 1 else 'are'} smaller.",
+        f"3. Searched 64 per-layer settings of the run-time DRUM unit with per-setting fine-tuning; {kcfg(best)} keeps "
+        f"{acc(be['test_acc'])} test accuracy (all exact: {acc(rc['entries']['888']['test_acc'])}) at "
+        f"{pct(be['cost_vs_exact'])} of the exact LUT cost proxy, confirmed bit-exact in RTL with the precision "
+        f"switched per layer by a register write.",
+    ])
+
+
+def _s1(e):
+    g = e["grid"]
+    cells = [(n, p) for n in g for p in e["parts"]]
+    w = min(cells, key=lambda c: g[c[0]][c[1]]["test_acc"])
+    b = max(cells, key=lambda c: g[c[0]][c[1]]["test_acc"])
+    lab = lambda c: f"{c[0]} {c[1].replace('_', ' ')}"
+    return (f"DRUM3 in one place (Project B parameters, no fine-tuning), change vs EXACT {acc(e['exact_test_acc'])}: "
+            f"largest drop {lab(w)} {_signed(g[w[0]][w[1]]['change_points'])} points, largest gain {lab(b)} "
+            f"{_signed(g[b[0]][b[1]]['change_points'])}; every layer {acc(e['all_layers_test_acc'])}. Every cell is within "
+            f"a few test images of EXACT, so this network shows no clear layer sensitivity "
+            f"(`docs/ax/sensitivity.png`)")
+
+
+def b_ax_stretch(d):
+    rows = []
+    goals = (("stretch_s1", "S1 layer sensitivity map", _s1),
+             ("stretch_s2", "S2 approximate accumulation (LOA)", lambda e: e.get("summary", "")),
+             ("stretch_s3", "S3 CIFAR-10", lambda e: e.get("summary", "")))
+    for key, name, fn in goals:
+        e = d.get(key)
+        rows.append([name, "not run yet", "-"] if e is None else [name, e.get("status", "done"), fn(e)])
+    return table(["Goal", "Status", "Result"], rows)
+
+
+BLOCKS = {"ax_headline": b_ax_headline, "ax_errors": b_ax_errors, "ax_accuracy": b_ax_accuracy,
+          "ax_synth": b_ax_synth, "ax_rc": b_ax_rc, "ax_verification": b_ax_verification, "ax_resume": b_ax_resume,
+          "ax_stretch": b_ax_stretch}
+
+
+def main():
+    d = load()
+    plots(d)
+    print("ax-results: docs/ax/pareto.png, docs/ax/rc_search.png")
+
+
+if __name__ == "__main__":
+    main()

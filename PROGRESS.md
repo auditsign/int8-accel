@@ -3,8 +3,8 @@
 Source of truth for where the work stands. Decisions: `DECISIONS.md`. One section per project.
 
 **Active project:** Project 3, approximate multipliers with error-aware retraining (`APPROX_PLAN.md`)
-**Current phase:** AX7 (plots, README, results): scripts/ax_results.py and the README / RESULTS Project 3 sections are drafted
-**Next step:** make ax-results, review every generated block, commit AX7; then AX8 S2 (LOA; freeze ax_synth to the AX6 commit's sources first), S3 (CIFAR, ml/ax/cifar_ax.py)
+**Current phase:** AX8 stretch goals: S1 done (results/ax_stretch_s1.json, docs/ax/sensitivity.png, uncommitted); S2 LOA next (ml/ax/loa.py and scripts/ax_stretch_s2.py written, RTL not yet); S3 CIFAR (ml/ax/cifar_ax.py written)
+**Next step:** freeze scripts/ax_synth.py to the AX6 commit's sources (a684b4f) before editing pe.v; S2 RTL (AX_LOA in pe / systolic_array / accel_top / tb_top / wrappers, guards), run_network loa reference, make ax-stretch-s2; S3 make ax-stretch-s3; commit AX8; AX9
 **Open issues:** none
 
 ## Project 3: approximate multipliers (APPROX_PLAN.md)
@@ -49,8 +49,8 @@ Regression before every commit from AX2 on: `make regress` (Project B unit, lint
 - [x] acceptance: every cell has a value (no documented gaps needed); make regress PASS (identical), make mp-unit PASS
 
 ### AX7: Plots, README and results
-- [ ] docs/ax/pareto.png, docs/ax/rc_search.png; README section; RESULTS.md section with 3 resume bullets; make results extended
-- [ ] acceptance: make results runs, every number traces to results/ax_*.json
+- [x] docs/ax/pareto.png, docs/ax/rc_search.png (scripts/ax_results.py); README Project 3 section (cores with formulas, wrapper, approximate yet bit-exact, fine-tuning, search, synthesis, verification, stretch, limitations); RESULTS.md Project 3 section with 3 resume bullets and push notes; make_results fills the ax_* blocks; make all runs ax-all last
+- [x] acceptance: make ax-results / make results PASS (52 blocks; earlier projects' blocks unchanged), every number from results/ax_*.json via scripts/fmt.py; make regress PASS, make mp-unit PASS
 
 ### AX8: Stretch goals (3 h each, skip any that fails twice)
 - [ ] S1 layer sensitivity map (docs/ax/sensitivity.png)

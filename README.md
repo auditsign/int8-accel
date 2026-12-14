@@ -487,6 +487,217 @@ that row is the like-for-like logic comparison with BRICK.
   NONE rows are a separate build of the current RTL, because Yosys/ABC mapping changes with
   incidental source naming (DECISIONS.md, MP2).
 
+## Project 3: approximate multipliers with error-aware retraining
+
+Project 3 (`APPROX_PLAN.md`) replaces the PE's exact INT8 multiplier with one of eight approximate
+multipliers, chosen by the `AXM` parameter. `EXACT`, the default, is Project B's `p = a * b`, and with it
+Project B's simulation results and cycle counts are unchanged: `make regress` checks a sample before
+every commit (logged in `results/regress_log.jsonl`), and `make clean && make all` regenerates
+everything at the end. Only the arithmetic is approximate. Each multiplier is defined by a 256 x 256
+signed product table, and the RTL matches the golden model built on that table bit for bit.
+Accuracy comes from the integer golden model on the full MNIST test set. RTL bit-exactness covers
+the samples stated below. LUT counts use `synth_ecp5 -nodsp`, so the multipliers are built from LUTs
+rather than hidden in DSP blocks. Fmax is a nextpnr post-route estimate. There are no power numbers,
+and nothing ran on hardware.
+
+<!-- BEGIN:ax_headline -->
+- **Accuracy before -> after error-aware fine-tuning (integer model, 10,000 MNIST test images):** EXACT 98.45% -> 98.63%, TRUNC4 98.43% -> 98.69%, TRUNC6 98.40% -> 98.64%, TRUNC8 97.24% -> 98.22%, MITCHELL 98.40% -> 98.65%, DRUM3 98.16% -> 98.43%, DRUM4 98.43% -> 98.60%, DRUM5 98.45% -> 98.61%. EXACT, fine-tuned the same way, is the control for the extra training.
+- **PE area and speed (one PE, ECP5, `synth_ecp5 -nodsp`, nextpnr LUT4, median Fmax of 5 seeds; change vs EXACT 374 LUT4 at 118.1 MHz):** TRUNC4 321 (-14.2%) at 72.2 MHz, TRUNC6 302 (-19.3%) at 70.1 MHz, TRUNC8 212 (-43.3%) at 84.3 MHz, MITCHELL 335 (-10.4%) at 60.7 MHz, DRUM3 248 (-33.7%) at 64.1 MHz, DRUM4 284 (-24.1%) at 62.6 MHz, DRUM5 323 (-13.6%) at 61.3 MHz. DRUM_RC (k = 8, 5, 4, 3 at run time) is larger than EXACT: 481 LUT4 (+28.6%) at 48.9 MHz. Every approximate PE has a lower Fmax estimate than EXACT. Against Yosys's Booth-mapped exact multiplier (Project B's soft-multiplier flow: EXACT 259 LUT4 at 130.4 MHz), only TRUNC8 (213) and DRUM3 (258) are smaller in the same flow.
+- **Accelerator N_ARR = 8 (ECP5, `-nodsp`, nextpnr post-route, median of 5 seeds):** EXACT 44,707 LUT4 at 59.6 MHz, DRUM4 37,397 LUT4 (0.84x) at 57.9 MHz, DRUM_RC 50,865 LUT4 (1.14x) at 43.9 MHz; EXACT with DSPs: 13,164 LUT4 + 85 DSP at 65.7 MHz.
+- **DRUM_RC per-layer search (64 configurations, k for conv1/conv2/fc, front on validation accuracy):** lowest-cost RTL pick 3/3/3: validation 98.84% vs 8/8/8 99.16%, test 98.28% vs 98.59%, at 66.3% of 8/8/8's LUT cost proxy; lowest-cost configuration with 8/8/8's validation accuracy or better: 4/3/8 (validation 99.16%, test 98.52%) at 69.5% (fixed-multiplier PEs priced per layer; the run-time DRUM_RC PE itself is larger than EXACT).
+- **Bit-exact:** all 9 multipliers exhaustively against their product tables (65,536 pairs each, DRUM_RC at all 4 settings); 2,000/2,000 random GEMMs; 900/900 full-network inferences (100 per multiplier) and 300/300 for the 3 DRUM_RC picks with AXK set per layer, layer by layer against `ml/ax/int_ax.py`; cycle counts equal Project B's.
+<!-- END:ax_headline -->
+
+![accuracy against PE LUTs](docs/ax/pareto.png)
+
+### The multipliers
+
+The full fixed-point specification, with hand-worked examples that the self-test checks, is in
+`docs/ax/cores.md`. The Python model (`ml/ax/cores.py`) and the RTL (`rtl/ax/`) are both written
+from it.
+
+- **Sign-magnitude wrapper** (`rtl/ax/mul_sm.v`), shared by all eight approximate multipliers. It takes
+  `|a|` and `|b|` (0..128), applies the unsigned core, and restores the sign `sign(a) XOR sign(b)`.
+  A zero operand always gives 0, whatever the core. Everything outside the core is exact.
+- **TRUNCt** (t = 4, 6, 8): the exact 8 x 8 partial-product array, with every bit in result columns
+  below t dropped. A constant `C_t` is added back: the rounded expected value of the dropped bits
+  for uniform, independent operands (12, 80 and 448).
+- **MITCHELL**: logarithmic multiplication. With leading-one positions `k1`, `k2` and 7-bit mantissa
+  fractions `x1`, `x2`, the product is `2^(k1+k2) (1 + x1 + x2)` if `x1 + x2 < 1` and
+  `2^(k1+k2+1) (x1 + x2)` otherwise, truncated to an integer. It never overestimates.
+- **DRUMk** (k = 3, 4, 5): each operand keeps the k bits from its leading one down, with the lowest
+  of those bits forced to 1 (the unbiasing step). The two k-bit values are multiplied exactly, and the
+  product is shifted left by the total number of dropped bits. Operands of k bits or fewer pass
+  through exactly.
+- **DRUM_RC**: one datapath whose k (8, 5, 4 or 3) is chosen at run time by `MODE[7:6]` (`AXK`),
+  which is latched at START. Each operand is masked to DRUMk's conditioned value
+  (`(x AND NOT(2^t - 1)) OR 2^t`), then one exact 8 x 8 multiplier forms the product. At k = 3, 4, 5
+  it equals DRUM3, DRUM4, DRUM5, and at k = 8 it is exact. Every other `AXM` ignores these bits and
+  reads them as 0.
+
+### Approximate, yet bit-exact
+
+Each multiplier is a pure function of its two INT8 operands, so a 256 x 256 table describes it
+completely. The golden model `ml/ax/int_ax.py` replaces `int_ref`'s GEMM with a table GEMM
+(`sum_k T[a_k, b_k]` in int64). Everything else (requantisation, clamping, pooling) is still
+`int_ref`. With the `EXACT` table it reproduces `int_ref`'s logits on all 10,000 test images. The
+accelerator computes the same sum: each PE adds its multiplier's product once per k-step. The array
+has no valid signal and adds a product on every cycle of a tile, so the idle cycles (with zero operands)
+must add exactly 0. This is why the wrapper's zero rule matters: without it, TRUNC's constant would add
+`C_t` on every idle cycle. Cycle counts do not depend on the multiplier, and every RTL run checks
+them against Project B's cycle model.
+
+### Error-aware fine-tuning
+
+`ml/ax/finetune.py` starts from Project B's model (its FP32 checkpoint with the activation scales of
+its INT8 export) and fine-tunes with the multiplier in the loop. In the forward pass, each conv and FC
+computes the exact integer product sum of the fake-quantised operands plus an error term
+`sum_k e(a_k, w_k)`, where `e = T - a * w`. The term is gathered through im2col and the error table on
+integer tensors, then cast to float. The backward pass uses the exact product's gradient
+(straight-through): the error term is detached. Each multiplier gets 2 epochs at learning rate 1e-4,
+seed 0. If its validation accuracy is still more than 1 point below EXACT's, it gets 2 more epochs,
+once. EXACT is fine-tuned the same way, as the control for the extra training. The integer
+parameters are then re-exported. Weights stay INT8, and biases and requantisation constants follow
+the fine-tuned weights. Decisions use a 5,000-image validation split. The test set is only measured.
+
+<!-- BEGIN:ax_accuracy -->
+| Multiplier | test before | test after | change (points) | val before | val after | epochs |
+| --- | --- | --- | --- | --- | --- | --- |
+| EXACT | 98.45% | 98.63% | 0.18 | 99.18% | 99.14% | 2 |
+| TRUNC4 | 98.43% | 98.69% | 0.26 | 99.20% | 99.16% | 2 |
+| TRUNC6 | 98.40% | 98.64% | 0.24 | 99.10% | 99.20% | 2 |
+| TRUNC8 | 97.24% | 98.22% | 0.98 | 97.70% | 98.80% | 2 |
+| MITCHELL | 98.40% | 98.65% | 0.25 | 99.14% | 99.22% | 2 |
+| DRUM3 | 98.16% | 98.43% | 0.27 | 98.58% | 99.00% | 2 |
+| DRUM4 | 98.43% | 98.60% | 0.17 | 99.02% | 99.24% | 2 |
+| DRUM5 | 98.45% | 98.61% | 0.16 | 99.12% | 99.22% | 2 |
+<!-- END:ax_accuracy -->
+
+Error metrics: MED is the mean absolute error, MRED the mean relative error (over pairs whose exact
+product is non-zero), NMED is MED / 128^2, and bias is the mean signed error. The first set is
+exhaustive over all 65,536 signed pairs. The MNIST set is weighted by the joint operand histogram of
+every MAC of Project B's network on 1,000 training images (`results/ax_errors.json`).
+
+<!-- BEGIN:ax_errors -->
+| Multiplier | MED | MRED | NMED | max abs | bias | error rate | MNIST MED | MNIST MRED | MNIST bias | MNIST error rate |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| TRUNC4 | 7.76 | 1.22% | 0.047% | 37 | 0.00 | 89.8% | 3.95 | 3.95% | -0.06 | 46.9% |
+| TRUNC6 | 41.15 | 8.90% | 0.251% | 241 | 0.00 | 97.3% | 21.05 | 32.76% | -0.81 | 51.3% |
+| TRUNC8 | 191.24 | 60.22% | 1.167% | 1,089 | 0.01 | 99.2% | 119.25 | 232.45% | -7.22 | 52.1% |
+| MITCHELL | 151.34 | 3.70% | 0.924% | 1,024 | 0.00 | 87.9% | 33.73 | 3.47% | -2.20 | 43.8% |
+| DRUM3 | 478.68 | 12.29% | 2.922% | 9,216 | 0.14 | 97.8% | 137.44 | 12.51% | -13.41 | 49.5% |
+| DRUM4 | 240.69 | 5.86% | 1.469% | 4,352 | 0.07 | 94.7% | 66.07 | 5.33% | -6.06 | 44.5% |
+| DRUM5 | 120.56 | 2.67% | 0.736% | 2,112 | 0.03 | 85.7% | 30.43 | 2.12% | -1.97 | 36.0% |
+<!-- END:ax_errors -->
+
+### Run-time configuration: DRUM_RC per layer
+
+Each of the 64 per-layer settings (k for conv1, conv2 and fc) is fine-tuned for 1 epoch with its own
+tables (cached). It gets a golden accuracy on the validation split and the test set, and a cost
+proxy: the sum over layers of the layer's MACs times the `-nodsp` LUT4 count of a PE with that
+layer's multiplier (EXACT for k = 8, DRUMk otherwise). The proxy prices each layer as if it ran on
+the fixed multiplier it selects. The DRUM_RC PE itself costs the same at every k. The front is
+computed on validation accuracy. Three configurations are run on the RTL, with the host writing
+`AXK` before each layer's GEMMs. The picks are the lowest-cost front configurations within 0.5
+points of 8/8/8's validation accuracy. If the front has fewer than three such points, the
+lowest-cost other configurations within 0.5 points fill the remaining places.
+
+<!-- BEGIN:ax_rc -->
+| k conv1/conv2/fc | val acc | test acc | cost proxy | vs 8/8/8 | RTL check |
+| --- | --- | --- | --- | --- | --- |
+| 3/3/3 | 98.84% | 98.28% | 47,631,872 | 66.3% | yes |
+| 3/3/4 | 98.94% | 98.52% | 47,775,872 | 66.5% | yes |
+| 3/3/5 | 99.04% | 98.54% | 47,931,872 | 66.7% | yes |
+| 4/3/5 | 99.12% | 98.50% | 49,684,064 | 69.2% |  |
+| 4/3/8 | 99.16% | 98.52% | 49,888,064 | 69.5% |  |
+| 5/3/8 | 99.22% | 98.52% | 51,786,272 | 72.1% |  |
+<!-- END:ax_rc -->
+
+![DRUM_RC per-layer search](docs/ax/rc_search.png)
+
+### Synthesis (Project 3)
+
+Lattice LFE5U-85F, nextpnr post-route, median of 5 seeds. "PE" is one PE in a registered wrapper
+(`syn/pe_wrap.v`). The plan's flow is `synth_ecp5 -nodsp`. Plain `-nodsp` runs no Booth pass, so
+the "Booth flow" column repeats each PE with Project B's soft-multiplier flow, as a reference for the
+smallest exact soft multiplier Yosys builds. These are separate builds of the current RTL; Project
+B's and Project 1's published synthesis numbers come from their own tagged sources.
+
+<!-- BEGIN:ax_synth -->
+| Multiplier | PE LUT4 -nodsp | change vs EXACT | FF | Fmax MHz | LUT4 Booth flow | Fmax MHz Booth flow |
+| --- | --- | --- | --- | --- | --- | --- |
+| EXACT | 374 | - | 115 | 118.1 | 259 | 130.4 |
+| TRUNC4 | 321 | -14.2% | 115 | 72.2 | 321 | 73.5 |
+| TRUNC6 | 302 | -19.3% | 115 | 70.1 | 302 | 70.8 |
+| TRUNC8 | 212 | -43.3% | 115 | 84.3 | 213 | 83.9 |
+| MITCHELL | 335 | -10.4% | 115 | 60.7 | 335 | 63.5 |
+| DRUM3 | 248 | -33.7% | 115 | 64.1 | 258 | 60.5 |
+| DRUM4 | 284 | -24.1% | 115 | 62.6 | 332 | 55.3 |
+| DRUM5 | 323 | -13.6% | 115 | 61.3 | 332 | 55.7 |
+| DRUM_RC | 481 | +28.6% | 117 | 48.9 | 593 | 49.9 |
+
+EXACT PE with DSPs allowed: 69 LUT4 + 1 MULT18X18D, 144.8 MHz.
+
+| Accelerator N_ARR = 8 | flow | LUT4 | FF | DSP | EBR | Fmax MHz |
+| --- | --- | --- | --- | --- | --- | --- |
+| EXACT | nodsp | 44,707 | 7,104 | 0 | 25 | 59.6 |
+| DRUM4 | nodsp | 37,397 | 7,104 | 0 | 25 | 57.9 |
+| DRUM_RC | nodsp | 50,865 | 7,108 | 0 | 25 | 43.9 |
+| EXACT | dsp | 13,164 | 7,104 | 85 | 25 | 65.7 |
+<!-- END:ax_synth -->
+
+### Verification ladder (Project 3)
+
+<!-- BEGIN:ax_verification -->
+| Level | What | Result |
+| --- | --- | --- |
+| Error model | ml/ax/cores.py tables vs an independent per-pair model, the spec's hand-worked examples | 12 tables, 0 mismatches; 16/16 examples |
+| Unit | pe_mul for every AXM on all 65,536 signed pairs (DRUM_RC at 4 AXK), Icarus | 12/12 exhaustive runs with 0 mismatches (65,536 pairs each), 53/53 lint runs clean, 3/3 guards stop elaboration |
+| Random GEMMs | C vs int_ax bit for bit, PERF counters vs Project B's cycle model | 2,000/2,000 bit-exact, 2,000/2,000 cycle-exact (N_ARR = 8: 9 multipliers x 200; DRUM4 N_ARR = 4: 50, DRUM4 N_ARR = 16: 50, DRUM_RC N_ARR = 4: 50, DRUM_RC N_ARR = 16: 50) |
+| Directed | MODE read-back (AXK bits), AXK latched at START, ignored by fixed multipliers | 13/13 pass |
+| Cross-simulator | Icarus vs Verilator, C and PERF | 90/90 identical |
+| Network | 100 test images per multiplier, fine-tuned parameters, A / C / pooled per layer vs int_ax | 900/900 inferences bit-exact |
+| DRUM_RC per layer | the 3 picks, AXK written per layer, 100 images each | 300/300 bit-exact |
+<!-- END:ax_verification -->
+
+### Stretch goals (Project 3)
+
+<!-- BEGIN:ax_stretch -->
+| Goal | Status | Result |
+| --- | --- | --- |
+| S1 layer sensitivity map | not run yet | - |
+| S2 approximate accumulation (LOA) | not run yet | - |
+| S3 CIFAR-10 | not run yet | - |
+<!-- END:ax_stretch -->
+
+### Limitations (Project 3)
+
+- LUTs are the cost proxy. There are no power or energy numbers. ASIC power would come from
+  Project C, if it runs these PEs.
+- LUT counts use `-nodsp`. With DSPs allowed, the exact multiplier fits in one MULT18X18D, and the
+  exact PE then needs fewer LUTs than any approximate PE (synthesis table). The savings apply only
+  where multipliers must be built from LUTs.
+- The savings depend on the baseline. Against plain `-nodsp`, every fixed approximate multiplier
+  takes fewer PE LUTs than EXACT. Against Yosys's Booth-mapped exact multiplier (Project B's
+  soft-multiplier flow), most do not. The exact sign-magnitude wrapper (two operand negations, one
+  result negation, the zero rule) adds logic that a signed exact multiplier does not need. Its cost
+  was not synthesised separately.
+- Every approximate PE has a lower Fmax estimate than EXACT. The critical path runs through the
+  multiplier in each case: absolute value, leading-one detection and shifts are deeper logic than
+  Yosys's carry-chain exact multiplier. No pipelining was added, to keep Project B's 2-stage PE timing.
+- DRUM_RC is larger and slower than EXACT. Its masking logic and exact 8 x 8 multiplier come on top of
+  the wrapper. The plan's risk table expected this, and the fallback is to report it.
+- One small network (the MNIST CNN). Its accuracy is robust to multiplier error, so the accuracy
+  differences between multipliers are small and partly within the run-to-run variation of
+  fine-tuning (the EXACT control row shows how much extra training alone moves accuracy).
+- RTL bit-exactness covers 100 test images per multiplier and per DRUM_RC pick, plus the random
+  GEMMs. Accuracy on the full test set comes from the golden model, which the RTL matches on
+  those samples.
+- The DRUM_RC cost proxy prices each layer at the fixed multiplier it selects. A real
+  run-time-configurable PE pays for its largest mode everywhere (see its synthesis row).
+- Fine-tuning ran on the Apple MPS backend, which is not bit-reproducible. The fine-tuned
+  checkpoints are committed in `ml/checkpoints/ax/`, and `make all` re-exports from them.
+
 ## Reproduce on macOS
 
 ```
@@ -498,4 +709,8 @@ quantisation, lint, unit tests, GEMM tests and cross-simulator checks at N_ARR =
 whole-network runs, the model check, the sweep, the ablations, synthesis, waveforms and these
 tables (`make results`). `make regress` is the quick regression run before every commit.
 Project 1 adds `make mp-all` (QAT for the 27 configurations from committed checkpoints, unit tests,
-random GEMMs, network runs, model check, synthesis and its tables), which `make all` runs last.
+random GEMMs, network runs, model check, synthesis and its tables), which `make all` runs after
+Project B's targets. Project 3 adds `make ax-all`, which `make all` runs last. It covers the cores'
+self-test and error metrics, the exhaustive multiplier tests, fine-tuning (re-exported from the committed
+checkpoints in `ml/checkpoints/ax/`), random GEMMs, network runs, synthesis, the DRUM_RC search
+(cached checkpoints in `ml/checkpoints/ax/rc/`), the stretch goals and its tables.
