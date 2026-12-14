@@ -3,8 +3,8 @@
 Source of truth for where the work stands. Decisions: `DECISIONS.md`. One section per project.
 
 **Active project:** Project 3, approximate multipliers with error-aware retraining (`APPROX_PLAN.md`)
-**Current phase:** AX3 (accuracy before and after fine-tuning); AX4-AX6 scripts written (scripts/ax_gemm.py, ax_net.py, ax_synth.py, ml/ax/rc_search.py; Makefile targets ax-gemm, ax-net, ax-rc-search, ax-synth)
-**Next step:** make ax-train (fine-tuning, checkpoints in ml/checkpoints/ax/), commit AX3; then make ax-gemm, make ax-net (AX4, advisor before commit)
+**Current phase:** AX4 (RTL GEMMs and full network); AX5 64-configuration fine-tuning running in the background (ml/ax/rc_search.py --train-only, checkpoints ml/checkpoints/ax/rc/, log build/ax5_rc_train.log)
+**Next step:** make ax-gemm, make ax-net; advisor before committing AX4; then make ax-synth PART=pe (AX5 cost proxy), make ax-rc-search
 **Open issues:** none
 
 ## Project 3: approximate multipliers (APPROX_PLAN.md)
@@ -27,9 +27,10 @@ Regression before every commit from AX2 on: `make regress` (Project B unit, lint
 - [x] acceptance: make ax-unit PASS, make regress PASS (identical), make mp-unit PASS, make waves unchanged; Project 1 synthesis now reads its frozen sources (P1_SRC 4670de7); full mp-gemm reproduces results/mp_gemm*.json exactly (mp-synth re-run: see AX3)
 
 ### AX3: Accuracy before and after fine-tuning
-- [ ] ml/ax/int_ax.py; EXACT cross-check vs int_ref on 10,000 images
-- [ ] golden accuracy per multiplier with Project B's parameters; error-aware fine-tuning (ml/ax/finetune.py); re-measure
-- [ ] acceptance: cross-check passes; results/ax_accuracy.json before and after for every multiplier
+- [x] ml/ax/int_ax.py (table GEMM through int_ref.run_layer's new gemm_fn hook); EXACT cross-check: logits equal int_ref on all 10,000 test images
+- [x] golden accuracy per multiplier with Project B's parameters; error-aware fine-tuning (ml/ax/finetune.py, 2 epochs each, MPS, no multiplier needed the extra epochs; EXACT fine-tuned as the control); checkpoints committed in ml/checkpoints/ax/; re-export to build/ax/export/<name>.npz; a cached rerun reproduces every number
+- [x] acceptance: make ax-train PASS, results/ax_accuracy.json before and after for every multiplier (DRUM_RC: one k for every layer is EXACT/DRUM5/DRUM4/DRUM3; per layer in AX5); make regress PASS (identical), make mp-unit PASS
+- [x] AX2 follow-up: full mp-synth from P1_SRC reproduces results/mp_synth.json exactly (Yosys stats and every nextpnr result); only timing lines of the nextpnr logs differed, logs restored
 
 ### AX4: RTL GEMMs and full network
 - [ ] host/driver.py axm/axk; scripts/gen_gemm_tests.py golden tables

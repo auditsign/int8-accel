@@ -1,0 +1,227 @@
+{
+ "test_images": 10000,
+ "val_images": 5000,
+ "train_images": 55000,
+ "exact_crosscheck": {
+  "images": 10000,
+  "int_ax_equals_int_ref_logits": true
+ },
+ "rebuild_equals_project_b_export": true,
+ "project_b_exact_val_acc": 99.18,
+ "recipe": {
+  "start": "ml/checkpoints/mnist_fp32.pt with Project B's activation scales (its INT8 export)",
+  "epochs": 2,
+  "extra_epochs": 2,
+  "extra_if_val_below_exact_by": 1.0,
+  "lr": 0.0001,
+  "batch": 64,
+  "seed": 0,
+  "optimizer": "Adam",
+  "device": "mps",
+  "forward": "exact integer product sum + sum of e = T - a*w (im2col from strided slices, equal to F.unfold, + error table)",
+  "backward": "exact-product gradient (straight-through)"
+ },
+ "act_scales": {
+  "conv1": 0.024994838894821528,
+  "conv2": 0.08793084086019151
+ },
+ "multipliers": {
+  "EXACT": {
+   "axm": "EXACT",
+   "before_test_acc": 98.45,
+   "after_test_acc": 98.63,
+   "before_val_acc": 99.18,
+   "after_val_acc": 99.14,
+   "epochs": 2,
+   "extra_epochs_run": false,
+   "log": [
+    {
+     "epoch": 1,
+     "lr": 0.0001,
+     "train_loss": 0.03578174169036475
+    },
+    {
+     "epoch": 2,
+     "lr": 0.0001,
+     "train_loss": 0.034814289305562324,
+     "val_int_acc": 99.14
+    }
+   ],
+   "clamp_notes": [],
+   "export": "build/ax/export/EXACT.npz"
+  },
+  "TRUNC4": {
+   "axm": "TRUNC4",
+   "before_test_acc": 98.42999999999999,
+   "after_test_acc": 98.69,
+   "before_val_acc": 99.2,
+   "after_val_acc": 99.16,
+   "epochs": 2,
+   "extra_epochs_run": false,
+   "log": [
+    {
+     "epoch": 1,
+     "lr": 0.0001,
+     "train_loss": 0.035808829499713396
+    },
+    {
+     "epoch": 2,
+     "lr": 0.0001,
+     "train_loss": 0.03489015487039631,
+     "val_int_acc": 99.16
+    }
+   ],
+   "clamp_notes": [],
+   "export": "build/ax/export/TRUNC4.npz"
+  },
+  "TRUNC6": {
+   "axm": "TRUNC6",
+   "before_test_acc": 98.4,
+   "after_test_acc": 98.64,
+   "before_val_acc": 99.1,
+   "after_val_acc": 99.2,
+   "epochs": 2,
+   "extra_epochs_run": false,
+   "log": [
+    {
+     "epoch": 1,
+     "lr": 0.0001,
+     "train_loss": 0.03655887094289064
+    },
+    {
+     "epoch": 2,
+     "lr": 0.0001,
+     "train_loss": 0.03559347246627916,
+     "val_int_acc": 99.2
+    }
+   ],
+   "clamp_notes": [],
+   "export": "build/ax/export/TRUNC6.npz"
+  },
+  "TRUNC8": {
+   "axm": "TRUNC8",
+   "before_test_acc": 97.24000000000001,
+   "after_test_acc": 98.22,
+   "before_val_acc": 97.7,
+   "after_val_acc": 98.8,
+   "epochs": 2,
+   "extra_epochs_run": false,
+   "log": [
+    {
+     "epoch": 1,
+     "lr": 0.0001,
+     "train_loss": 0.051906417069380935
+    },
+    {
+     "epoch": 2,
+     "lr": 0.0001,
+     "train_loss": 0.04645398598936471,
+     "val_int_acc": 98.8
+    }
+   ],
+   "clamp_notes": [],
+   "export": "build/ax/export/TRUNC8.npz"
+  },
+  "MITCHELL": {
+   "axm": "MITCHELL",
+   "before_test_acc": 98.4,
+   "after_test_acc": 98.65,
+   "before_val_acc": 99.14,
+   "after_val_acc": 99.22,
+   "epochs": 2,
+   "extra_epochs_run": false,
+   "log": [
+    {
+     "epoch": 1,
+     "lr": 0.0001,
+     "train_loss": 0.036964795989881866
+    },
+    {
+     "epoch": 2,
+     "lr": 0.0001,
+     "train_loss": 0.03578855859881098,
+     "val_int_acc": 99.22
+    }
+   ],
+   "clamp_notes": [],
+   "export": "build/ax/export/MITCHELL.npz"
+  },
+  "DRUM3": {
+   "axm": "DRUM3",
+   "before_test_acc": 98.16,
+   "after_test_acc": 98.42999999999999,
+   "before_val_acc": 98.58,
+   "after_val_acc": 99.0,
+   "epochs": 2,
+   "extra_epochs_run": false,
+   "log": [
+    {
+     "epoch": 1,
+     "lr": 0.0001,
+     "train_loss": 0.04290389880937609
+    },
+    {
+     "epoch": 2,
+     "lr": 0.0001,
+     "train_loss": 0.041326356588304046,
+     "val_int_acc": 99.0
+    }
+   ],
+   "clamp_notes": [],
+   "export": "build/ax/export/DRUM3.npz"
+  },
+  "DRUM4": {
+   "axm": "DRUM4",
+   "before_test_acc": 98.42999999999999,
+   "after_test_acc": 98.6,
+   "before_val_acc": 99.02,
+   "after_val_acc": 99.24,
+   "epochs": 2,
+   "extra_epochs_run": false,
+   "log": [
+    {
+     "epoch": 1,
+     "lr": 0.0001,
+     "train_loss": 0.03728118245127526
+    },
+    {
+     "epoch": 2,
+     "lr": 0.0001,
+     "train_loss": 0.03632421603758227,
+     "val_int_acc": 99.24
+    }
+   ],
+   "clamp_notes": [],
+   "export": "build/ax/export/DRUM4.npz"
+  },
+  "DRUM5": {
+   "axm": "DRUM5",
+   "before_test_acc": 98.45,
+   "after_test_acc": 98.61,
+   "before_val_acc": 99.11999999999999,
+   "after_val_acc": 99.22,
+   "epochs": 2,
+   "extra_epochs_run": false,
+   "log": [
+    {
+     "epoch": 1,
+     "lr": 0.0001,
+     "train_loss": 0.035987335279651665
+    },
+    {
+     "epoch": 2,
+     "lr": 0.0001,
+     "train_loss": 0.03505407698438926,
+     "val_int_acc": 99.22
+    }
+   ],
+   "clamp_notes": [],
+   "export": "build/ax/export/DRUM5.npz"
+  },
+  "DRUM_RC": {
+   "axm": "DRUM_RC",
+   "note": "one k for every layer gives the tables of EXACT (k = 8), DRUM5, DRUM4 and DRUM3, so those rows apply; per-layer k: results/ax_rc_search.json"
+  }
+ },
+ "pass": true
+}

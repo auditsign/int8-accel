@@ -12,7 +12,8 @@ Public API (stable; documented per function):
     raw_out(acc, b_q)                            RAW_INT32_OUT post-processing: acc + b_q
     maxpool2(x)                                  2x2 stride-2 max pool, floor
     layer_params(npz)                            exported .npz -> list of per-layer dicts
-    run_layer(p, x)                              one layer, returns every intermediate tensor
+    run_layer(p, x, gemm_fn=None)                one layer, returns every intermediate tensor
+                                                 (gemm_fn replaces gemm; ml/ax/int_ax.py's table GEMM)
     run_network(npz, images, return_layers=False)   whole network -> INT32 logits
     acc_bound(p, a_max=128)                      worst-case |acc + b_q| for a layer (overflow proof)
 
@@ -161,15 +162,17 @@ def post(p, acc):
     return requant(acc, p["b_q"], p["m"], p["sh"], p["lo"], p["hi"])
 
 
-def run_layer(p, x):
+def run_layer(p, x, gemm_fn=None):
     """Run one layer on a batch. x: int64 [n, C, H, W] (conv) or [n, ...] (fc, flattened CHW).
+    gemm_fn: optional replacement for gemm(A, B) with the same signature (Project 3's approximate
+    product-table GEMM, ml/ax/int_ax.py); None is the exact GEMM. Everything else is unchanged.
 
     Returns a dict of intermediates:
       A [n, M, K] (GEMM operand), acc [n, M, N] (exact int64), y [n, M, N] (post-processed, the
       accelerator's C output), fmap ([n, N, OH, OW] for conv, [n, N] for fc), out (after pooling).
     """
     A, hw = gemm_operand(p, x)
-    acc = gemm(A, p["B"])
+    acc = (gemm_fn or gemm)(A, p["B"])
     y = post(p, acc)
     n = A.shape[0]
     if hw is not None:

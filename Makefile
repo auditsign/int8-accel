@@ -344,8 +344,11 @@ ax-errors: $(BUILD)/export/mnist_int8.npz
 # wrappers) and of the elaboration guards -> results/ax_unit.json.
 ax-unit:
 	@$(PY) scripts/ax_unit.py
-ax-train:
-	$(AX_STUB)
+# AX3: golden accuracy per multiplier with Project B's parameters, error-aware fine-tuning (cached in
+# ml/checkpoints/ax/, FORCE=1 retrains), re-export to build/ax/export/, accuracy after, the EXACT
+# cross-check (int_ax == int_ref on 10,000 images) -> results/ax_accuracy.json.
+ax-train: $(BUILD)/export/mnist_int8.npz
+	@$(PY) ml/ax/finetune.py $(if $(filter 1,$(FORCE)),--force 1)
 ax-gemm:
 	$(AX_STUB)
 ax-net:
