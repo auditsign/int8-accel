@@ -17,6 +17,9 @@
 // weight-stationary engine (ws_controller, ws_array, ws_acc, a second feed_b as the A row
 // fetcher) behind the same registers, buffers, PPU and C writer. S4 is only defined with
 // EN_HWIM2COL = 0 and EN_DBUF = 0.
+// AXM (Project 3, APPROX_PLAN.md, default 0 = EXACT = Project B): the PE multiplier, exact or one
+// of the approximate multipliers (rtl/ax). With AXM = DRUM_RC, MODE[7:6] = AXK selects k at run
+// time (latched at START, broadcast to every PE). AXM != 0 needs MP_IMPL = 0 and DATAFLOW = 0.
 module accel_top #(
     parameter N_ARR      = 8,
     parameter PPU_STAGES = 3,
@@ -28,7 +31,8 @@ module accel_top #(
     parameter EN_DBUF    = 0,
     parameter DATAFLOW   = 0,
     parameter ACC_ROWS   = 1024,
-    parameter MP_IMPL    = 0        // Project 1 PE multiplier: 0 NONE (Project B), 1 MUX, 2 BRICK
+    parameter MP_IMPL    = 0,       // Project 1 PE multiplier: 0 NONE (Project B), 1 MUX, 2 BRICK
+    parameter AXM        = 0        // Project 3 PE multiplier: 0 EXACT (Project B), 1..8 (accel_defines.vh)
 ) (
     input  wire        clk,
     input  wire        rst,
@@ -57,6 +61,18 @@ module accel_top #(
         end
         if (MP_IMPL != 0 && (DATAFLOW != 0 || EN_HWIM2COL != 0)) begin : g_bad_mp_mix
             mixed_precision_needs_DATAFLOW_0_and_EN_HWIM2COL_0 u_stop ();
+        end
+        // Project 3: the approximate multipliers replace the output-stationary PE's pe_mul. They
+        // are not combined with Project 1's lane multipliers (APPROX_PLAN.md 2.1), and the S4
+        // engine has its own PE (ws_pe, exact).
+        if (AXM < 0 || AXM > 8) begin : g_bad_axm
+            unsupported_AXM_must_be_0_to_8 u_stop ();
+        end
+        if (AXM != 0 && MP_IMPL != 0) begin : g_bad_axm_mp
+            approximate_multipliers_need_MP_IMPL_0 u_stop ();
+        end
+        if (AXM != 0 && DATAFLOW != 0) begin : g_bad_axm_ws
+            approximate_multipliers_need_DATAFLOW_0 u_stop ();
         end
     endgenerate
 
@@ -97,9 +113,10 @@ module accel_top #(
     wire [15:0] im_abase, im_cw, im_ow, im_rowj, im_krw, im_krj;
     wire [15:0] pl_dst, pl_ph, pl_pw, pl_pstep, pl_rstep, pl_down;   // used by pool_unit (S1)
     wire [1:0]  mode_prec, mode_oprec;     // Project 1 MODE fields (output-stationary engine only)
+    wire [1:0]  mode_axk;                  // Project 3 MODE[7:6] (output-stationary engine only)
     /* verilator lint_on UNUSEDSIGNAL */
 
-    regs #(.N_ARR(N_ARR), .EN_HWIM2COL(EN_HWIM2COL), .MP_IMPL(MP_IMPL)) u_regs (
+    regs #(.N_ARR(N_ARR), .EN_HWIM2COL(EN_HWIM2COL), .MP_IMPL(MP_IMPL), .AXM(AXM)) u_regs (
         .clk(clk), .rst(rst),
         .wr(bus_we && is_reg), .rd(bus_re && is_reg), .addr(bus_addr[7:0]),
         .wdata(bus_wdata), .rdata(reg_rdata),
@@ -111,7 +128,7 @@ module accel_top #(
         .im_cfg(im_cfg), .im_abase(im_abase), .im_cw(im_cw), .im_ow(im_ow), .im_rowj(im_rowj),
         .im_krw(im_krw), .im_krj(im_krj), .pl_dst(pl_dst), .pl_ph(pl_ph), .pl_pw(pl_pw),
         .pl_pstep(pl_pstep), .pl_rstep(pl_rstep), .pl_down(pl_down),
-        .prec(mode_prec), .out_prec(mode_oprec)
+        .prec(mode_prec), .out_prec(mode_oprec), .axk(mode_axk)
     );
 
     assign bus_rdata = rd_is_reg ? reg_rdata : buf_rdata;
@@ -203,9 +220,10 @@ module accel_top #(
             wire [N_ARR*8-1:0] a_row;
             wire [1:0]        run_prec;     // Project 1: latched at START, broadcast to every PE
             wire [1:0]        run_oprec;    // Project 1: output clamp ceiling
+            wire [1:0]        run_axk;      // Project 3: DRUM_RC k, latched at START, broadcast to every PE
 
             controller #(.N_ARR(N_ARR), .PPU_STAGES(PPU_STAGES), .PBW(PBW),
-                         .EN_HWIM2COL(EN_HWIM2COL), .EN_DBUF(EN_DBUF), .MP_IMPL(MP_IMPL)) u_ctrl (
+                         .EN_HWIM2COL(EN_HWIM2COL), .EN_DBUF(EN_DBUF), .MP_IMPL(MP_IMPL), .AXM(AXM)) u_ctrl (
                 .clk(clk), .rst(erst), .start(start),
                 .dim_m(dim_m), .dim_n(dim_n), .dim_k(dim_k),
                 .a_base(a_base), .b_base(b_base), .c_base(c_base), .p_base(p_base),
@@ -220,7 +238,8 @@ module accel_top #(
                 .im_en(im_cfg[0]), .pool_en(im_cfg[1]), .pool_done(pool_done), .im_on(im_on),
                 .wk_rst(wk_rst), .wk_step(wk_step), .wk_idx(wk_idx), .pool_start(pool_start),
                 .cap(cap), .dshift(dshift), .cw_clr(cw_clr),
-                .prec(mode_prec), .out_prec(mode_oprec), .run_prec(run_prec), .run_oprec(run_oprec)
+                .prec(mode_prec), .out_prec(mode_oprec), .run_prec(run_prec), .run_oprec(run_oprec),
+                .axk(mode_axk), .run_axk(run_axk)
             );
 
             feed_a #(.N_ARR(N_ARR), .ABW(ABW), .EN_HWIM2COL(EN_HWIM2COL)) u_fa (
@@ -231,10 +250,10 @@ module accel_top #(
                 .im_krw(im_krw), .im_krj(im_krj), .wk_rst(wk_rst), .wk_step(wk_step), .wk_idx(wk_idx)
             );
 
-            systolic_array #(.N_ARR(N_ARR), .EN_DBUF(EN_DBUF), .MP_IMPL(MP_IMPL)) u_arr (
+            systolic_array #(.N_ARR(N_ARR), .EN_DBUF(EN_DBUF), .MP_IMPL(MP_IMPL), .AXM(AXM)) u_arr (
                 .clk(clk), .rst(erst), .clr(tile_clr), .shift(arr_shift),
                 .a_left(a_row), .b_top(b_vec), .acc_top(acc_top), .cap(cap), .dshift(dshift),
-                .prec(run_prec)
+                .prec(run_prec), .axk(run_axk)
             );
             assign fb_clr  = tile_clr;
             assign e_prec  = run_prec;

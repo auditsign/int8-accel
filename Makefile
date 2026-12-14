@@ -57,7 +57,7 @@ ablate: $(BUILD)/export/mnist_int8.npz
 	@$(PY) ml/ablate.py --force $(FORCE)
 
 # ------------------------------------------------------------------ RTL
-RTL := $(sort $(wildcard rtl/*.v) $(wildcard rtl/mp/*.v))
+RTL := $(sort $(wildcard rtl/*.v) $(wildcard rtl/mp/*.v) $(wildcard rtl/ax/*.v))
 IVERILOG := iverilog -g2012 -Wall -Wno-timescale -Irtl
 VLINT := verilator --lint-only -Wall -Irtl $(RTL)
 
@@ -339,8 +339,11 @@ AX_STUB  = @echo "$@: not implemented yet (APPROX_PLAN.md)"; exit 1
 ax-errors: $(BUILD)/export/mnist_int8.npz
 	@$(PY) ml/ax/test_cores.py
 	@$(PY) ml/ax/errors.py
+# AX2: exhaustive pe_mul test (Icarus, 65,536 pairs) for every AXM and every DRUM_RC k setting
+# against the tables of ml/ax/cores.py; lint of every variant (pe_mul, accel_top, the synthesis
+# wrappers) and of the elaboration guards -> results/ax_unit.json.
 ax-unit:
-	$(AX_STUB)
+	@$(PY) scripts/ax_unit.py
 ax-train:
 	$(AX_STUB)
 ax-gemm:

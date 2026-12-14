@@ -37,10 +37,13 @@ BIN = os.path.join(ROOT, "tools", "oss-cad-suite", "bin")
 BUILD = os.path.join(ROOT, "build", "synth")
 LOGS = os.path.join(ROOT, "results", "synth_logs")
 # Source tree read by Yosys and the working directory of every tool run. Project B's synthesis
-# (this script's main and stretch S4) uses the tagged tree, see use_tag(); Project 1 (MP6) uses the
-# working tree.
+# (this script's main and stretch S4) uses the tagged tree, see use_tag(); Project 1 (MP6) uses P1_SRC;
+# Project 3 (AX6, scripts/ax_synth.py) uses the working tree.
 SRC = ROOT
 PB_TAG = "project-b-final"
+# Project 1's synthesis sources: the last commit before Project 3 (its rtl/ and syn/ differ from
+# 598e5b7, which produced results/mp_synth.json and mp_stretch_s2.json, only in comments).
+P1_SRC = "4670de7"
 SIZES = (4, 8, 16)
 SEEDS = (1, 2, 3, 4, 5)
 ECP5_DSP = 156          # MULT18X18D on the LFE5U-85F
@@ -52,17 +55,19 @@ ENV = dict(os.environ, PATH=BIN + os.pathsep + os.environ.get("PATH", ""))
 PNR_TIMEOUT_S = 3 * 3600   # one nextpnr seed; a router that never converges becomes a seed error
 
 
-def use_tag(tag=PB_TAG):
-    """Synthesise the rtl/ and syn/ of a git tag instead of the working tree.
+def use_tag(tag=PB_TAG, name="pb_tag"):
+    """Synthesise the rtl/ and syn/ of a git tag (or commit) instead of the working tree.
 
     Yosys/ABC technology mapping depends on incidental naming in the sources, so any later edit
     to the RTL (even one that leaves the default-parameter logic unchanged, as Project 1's MP_IMPL
     does) can move LUT counts and Fmax. Project B's published synthesis numbers therefore come from
     the tagged sources, extracted into build/pb_tag and read there as rtl/*.v exactly as in Phase 8
     (verified to reproduce the committed N8 Yosys stat and seed-1 Fmax exactly). DECISIONS.md, MP2.
+    Project 1's synthesis (scripts/mp_synth.py) reads P1_SRC the same way, into build/p1_src
+    (DECISIONS.md, AX2), so Project 3's RTL edits cannot move Project 1's numbers either.
     """
     global SRC
-    dst = os.path.join(ROOT, "build", "pb_tag")
+    dst = os.path.join(ROOT, "build", name)
     rev = subprocess.run(["git", "rev-parse", f"{tag}^{{commit}}"], cwd=ROOT, capture_output=True,
                          text=True, check=True).stdout.strip()
     marker = os.path.join(dst, ".tag_commit")
@@ -96,7 +101,7 @@ def yosys(template, n, out, opts="", chparam=""):
     chparam: extra "-set NAME value" pairs for the top's chparam (Project 1); templates without
     @CHPARAM@ (the tagged Project B ones) ignore it."""
     srcs = sorted(glob(os.path.join(SRC, "rtl", "*.v")) + glob(os.path.join(SRC, "rtl", "*.vh"))
-                  + glob(os.path.join(SRC, "rtl", "mp", "*.v")))
+                  + glob(os.path.join(SRC, "rtl", "mp", "*.v")) + glob(os.path.join(SRC, "rtl", "ax", "*.v")))
     rtl = " ".join(os.path.relpath(p, SRC) for p in srcs if p.endswith(".v"))
     with open(os.path.join(SRC, "syn", template)) as f:
         script = f.read()

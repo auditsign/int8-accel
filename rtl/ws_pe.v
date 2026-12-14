@@ -25,10 +25,11 @@ module ws_pe (
     wire signed [15:0] p;
     reg  signed [15:0] prod;
 
-    pe_mul u_mul (
-        .a (a_in),
-        .b (w),
-        .p (p)
+    pe_mul u_mul (                  // exact (AXM = 0): Project 3 needs DATAFLOW = 0 (accel_top)
+        .a   (a_in),
+        .b   (w),
+        .axk (2'b00),
+        .p   (p)
     );
 
     always @(posedge clk) begin

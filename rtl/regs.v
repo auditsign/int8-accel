@@ -17,10 +17,15 @@
 // OUT_PREC = 11 is reserved and behaves as 00 (clamp ceiling 127). With MP_IMPL = 0 ERR reads 0.
 // S1 (EN_HWIM2COL = 1): IM_* and PL_* registers at 0x40-0x70 (16 bits, IM_CFG 2 bits). With
 // EN_HWIM2COL = 0 they do not exist: those offsets read 0 and writes are ignored.
+// AXM = DRUM_RC (Project 3, APPROX_PLAN.md section 2.3): MODE[7:6] = AXK, a separate 2-bit field
+// that reads back at [7:6] (the controller latches it at START). With any other AXM it does not
+// exist: MODE[7:6] reads 0 and writes to it are ignored, as in Project B. MODE[5:2] keep their
+// Project 1 meaning (MP_IMPL != 0 only; AXM != 0 needs MP_IMPL = 0).
 module regs #(
     parameter N_ARR       = 8,
     parameter EN_HWIM2COL = 0,
-    parameter MP_IMPL     = 0
+    parameter MP_IMPL     = 0,
+    parameter AXM         = 0
 ) (
     input  wire        clk,
     input  wire        rst,
@@ -50,6 +55,7 @@ module regs #(
     output wire        irq_done,
     output wire [1:0]  prec,         // Project 1: MODE[3:2] (0 when MP_IMPL = 0)
     output wire [1:0]  out_prec,     // Project 1: MODE[5:4] (0 when MP_IMPL = 0)
+    output wire [1:0]  axk,          // Project 3: MODE[7:6] (0 unless AXM = DRUM_RC)
     output wire [1:0]  im_cfg,
     output wire [15:0] im_abase, im_cw, im_ow, im_rowj, im_krw, im_krj,
     output wire [15:0] pl_dst, pl_ph, pl_pw, pl_pstep, pl_rstep, pl_down
@@ -116,6 +122,22 @@ module regs #(
             assign err      = 1'b0;
             assign prec     = 2'b00;
             assign out_prec = 2'b00;
+        end
+    endgenerate
+
+    // ---------------------------------------------------------------- Project 3 MODE[7:6] (AXK)
+    generate
+        if (AXM == `AXM_DRUM_RC) begin : g_axmode
+            reg [1:0] r_axk;
+            always @(posedge clk) begin
+                if (rst)
+                    r_axk <= 2'b00;
+                else if (wr && addr == `REG_MODE)
+                    r_axk <= wdata[`MODE_AXK +: 2];
+            end
+            assign axk = r_axk;
+        end else begin : g_noaxmode
+            assign axk = 2'b00;
         end
     endgenerate
 
@@ -196,7 +218,7 @@ module regs #(
                 `REG_B_BASE:      rdata <= {16'd0, b_base};
                 `REG_C_BASE:      rdata <= {16'd0, c_base};
                 `REG_P_BASE:      rdata <= {16'd0, p_base};
-                `REG_MODE:        rdata <= {{(32-MODE_W){1'b0}}, mode};
+                `REG_MODE:        rdata <= {{(32-MODE_W){1'b0}}, mode} | {24'd0, axk, 6'd0};
                 `REG_PERF_CYCLES: rdata <= perf_cycles;
                 `REG_PERF_MAC:    rdata <= perf_mac;
                 `REG_PERF_STALLS: rdata <= perf_stalls;

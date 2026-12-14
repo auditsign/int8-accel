@@ -1,0 +1,304 @@
+{
+ "exhaustive": {
+  "EXACT": {
+   "axm": "EXACT",
+   "axm_code": 0,
+   "axk": 0,
+   "k": null,
+   "pairs": 65536,
+   "mismatches": 0,
+   "icarus_warnings": 0,
+   "pass": true
+  },
+  "TRUNC4": {
+   "axm": "TRUNC4",
+   "axm_code": 1,
+   "axk": 0,
+   "k": null,
+   "pairs": 65536,
+   "mismatches": 0,
+   "icarus_warnings": 0,
+   "pass": true
+  },
+  "TRUNC6": {
+   "axm": "TRUNC6",
+   "axm_code": 2,
+   "axk": 0,
+   "k": null,
+   "pairs": 65536,
+   "mismatches": 0,
+   "icarus_warnings": 0,
+   "pass": true
+  },
+  "TRUNC8": {
+   "axm": "TRUNC8",
+   "axm_code": 3,
+   "axk": 0,
+   "k": null,
+   "pairs": 65536,
+   "mismatches": 0,
+   "icarus_warnings": 0,
+   "pass": true
+  },
+  "MITCHELL": {
+   "axm": "MITCHELL",
+   "axm_code": 4,
+   "axk": 0,
+   "k": null,
+   "pairs": 65536,
+   "mismatches": 0,
+   "icarus_warnings": 0,
+   "pass": true
+  },
+  "DRUM3": {
+   "axm": "DRUM3",
+   "axm_code": 5,
+   "axk": 0,
+   "k": null,
+   "pairs": 65536,
+   "mismatches": 0,
+   "icarus_warnings": 0,
+   "pass": true
+  },
+  "DRUM4": {
+   "axm": "DRUM4",
+   "axm_code": 6,
+   "axk": 0,
+   "k": null,
+   "pairs": 65536,
+   "mismatches": 0,
+   "icarus_warnings": 0,
+   "pass": true
+  },
+  "DRUM5": {
+   "axm": "DRUM5",
+   "axm_code": 7,
+   "axk": 0,
+   "k": null,
+   "pairs": 65536,
+   "mismatches": 0,
+   "icarus_warnings": 0,
+   "pass": true
+  },
+  "DRUM_RC_k8": {
+   "axm": "DRUM_RC",
+   "axm_code": 8,
+   "axk": 0,
+   "k": 8,
+   "pairs": 65536,
+   "mismatches": 0,
+   "icarus_warnings": 0,
+   "pass": true
+  },
+  "DRUM_RC_k5": {
+   "axm": "DRUM_RC",
+   "axm_code": 8,
+   "axk": 1,
+   "k": 5,
+   "pairs": 65536,
+   "mismatches": 0,
+   "icarus_warnings": 0,
+   "pass": true
+  },
+  "DRUM_RC_k4": {
+   "axm": "DRUM_RC",
+   "axm_code": 8,
+   "axk": 2,
+   "k": 4,
+   "pairs": 65536,
+   "mismatches": 0,
+   "icarus_warnings": 0,
+   "pass": true
+  },
+  "DRUM_RC_k3": {
+   "axm": "DRUM_RC",
+   "axm_code": 8,
+   "axk": 3,
+   "k": 3,
+   "pairs": 65536,
+   "mismatches": 0,
+   "icarus_warnings": 0,
+   "pass": true
+  }
+ },
+ "lint": {
+  "pe_mul_AXM0": {
+   "pass": true
+  },
+  "pe_mul_AXM1": {
+   "pass": true
+  },
+  "pe_mul_AXM2": {
+   "pass": true
+  },
+  "pe_mul_AXM3": {
+   "pass": true
+  },
+  "pe_mul_AXM4": {
+   "pass": true
+  },
+  "pe_mul_AXM5": {
+   "pass": true
+  },
+  "pe_mul_AXM6": {
+   "pass": true
+  },
+  "pe_mul_AXM7": {
+   "pass": true
+  },
+  "pe_mul_AXM8": {
+   "pass": true
+  },
+  "accel_top_N8_AXM0": {
+   "pass": true
+  },
+  "accel_top_N8_AXM1": {
+   "pass": true
+  },
+  "accel_top_N8_AXM2": {
+   "pass": true
+  },
+  "accel_top_N8_AXM3": {
+   "pass": true
+  },
+  "accel_top_N8_AXM4": {
+   "pass": true
+  },
+  "accel_top_N8_AXM5": {
+   "pass": true
+  },
+  "accel_top_N8_AXM6": {
+   "pass": true
+  },
+  "accel_top_N8_AXM7": {
+   "pass": true
+  },
+  "accel_top_N8_AXM8": {
+   "pass": true
+  },
+  "accel_top_N4_AXM6": {
+   "pass": true
+  },
+  "accel_top_N4_AXM8": {
+   "pass": true
+  },
+  "accel_top_N16_AXM6": {
+   "pass": true
+  },
+  "accel_top_N16_AXM8": {
+   "pass": true
+  },
+  "accel_top_N8_AXM8_dbuf_hwim2col": {
+   "pass": true
+  },
+  "pb_s1_N4": {
+   "pass": true
+  },
+  "pb_s2_N4_H0": {
+   "pass": true
+  },
+  "pb_s2_N4_H1": {
+   "pass": true
+  },
+  "pb_s4_N4": {
+   "pass": true
+  },
+  "pb_s1_N8": {
+   "pass": true
+  },
+  "pb_s2_N8_H0": {
+   "pass": true
+  },
+  "pb_s2_N8_H1": {
+   "pass": true
+  },
+  "pb_s4_N8": {
+   "pass": true
+  },
+  "pb_s1_N16": {
+   "pass": true
+  },
+  "pb_s2_N16_H0": {
+   "pass": true
+  },
+  "pb_s2_N16_H1": {
+   "pass": true
+  },
+  "pb_s4_N16": {
+   "pass": true
+  },
+  "pe_wrap_AXM0": {
+   "pass": true
+  },
+  "accel_wrap_N8_AXM0": {
+   "pass": true
+  },
+  "pe_wrap_AXM1": {
+   "pass": true
+  },
+  "accel_wrap_N8_AXM1": {
+   "pass": true
+  },
+  "pe_wrap_AXM2": {
+   "pass": true
+  },
+  "accel_wrap_N8_AXM2": {
+   "pass": true
+  },
+  "pe_wrap_AXM3": {
+   "pass": true
+  },
+  "accel_wrap_N8_AXM3": {
+   "pass": true
+  },
+  "pe_wrap_AXM4": {
+   "pass": true
+  },
+  "accel_wrap_N8_AXM4": {
+   "pass": true
+  },
+  "pe_wrap_AXM5": {
+   "pass": true
+  },
+  "accel_wrap_N8_AXM5": {
+   "pass": true
+  },
+  "pe_wrap_AXM6": {
+   "pass": true
+  },
+  "accel_wrap_N8_AXM6": {
+   "pass": true
+  },
+  "pe_wrap_AXM7": {
+   "pass": true
+  },
+  "accel_wrap_N8_AXM7": {
+   "pass": true
+  },
+  "pe_wrap_AXM8": {
+   "pass": true
+  },
+  "accel_wrap_N8_AXM8": {
+   "pass": true
+  }
+ },
+ "negative_lint": {
+  "AXM9": {
+   "guard": "unsupported_AXM_must_be_0_to_8",
+   "elaboration_stopped": true,
+   "pass": true
+  },
+  "AXM6_MP_IMPL1": {
+   "guard": "approximate_multipliers_need_MP_IMPL_0",
+   "elaboration_stopped": true,
+   "pass": true
+  },
+  "AXM6_DATAFLOW1": {
+   "guard": "approximate_multipliers_need_DATAFLOW_0",
+   "elaboration_stopped": true,
+   "pass": true
+  }
+ },
+ "pass": true,
+ "summary": "12/12 exhaustive runs with 0 mismatches (65,536 pairs each), 53/53 lint runs clean, 3/3 guards stop elaboration"
+}

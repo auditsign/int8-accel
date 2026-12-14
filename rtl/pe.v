@@ -27,9 +27,14 @@
 // rtl/mp/pe_mul_brick. MUX and BRICK take prec (P8 / P4 / P2, latched by the controller at START
 // and broadcast) and sum the lane products of one operand byte into the same 16-bit product
 // register; the accumulator is shared by the lanes (they are partial sums of one dot product).
+//
+// AXM (Project 3, APPROX_PLAN.md section 2; default 0 = EXACT = Project B): the pe_mul multiplier
+// (exact or one of the approximate multipliers). axk is DRUM_RC's k setting, latched at START and
+// broadcast; unused otherwise. AXM != 0 needs MP_IMPL = 0 (checked in accel_top).
 module pe #(
     parameter EN_DBUF = 0,
-    parameter MP_IMPL = 0
+    parameter MP_IMPL = 0,
+    parameter AXM     = 0
 ) (
     input  wire        clk,
     input  wire        rst,
@@ -46,6 +51,7 @@ module pe #(
     input  wire        dshift,
     input  wire [31:0] sh_in,
     input  wire [1:0]  prec,        // Project 1 lane mode (unused when MP_IMPL = 0)
+    input  wire [1:0]  axk,         // Project 3 DRUM_RC k setting (unused unless AXM = DRUM_RC)
     /* verilator lint_on UNUSEDSIGNAL */
     output wire [31:0] sh_out
 );
@@ -54,10 +60,11 @@ module pe #(
 
     generate
         if (MP_IMPL == 0) begin : g_mul8
-            pe_mul u_mul (
-                .a (a_in),
-                .b (b_in),
-                .p (p)
+            pe_mul #(.AXM(AXM)) u_mul (
+                .a   (a_in),
+                .b   (b_in),
+                .axk (axk),
+                .p   (p)
             );
         end else if (MP_IMPL == 1) begin : g_mux
             pe_mul_mux u_mul (.a(a_in), .b(b_in), .prec(prec), .p(p));

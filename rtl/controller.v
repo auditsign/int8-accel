@@ -1,4 +1,5 @@
 `default_nettype none
+`include "accel_defines.vh"
 // controller - GEMM sequencer: tiles C over N (outer) and M (inner), streams K, drains through
 // the PPU into C, and keeps the performance counters.
 //
@@ -33,6 +34,8 @@
 // MP_IMPL != 0 (Project 1, MIXPREC_PLAN.md section 2.1): PREC and OUT_PREC are latched at START
 // (run_prec, run_oprec) and broadcast to the array and the output clamp, so they cannot change
 // during a GEMM. With MP_IMPL = 0 both are constant 0 (P8, Project B).
+// AXM = DRUM_RC (Project 3, APPROX_PLAN.md section 2.3): AXK (MODE[7:6]) is latched at START the
+// same way (run_axk) and broadcast to every PE. With any other AXM, run_axk is constant 0.
 //
 // PERF_CYCLES counts every non-IDLE cycle of a GEMM. PERF_MAC_ACTIVE adds m_t*n_t per STREAM
 // cycle (the useful MACs, M*N*K in total). PERF_STALLS counts LOAD_PARAMS, TILE_SETUP, DRAIN,
@@ -44,7 +47,8 @@ module controller #(
     parameter LANE_W     = (N_ARR > 1) ? $clog2(N_ARR) : 1,
     parameter EN_HWIM2COL = 0,
     parameter EN_DBUF    = 0,
-    parameter MP_IMPL    = 0
+    parameter MP_IMPL    = 0,
+    parameter AXM        = 0
 ) (
     input  wire              clk,
     input  wire              rst,
@@ -110,7 +114,12 @@ module controller #(
     input  wire [1:0]        out_prec,
     /* verilator lint_on UNUSEDSIGNAL */
     output wire [1:0]        run_prec,
-    output wire [1:0]        run_oprec
+    output wire [1:0]        run_oprec,
+    // Project 3 (AXM = DRUM_RC): MODE[7:6] in, latched copy out
+    /* verilator lint_off UNUSEDSIGNAL */
+    input  wire [1:0]        axk,
+    /* verilator lint_on UNUSEDSIGNAL */
+    output wire [1:0]        run_axk
 );
     localparam [3:0] S_IDLE = 4'd0, S_LOAD = 4'd1, S_SETUP = 4'd2, S_STREAM = 4'd3,
                      S_FLUSH = 4'd4, S_DRAIN = 4'd5, S_NEXT = 4'd6, S_DONE = 4'd7,
@@ -352,6 +361,22 @@ module controller #(
             assign kprec     = 2'b00;
             assign run_prec  = 2'b00;
             assign run_oprec = 2'b00;
+        end
+    endgenerate
+
+    // ---------------------------------------------------------------- Project 3 AXK latch
+    generate
+        if (AXM == `AXM_DRUM_RC) begin : g_axcfg
+            reg [1:0] r_axk;
+            always @(posedge clk) begin
+                if (rst)
+                    r_axk <= 2'b00;
+                else if (state == S_IDLE && start)
+                    r_axk <= axk;
+            end
+            assign run_axk = r_axk;
+        end else begin : g_noaxcfg
+            assign run_axk = 2'b00;
         end
     endgenerate
 

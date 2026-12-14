@@ -9,8 +9,10 @@
    Project B Phase 8's flow, including its rule that a design needing more MULT18X18D than the
    device has is re-synthesised with syn/ecp5_hybrid.ys (PPU multipliers on DSPs, PE multipliers
    in LUTs). BRICK takes that fallback, so NONE is also built through ecp5_hybrid.ys
-   ("NONE_hybrid"): the like-for-like pair for the accelerator logic comparison. All of these use the working-tree RTL; Project B's own published numbers come from the
-   project-b-final sources (DECISIONS.md, MP2), so the NONE build here is reported separately.
+   ("NONE_hybrid"): the like-for-like pair for the accelerator logic comparison. All of these use
+   Project 1's RTL as of commit run_synth.P1_SRC (the last commit before Project 3, DECISIONS.md AX2);
+   Project B's own published numbers come from the project-b-final sources (DECISIONS.md, MP2), so
+   the NONE build here is reported separately.
 3. Peak GOPS per mode = 2 * N^2 * pairs * Fmax (median of the seeds; one MAC = 2 operations),
    and inferences per second for the N_ARR = 8 Pareto configurations = Fmax / model cycles per
    inference (accelerator cycles only; host work and bus transfers not included).
@@ -84,6 +86,9 @@ def summarise(key, out, cells, note, runs):
 
 
 def main():
+    # Project 1's numbers come from its own sources (run_synth.P1_SRC, extracted to build/p1_src), so
+    # later projects' RTL edits cannot move them (Yosys/ABC mapping follows incidental naming).
+    rs.use_tag(rs.P1_SRC, "p1_src")
     os.makedirs(rs.BUILD, exist_ok=True)
     os.makedirs(LOGS, exist_ok=True)
     with ThreadPoolExecutor(8) as ex:

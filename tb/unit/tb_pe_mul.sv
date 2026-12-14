@@ -6,7 +6,7 @@ module tb_pe_mul;
     wire [15:0] p;
     integer i, j, fd;
 
-    pe_mul dut (.a(a), .b(b), .p(p));
+    pe_mul dut (.a(a), .b(b), .axk(2'b00), .p(p));
 
     initial begin
         fd = $fopen("build/unit/pe_mul.out", "w");

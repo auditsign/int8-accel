@@ -40,6 +40,18 @@
 `define MODE_RELU        0
 `define MODE_RAW         1
 `define MODE_IMPL_BITS   2       // bits 1..0 are implemented; 7..2 reserved for Projects 1/3
+`define MODE_AXK         6       // Project 3: MODE[7:6] = AXK (DRUM_RC only)
+
+// Project 3 (APPROX_PLAN.md): AXM parameter values, the PE multiplier. ml/ax/cores.AXM_CODE mirrors them.
+`define AXM_EXACT        0       // Project B's exact a * b (default)
+`define AXM_TRUNC4       1
+`define AXM_TRUNC6       2
+`define AXM_TRUNC8       3
+`define AXM_MITCHELL     4
+`define AXM_DRUM3        5
+`define AXM_DRUM4        6
+`define AXM_DRUM5        7
+`define AXM_DRUM_RC      8       // runtime k from MODE[7:6]: 00 -> 8 (exact), 01 -> 5, 10 -> 4, 11 -> 3
 
 // Address map: bus_addr[17:16] = 0 registers, 1 A buffer, 2 B buffer,
 // 3 -> bus_addr[15] = 0 C buffer (0x30000), 1 P buffer (0x38000)

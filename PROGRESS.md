@@ -3,8 +3,8 @@
 Source of truth for where the work stands. Decisions: `DECISIONS.md`. One section per project.
 
 **Active project:** Project 3, approximate multipliers with error-aware retraining (`APPROX_PLAN.md`)
-**Current phase:** AX2 (RTL multipliers and exhaustive unit tests)
-**Next step:** advisor before designing AX2; rtl/ax/*, pe_mul AXM, regs AXK, tb_pe_mul_ax, make ax-unit
+**Current phase:** AX3 (accuracy before and after fine-tuning); AX4-AX6 scripts written (scripts/ax_gemm.py, ax_net.py, ax_synth.py, ml/ax/rc_search.py; Makefile targets ax-gemm, ax-net, ax-rc-search, ax-synth)
+**Next step:** make ax-train (fine-tuning, checkpoints in ml/checkpoints/ax/), commit AX3; then make ax-gemm, make ax-net (AX4, advisor before commit)
 **Open issues:** none
 
 ## Project 3: approximate multipliers (APPROX_PLAN.md)
@@ -22,9 +22,9 @@ Regression before every commit from AX2 on: `make regress` (Project B unit, lint
 - [x] acceptance: make ax-errors PASS, results/ax_errors.json covers every multiplier
 
 ### AX2: RTL multipliers and exhaustive unit tests
-- [ ] rtl/ax/mul_trunc.v, mul_mitchell.v, mul_drum.v, mul_drum_rc.v, sign-magnitude wrapper; AXM in pe_mul.v; AXK in regs.v (MODE[7:6]), latched at START
-- [ ] tb/unit/tb_pe_mul_ax.sv: every variant vs its exported table on 65,536 pairs, DRUM_RC at 4 k settings; lint every variant
-- [ ] acceptance: make ax-unit, make regress
+- [x] rtl/ax/mul_trunc.v, mul_mitchell.v, mul_drum.v, mul_drum_rc.v, mul_sm.v (sign-magnitude wrapper, zero rule); AXM (integer code 0..8) in pe_mul / pe / systolic_array / controller / regs / accel_top; AXK in regs.v (MODE[7:6], DRUM_RC only), latched at START in the controller; 3 elaboration guards
+- [x] tb/unit/tb_pe_mul_ax.sv: every variant vs its exported table on 65,536 pairs, DRUM_RC at 4 k settings (12/12, 0 mismatches); 53/53 lint runs clean; 3/3 negative lints (scripts/ax_unit.py, results/ax_unit.json)
+- [x] acceptance: make ax-unit PASS, make regress PASS (identical), make mp-unit PASS, make waves unchanged; Project 1 synthesis now reads its frozen sources (P1_SRC 4670de7); full mp-gemm reproduces results/mp_gemm*.json exactly (mp-synth re-run: see AX3)
 
 ### AX3: Accuracy before and after fine-tuning
 - [ ] ml/ax/int_ax.py; EXACT cross-check vs int_ref on 10,000 images
