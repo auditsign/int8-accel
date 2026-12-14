@@ -3,8 +3,8 @@
 Source of truth for where the work stands. Decisions: `DECISIONS.md`. One section per project.
 
 **Active project:** Project 3, approximate multipliers with error-aware retraining (`APPROX_PLAN.md`)
-**Current phase:** AX1 (Python models of the cores, error characterisation)
-**Next step:** ml/ax/cores.py, docs/ax/cores.md, self-tests, results/ax_errors.json
+**Current phase:** AX2 (RTL multipliers and exhaustive unit tests)
+**Next step:** advisor before designing AX2; rtl/ax/*, pe_mul AXM, regs AXK, tb_pe_mul_ax, make ax-unit
 **Open issues:** none
 
 ## Project 3: approximate multipliers (APPROX_PLAN.md)
@@ -16,10 +16,10 @@ Regression before every commit from AX2 on: `make regress` (Project B unit, lint
 - [x] acceptance: make regress PASS (identical to committed results, results/regress_log.jsonl)
 
 ### AX1: Python models and error characterisation
-- [ ] ml/ax/cores.py (section 2.2), docs/ax/cores.md (fixed-point steps, hand-worked examples)
-- [ ] self-test: every table vs an independent per-pair implementation; hand-worked examples
-- [ ] error metrics (MED, MRED, NMED, max |error|, bias, error rate): exhaustive over 65,536 signed pairs and weighted by the MNIST operand histogram (Project B network, 1,000 training images)
-- [ ] acceptance: self-tests pass, results/ax_errors.json covers every multiplier
+- [x] ml/ax/cores.py (section 2.2), docs/ax/cores.md (fixed-point steps, hand-worked examples table, choices)
+- [x] self-test (ml/ax/test_cores.py): 12 tables (8 fixed + DRUM_RC at 4 k) vs an independent per-pair implementation, 0 mismatches on 65,536 pairs each; 15/15 hand-worked examples; properties
+- [x] error metrics (MED, MRED, NMED, max |error|, bias, error rate): exhaustive over 65,536 signed pairs, weighted by the MNIST operand histogram (Project B network, 1,000 training images, 192,064,000 MACs, 47.2% zero activations), per layer, plus the unsigned core alone
+- [x] acceptance: make ax-errors PASS, results/ax_errors.json covers every multiplier
 
 ### AX2: RTL multipliers and exhaustive unit tests
 - [ ] rtl/ax/mul_trunc.v, mul_mitchell.v, mul_drum.v, mul_drum_rc.v, sign-magnitude wrapper; AXM in pe_mul.v; AXK in regs.v (MODE[7:6]), latched at START

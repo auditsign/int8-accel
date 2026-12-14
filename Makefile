@@ -334,8 +334,11 @@ AXM     ?= EXACT
 AX_STUB  = @echo "$@: not implemented yet (APPROX_PLAN.md)"; exit 1
 
 .PHONY: ax-errors ax-unit ax-train ax-gemm ax-net ax-rc-search ax-synth ax-results ax-all
-ax-errors:
-	$(AX_STUB)
+# AX1: cores self-test (every table vs an independent per-pair model, the hand-worked examples of
+# docs/ax/cores.md), then error metrics, exhaustive and MNIST-weighted -> results/ax_errors.json.
+ax-errors: $(BUILD)/export/mnist_int8.npz
+	@$(PY) ml/ax/test_cores.py
+	@$(PY) ml/ax/errors.py
 ax-unit:
 	$(AX_STUB)
 ax-train:

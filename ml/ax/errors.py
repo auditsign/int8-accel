@@ -1,0 +1,160 @@
+"""Error characterisation of the approximate multipliers (APPROX_PLAN.md AX1 steps 3-4, AX-O3).
+
+For every multiplier (and DRUM_RC at each k), with e(a, b) = T[a, b] - a * b over signed operands:
+  MED         mean |e|
+  MRED        mean |e| / |a b| over the pairs with a b != 0 (relative error is undefined at 0)
+  NMED        MED / 16,384 (the largest |a b| of signed 8-bit operands, (-128) * (-128))
+  max_abs     max |e| over the pairs with non-zero weight
+  bias        mean e (signed)
+  error_rate  fraction of pairs with e != 0
+Two weightings:
+  exhaustive  all 65,536 signed pairs equally
+  mnist       the joint histogram of (activation, weight) operand pairs of every MAC that Project
+              B's integer network (build/export/mnist_int8.npz, int_ref) performs on the first 1,000
+              training images: per layer, A operand (im2col of the layer input) x B (weights).
+              Also given per layer.
+  core_unsigned  the unsigned core alone over all 8-bit pairs x, y in 0..255 (65,536 pairs; NMED
+              normalised by 255 * 255): the signed views above are sign-symmetric, so their bias
+              nearly cancels; this view shows each core's own bias, as the literature reports it.
+Writes results/ax_errors.json (with the self-test record build/ax/test_cores.json) and the histogram
+to build/ax/operand_hist.npz.
+"""
+import json
+import os
+
+import numpy as np
+
+from ml import int_ref
+from ml.ax import cores
+from ml.data import mnist
+
+NPZ = "build/export/mnist_int8.npz"
+OUT = "results/ax_errors.json"
+HIST = "build/ax/operand_hist.npz"
+SELF_TEST = "build/ax/test_cores.json"
+N_IMAGES = 1000
+MAX_EXACT = 128 * 128
+SIGNED = np.arange(-128, 128, dtype=np.int64)
+EXACT = SIGNED[:, None] * SIGNED[None, :]
+
+
+def operand_histograms(n_images=N_IMAGES):
+    """Per-layer 256 x 256 counts H[a + 128, w + 128] of the MAC operand pairs."""
+    imgs = mnist(True).data.numpy()[:n_images]
+    params = int_ref.layer_params(NPZ)
+    _, layers = int_ref.run_network(params, imgs, return_layers=True)
+    hists = {}
+    for p in params:
+        A = layers[p["name"]]["A"]                       # [n, M, K]
+        B = p["B"]                                       # [K, N]
+        H = np.zeros((256, 256), dtype=np.int64)
+        for k in range(B.shape[0]):
+            ca = np.bincount(A[:, :, k].ravel() + 128, minlength=256)
+            cw = np.bincount(B[k] + 128, minlength=256)
+            H += np.outer(ca, cw)
+        assert H.sum() == A.shape[0] * A.shape[1] * B.shape[0] * B.shape[1]
+        hists[p["name"]] = H
+    return hists
+
+
+def metrics(T, W):
+    """Error metrics of table T under pair weights W (any non-negative 256 x 256 array)."""
+    W = np.asarray(W, dtype=np.float64)
+    W = W / W.sum()
+    e = (np.asarray(T, dtype=np.int64) - EXACT).astype(np.float64)
+    nz = EXACT != 0
+    med = float((W * np.abs(e)).sum())
+    used = W > 0
+    return {
+        "med": med,
+        "mred": float((W[nz] * np.abs(e[nz]) / np.abs(EXACT[nz])).sum() / W[nz].sum()),
+        "nmed": med / MAX_EXACT,
+        "max_abs": int(np.abs(e[used]).max()),
+        "bias": float((W * e).sum()),
+        "error_rate": float(W[e != 0].sum()),
+    }
+
+
+def core_metrics(name, k):
+    x = np.arange(256, dtype=np.int64)[:, None]
+    y = np.arange(256, dtype=np.int64)[None, :]
+    ex = x * y
+    e = (cores.core(name, x, y, k) - ex).astype(np.float64)
+    nz = ex != 0
+    med = float(np.abs(e).mean())
+    return {"med": med, "mred": float((np.abs(e[nz]) / ex[nz]).mean()), "nmed": med / (255 * 255),
+            "max_abs": int(np.abs(e).max()), "bias": float(e.mean()), "error_rate": float((e != 0).mean())}
+
+
+def variants():
+    for n in cores.FIXED:
+        yield n, n, None
+    for k in cores.RC_KS:
+        yield f"DRUM_RC_k{k}", "DRUM_RC", k
+
+
+def main():
+    hists = operand_histograms()
+    total = sum(hists.values())
+    os.makedirs(os.path.dirname(HIST), exist_ok=True)
+    np.savez_compressed(HIST, total=total, **hists)
+    uniform = np.ones((256, 256))
+    out = {"definitions": {
+        "e": "T[a, b] - a * b over signed 8-bit operands a (activation), b (weight)",
+        "med": "mean |e|", "mred": "mean |e| / |a b| over pairs with a b != 0",
+        "nmed": "MED / 16384 (max |a b|)", "max_abs": "max |e| over pairs with non-zero weight",
+        "bias": "mean e", "error_rate": "fraction of pairs with e != 0",
+        "exhaustive": "all 65,536 signed pairs, equal weight",
+        "core_unsigned": "the unsigned core over x, y in 0..255 (65,536 pairs), NMED / (255 * 255)",
+        "mnist": f"joint (activation, weight) histogram of every MAC of Project B's integer network "
+                 f"(build/export/mnist_int8.npz) on the first {N_IMAGES:,} MNIST training images"},
+        "operands": {
+            "images": N_IMAGES,
+            "macs_per_layer": {k: int(v.sum()) for k, v in hists.items()},
+            "macs_total": int(total.sum()),
+            "activation_zero_fraction": float(total[128, :].sum() / total.sum()),
+            "activation_range": [int(SIGNED[total.sum(1) > 0].min()), int(SIGNED[total.sum(1) > 0].max())],
+            "weight_range": [int(SIGNED[total.sum(0) > 0].min()), int(SIGNED[total.sum(0) > 0].max())],
+            "weight_zero_fraction": float(total[:, 128].sum() / total.sum()),
+        },
+        "multipliers": {}}
+    for label, name, k in variants():
+        T = cores.table(name, k)
+        out["multipliers"][label] = {
+            "core": name, "k": k,
+            "exhaustive": metrics(T, uniform),
+            "mnist": metrics(T, total),
+            "mnist_per_layer": {ln: metrics(T, h) for ln, h in hists.items()},
+            "core_unsigned": core_metrics(name, k),
+        }
+    if name == "DRUM_RC":
+        out["multipliers"]["DRUM_RC"] = {"core": "DRUM_RC", "note": "runtime k: see DRUM_RC_k8/k5/k4/k3 "
+                                         "(identical tables to EXACT, DRUM5, DRUM4, DRUM3)"}
+    st = json.load(open(SELF_TEST))
+    out["self_test"] = {"pass": st["pass"], "tables_checked": len(st["tables"]),
+                        "table_mismatches": sum(t["mismatches"] for t in st["tables"].values()),
+                        "doc_examples": len(st["doc_examples"]),
+                        "doc_examples_pass": sum(e["pass"] for e in st["doc_examples"]),
+                        "properties": {k: v for k, v in st["properties"].items() if k != "c_t"},
+                        "trunc_comp": st["properties"]["c_t"]}
+    out["pass"] = bool(st["pass"] and all(n in out["multipliers"] for n in cores.NAMES))
+    with open(OUT, "w") as f:
+        json.dump(out, f, indent=1)
+    print(f"ax-errors: MNIST operands from {N_IMAGES} training images, {out['operands']['macs_total']:,} MACs, "
+          f"{100 * out['operands']['activation_zero_fraction']:.1f}% zero activations")
+    print(f"  {'multiplier':<12} {'MED':>8} {'MRED':>8} {'NMED':>9} {'max|e|':>7} {'bias':>8} {'rate':>6}"
+          f" | MNIST {'MED':>8} {'MRED':>8} {'bias':>8} {'rate':>6} | u8 bias")
+    for label, m in out["multipliers"].items():
+        if "exhaustive" not in m:
+            continue
+        x, w = m["exhaustive"], m["mnist"]
+        print(f"  {label:<12} {x['med']:8.2f} {x['mred']:8.4f} {x['nmed']:9.2e} {x['max_abs']:7d} {x['bias']:8.2f} "
+              f"{x['error_rate']:6.3f} |       {w['med']:8.2f} {w['mred']:8.4f} {w['bias']:8.2f} {w['error_rate']:6.3f} | "
+              f"{m['core_unsigned']['bias']:8.2f}")
+    print(f"ax-errors: {len(out['multipliers'])} entries -> {OUT} {'PASS' if out['pass'] else 'FAIL'}")
+    if not out["pass"]:
+        raise SystemExit(1)
+
+
+if __name__ == "__main__":
+    main()
