@@ -6,7 +6,7 @@ scripts/check_pe_serial.py) in syn/pe_serial_wrap.v, synthesised with the accele
 (syn/mp_pe_serial_hybrid.ys: the steps of syn/mp_pe_hybrid.ys) and nextpnr seeds 1-5, against the
 NONE, MUX and BRICK "hybrid" PE rows of results/mp_synth.json (same flow, same wrapper style, all
 with their drain path).
-Lower bound (the earlier figures, kept unchanged): the serial PE as committed in b698a6a, which had
+Lower bound (the earlier figures, kept unchanged): the serial PE as committed in 926b63d, which had
 no drain path, rebuilt from that commit's own sources (git show into build/) with its template
 (plain synth_ecp5 -nodsp), against the -nodsp NONE / MUX / BRICK rows. Rebuilding from the commit
 rather than from a parameter keeps the netlist, and so nextpnr's placement, identical to that run.
@@ -29,7 +29,7 @@ from scripts.mp_pareto import all_cfgs, cfg_key, net_dims
 
 OUT = "results/mp_stretch_s2.json"
 N = 8
-LB_COMMIT = "b698a6a"     # MP8: the serial PE without a drain path
+LB_COMMIT = "926b63d"     # MP8: the serial PE without a drain path
 LB_FILES = ("rtl/stretch/pe_serial.v", "syn/pe_serial_wrap.v", "syn/mp_pe_serial.ys")
 LOGS = os.path.join(rs.ROOT, "results", "synth_logs", "mp")
 PES = ("NONE", "MUX", "BRICK")
@@ -56,7 +56,7 @@ def place(out, keep_logs=False):
 
 
 def lower_bound():
-    """The b698a6a serial PE (no drain path), from that commit's sources, plain -nodsp, seeds 1-5."""
+    """The 926b63d serial PE (no drain path), from that commit's sources, plain -nodsp, seeds 1-5."""
     d = os.path.join(rs.BUILD, f"s2_{LB_COMMIT}")
     for f in LB_FILES:
         os.makedirs(os.path.join(d, os.path.dirname(f)), exist_ok=True)
@@ -70,7 +70,7 @@ def lower_bound():
     outs = [out + "_stat.txt", out + ".json"]
     if not (all(os.path.exists(o) for o in outs)
             and min(os.path.getmtime(o) for o in outs) > max(os.path.getmtime(i) for i in ins)):
-        # run inside the extracted tree, so every path Yosys records is the same as in b698a6a
+        # run inside the extracted tree, so every path Yosys records is the same as in 926b63d
         r = subprocess.run(["yosys", "-q", "-l", "yosys.log", "-s", "run.ys"], cwd=d, env=rs.ENV,
                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
         if r.returncode:

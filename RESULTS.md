@@ -13,29 +13,29 @@ numbers.
 <!-- BEGIN:revisions -->
 Generated from `git log` by `scripts/revisions.py` (`make results`); the tags are not moved. A number counts as changed if a value in a `results/*.json` file differs from the commit's parent, or a number disappeared from a generated block of README.md or RESULTS.md (a changed, re-rounded or dropped figure); new files, keys, rows and blocks count as added. Commits that only refresh this list are not listed (a file cannot hold its own commit's hash).
 
-**After `project-b-final`** (`a87d201`), up to `project-1-final`: 13 commits
+**After `project-b-final`** (`ef2af97`), up to `project-1-final`: 13 commits
 
-- `3e6cf86` docs: S5 vs fastest CPU, wording — numbers: changed, Project B: 1 results/ value and 1 shown number (resume, stretch_s5.json)
-- `c6c1b7b` results: round instead of truncate — numbers: changed, Project B: 126 shown numbers (accuracy, headline, layers_n8, perf, ...)
-- `a956aa8` mp phase 0: project 1 scaffolding — numbers: none changed
-- `2fba8b3` mp phase 1: mixed-precision golden model and QAT for 27 configurations — numbers: none changed; some added
-- `482616b` mp phase 2: MUX and BRICK mixed-precision PEs, exhaustively tested — numbers: none changed; some added
-- `baeb2b7` mp phase 3: precision modes in controller and registers, random GEMMs bit-exact — numbers: changed, Project B: 1 results/ value (stretch_s2.json)
-- `c9b72ab` mp phase 4: mixed-precision full-network inference bit-exact — numbers: none changed; some added
-- `dece558` mp phase 5: cycle model for precision modes, Pareto front — numbers: none changed; some added
-- `1e04bb7` mp phase 6: synthesis of PE variants and MP accelerator — numbers: none changed; some added
-- `52081b1` mp phase 7: mixed-precision results, plots and README — numbers: none changed; some added
-- `b698a6a` mp phase 8: stretch goals S1 (wide-lane model), S2 (bit-serial PE), S3 (CIFAR-10 search) — numbers: none changed; some added
-- `8ef9365` mp phase 9: final — numbers: changed, Project B: 2 results/ values (stretch_s4.json, stretch_s5.json)
-- `944919d` mp phase 9: wall-clock headline, limitations for S1-S3 — numbers: none changed; some added
+- `3529107` docs: S5 vs fastest CPU, wording — numbers: changed, Project B: 1 results/ value and 1 shown number (resume, stretch_s5.json)
+- `11eb1bd` results: round instead of truncate — numbers: changed, Project B: 126 shown numbers (accuracy, headline, layers_n8, perf, ...)
+- `9f4f2c2` mp phase 0: project 1 scaffolding — numbers: none changed
+- `b515bdd` mp phase 1: mixed-precision golden model and QAT for 27 configurations — numbers: none changed; some added
+- `28850b8` mp phase 2: MUX and BRICK mixed-precision PEs, exhaustively tested — numbers: none changed; some added
+- `7192fa7` mp phase 3: precision modes in controller and registers, random GEMMs bit-exact — numbers: changed, Project B: 1 results/ value (stretch_s2.json)
+- `8b93b2e` mp phase 4: mixed-precision full-network inference bit-exact — numbers: none changed; some added
+- `652f823` mp phase 5: cycle model for precision modes, Pareto front — numbers: none changed; some added
+- `cd529b7` mp phase 6: synthesis of PE variants and MP accelerator — numbers: none changed; some added
+- `db11f88` mp phase 7: mixed-precision results, plots and README — numbers: none changed; some added
+- `926b63d` mp phase 8: stretch goals S1 (wide-lane model), S2 (bit-serial PE), S3 (CIFAR-10 search) — numbers: none changed; some added
+- `5245e17` mp phase 9: final — numbers: changed, Project B: 2 results/ values (stretch_s4.json, stretch_s5.json)
+- `ac62c0e` mp phase 9: wall-clock headline, limitations for S1-S3 — numbers: none changed; some added
 
-**After `project-1-final`** (`944919d`): 5 commits
+**After `project-1-final`** (`ac62c0e`): 5 commits
 
-- `5682db0` mp: record final regression run — numbers: none changed; some added
-- `2ed92b1` results: fix four Project B text errors — numbers: none changed; some added
-- `1df48c3` mp: fix write-up claims, PE area with the accelerator's flow, test START clears ERR — numbers: changed, Project 1: 12 shown numbers (mp_headline, mp_verification, mp_resume)
-- `5200554` close-out: fair bit-serial area, per-PE share, revision log — numbers: changed, Project 1: 3 shown numbers (mp_stretch, mp_stretch_detail)
-- `cc0ad67` results: say the revision list comes from git, not results/ — numbers: none changed
+- `1f8646a` mp: record final regression run — numbers: none changed; some added
+- `2264d0a` results: fix four Project B text errors — numbers: none changed; some added
+- `5ae190c` mp: fix write-up claims, PE area with the accelerator's flow, test START clears ERR — numbers: changed, Project 1: 12 shown numbers (mp_headline, mp_verification, mp_resume)
+- `598e5b7` close-out: fair bit-serial area, per-PE share, revision log — numbers: changed, Project 1: 3 shown numbers (mp_stretch, mp_stretch_detail)
+- `a499934` results: say the revision list comes from git, not results/ — numbers: none changed
 <!-- END:revisions -->
 
 ## Project B: INT8 systolic-array CNN accelerator
@@ -474,7 +474,7 @@ are the B-buffer bytes the driver writes, word padding included.
 | Icarus vs Verilator | 20/20 + 20/20 mixed-mode GEMMs (MUX, BRICK at N_ARR = 8): C and PERF identical | PASS |
 | Full network | 600/600 inferences bit-exact layer by layer (A, C, pooled output, logits): 6 configurations x 100 images, N_ARR = 8, BRICK | PASS |
 | Cycle model | 3,600/3,600 GEMM runs (the tests above on MUX and on BRICK) and 18/18 network layers exact (cycles, MAC_ACTIVE, stalls); max error 0.000% (limit 2%) | PASS |
-| Project B regression, MP_IMPL = NONE | `make regress` on commit 944919d (project-1-final), 2026-12-14; uncommitted at run time: Makefile, scripts/mp_results.py, scripts/regress_record.py; RTL parameters at their defaults (MP_IMPL = 0, EN_HWIM2COL = 0, EN_DBUF = 0, DATAFLOW = 0): unit 6/6 checks, lint 16/16 runs clean, random GEMMs 50/50 + 50/50 + 50/50 bit-exact (N_ARR = 4, 8, 16) with cycles, MAC_ACTIVE and stalls identical to Project B's committed results in 50/50 + 50/50 + 50/50; network N_ARR = 8: 20/20 images, every layer bit-exact, 7,451 cycles per inference, per-layer PERF identical and predictions identical vs the committed results | PASS |
+| Project B regression, MP_IMPL = NONE | `make regress` on commit ac62c0e (project-1-final), 2026-12-14; uncommitted at run time: Makefile, scripts/mp_results.py, scripts/regress_record.py; RTL parameters at their defaults (MP_IMPL = 0, EN_HWIM2COL = 0, EN_DBUF = 0, DATAFLOW = 0): unit 6/6 checks, lint 16/16 runs clean, random GEMMs 50/50 + 50/50 + 50/50 bit-exact (N_ARR = 4, 8, 16) with cycles, MAC_ACTIVE and stalls identical to Project B's committed results in 50/50 + 50/50 + 50/50; network N_ARR = 8: 20/20 images, every layer bit-exact, 7,451 cycles per inference, per-layer PERF identical and predictions identical vs the committed results | PASS |
 <!-- END:mp_verification -->
 
 ### Synthesis (Lattice ECP5-85F, speed grade 6)
@@ -571,7 +571,7 @@ are the B-buffer bytes the driver writes, word padding included.
 
 Where the serial PE has the lower PE LUT4 x cycles: at 8/8/8 against BRICK; at 4/4/4 against BRICK; at 2/2/2 against NONE, MUX, BRICK. Area is one PE alone, and time per inference is not compared (the PE-alone Fmax is an upper bound for an array).
 
-**-nodsp, PE alone, no drain path (lower bound).** The earlier figures, kept: the serial PE as first committed (b698a6a, rebuilt from that commit's sources with its plain synth_ecp5 -nodsp template; it had no drain path), against NONE, MUX and BRICK built with plain -nodsp (no Booth pass; those three do have their drain path). Not like-for-like, so the serial LUT4 is a lower bound.
+**-nodsp, PE alone, no drain path (lower bound).** The earlier figures, kept: the serial PE as first committed (926b63d, rebuilt from that commit's sources with its plain synth_ecp5 -nodsp template; it had no drain path), against NONE, MUX and BRICK built with plain -nodsp (no Booth pass; those three do have their drain path). Not like-for-like, so the serial LUT4 is a lower bound.
 
 | PE (-nodsp, PE alone, no drain path (lower bound)) | LUT4 | Fmax MHz (median) |
 | --- | --- | --- |

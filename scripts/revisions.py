@@ -7,6 +7,7 @@ against its parent:
     leaf whose value differs, or a string leaf that lost a number it held), or
   - a number that disappeared from a generated block of README.md or RESULTS.md (multiset of the
     block's numbers before minus after: a changed, re-rounded or dropped figure).
+Commit hashes (7-40 hex digits, at least one a-f) are not numbers.
 Numbers in new files, new keys, new blocks or new rows count as added, not changed. Numbers are
 attributed to a project by file and block prefix (mp_ = Project 1, ax_ = Project 3, vit_ =
 Project 4, anything else = Project B). The block itself is left out of the comparison, and a commit
@@ -23,6 +24,9 @@ DOCS = ("README.md", "RESULTS.md")
 NAME = "revisions"
 PREFIX = (("mp_", "Project 1"), ("ax_", "Project 3"), ("vit_", "Project 4"))
 NUM = re.compile(r"(?<![\w.])-?\d[\d,]*(?:\.\d+)?")
+# a commit hash (7-40 hex digits with a letter in it) is not a number: without this, the leading
+# digits of a hash such as "926b63d" would count as 926, and a hash update as a changed figure
+HEXID = re.compile(r"(?<![\w.])(?=[0-9a-f]*[a-f])[0-9a-f]{7,40}(?!\w)")
 BLOCK = re.compile(r"<!-- BEGIN:(\w+) -->\n(.*?)<!-- END:\1 -->", re.S)
 HASH = 7
 
@@ -39,7 +43,7 @@ def show(rev, path):
 
 
 def nums(text):
-    return [t.rstrip(",") for t in NUM.findall(text)]
+    return [t.rstrip(",") for t in NUM.findall(HEXID.sub(" ", text))]
 
 
 def project(name):

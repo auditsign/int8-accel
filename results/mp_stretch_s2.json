@@ -1,7 +1,7 @@
 {
  "label": "PE alone, ECP5 -nodsp, nextpnr post-route estimate (median of 5 seeds); cycles per MNIST inference at N_ARR = 8 from the cycle model (serial: k_steps = b * K, not built into the array); accelerator cycles only; time_us uses the PE-alone Fmax (an upper bound for an array)",
  "label_same_flow": "PE alone with its drain path, ECP5 hybrid flow as inside the accelerator (soft multipliers, Yosys booth pass), nextpnr post-route estimate (median of 5 seeds); cycles per MNIST inference at N_ARR = 8 from the cycle model (NONE: P8 only, every configuration at 8 bits; MUX = BRICK: k_steps = ceil(K / pairs); serial: k_steps = b * K, not built into the array); accelerator cycles only; time_us uses the PE-alone Fmax (an upper bound for an array)",
- "label_lower_bound": "serial_pe, pe_nodsp and the configs' non-same_flow fields: -nodsp, PE alone, the serial PE without a drain path (rebuilt from b698a6a's sources), so a lower bound for the serial PE; NONE, MUX and BRICK -nodsp have theirs",
+ "label_lower_bound": "serial_pe, pe_nodsp and the configs' non-same_flow fields: -nodsp, PE alone, the serial PE without a drain path (rebuilt from 926b63d's sources), so a lower bound for the serial PE; NONE, MUX and BRICK -nodsp have theirs",
  "serial_pe": {
   "lut4": 93,
   "flip_flops": 66,
@@ -39,7 +39,7 @@
   }
  },
  "serial_pe_lower_bound_source": {
-  "commit": "b698a6a",
+  "commit": "926b63d",
   "files": [
    "rtl/stretch/pe_serial.v",
    "syn/pe_serial_wrap.v",

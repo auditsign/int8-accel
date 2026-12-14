@@ -2,8 +2,8 @@
 // Synthesis wrapper for the bit-serial PE of stretch goal S2 (rtl/stretch/pe_serial.v), built like
 // syn/pe_wrap.v for NONE / MUX / BRICK: every PE input is registered here and every PE output is a
 // register inside the PE, including the drain chain (shift, acc_in), exactly as pe_wrap. EN_DBUF
-// stays 0, as in pe_wrap. (The wrapper of b698a6a had no drain chain; scripts/mp_stretch_s2.py
-// rebuilds that lower-bound row from b698a6a's own sources.)
+// stays 0, as in pe_wrap. (The wrapper of 926b63d had no drain chain; scripts/mp_stretch_s2.py
+// rebuilds that lower-bound row from 926b63d's own sources.)
 module pe_serial_wrap (
     input  wire        clk,
     input  wire        rst,

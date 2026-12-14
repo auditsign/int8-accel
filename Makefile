@@ -297,7 +297,7 @@ mp-stretch-s1:
 	@$(PY) scripts/mp_stretch_s1.py
 # S2: bit-serial PE (rtl/stretch/pe_serial.v): unit test (every product + 3,000 dot products per
 # mode, and shift and shadow drain checks on a 4-PE column), lint (EN_DBUF = 0 and 1), PE synthesis
-# with the accelerator's hybrid flow (and the b698a6a lower-bound row), cycles from the model
+# with the accelerator's hybrid flow (and the 926b63d lower-bound row), cycles from the model
 # -> results/mp_stretch_s2.json. mp-stretch-s2-unit runs the unit test and lint only.
 mp-stretch-s2-unit:
 	@mkdir -p $(UB) $(BUILD)/lint

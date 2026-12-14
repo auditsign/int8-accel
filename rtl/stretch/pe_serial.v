@@ -15,7 +15,7 @@
 // register except the drain shadow.
 //
 // Result path: the same accumulator handoff and drain interface as pe, so a column of these PEs
-// drains like the array's columns (the PE as first committed, in b698a6a, had none):
+// drains like the array's columns (the PE as first committed, in 926b63d, had none):
 //   - shift: the accumulator loads acc_in (the accumulator of the PE below) instead of
 //     accumulating, so results move up one row per cycle and leave at the top of the column;
 //   - EN_DBUF (as pe, default 0): a 32-bit drain shadow; cap copies the finished accumulator into

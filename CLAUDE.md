@@ -38,7 +38,7 @@ Each session's kickoff prompt names one project. Work only on that project, and 
 - Local commits only. Never `git push`, never `git reset --hard`, never `git clean`, never rewrite history. Undo a bad commit with `git revert`.
 - Commit at the end of each phase with the message the plan gives. Keep `tools/`, `data/`, `build/` and `.venv/` out of git.
 - Each project's last phase adds a local tag: `project-b-final`, `project-1-final`, `project-3-final` or `project-4-final`. Never move or delete a tag.
-- If git asks for an identity, set it for this repository only: `git config user.name "Adit Singh"` and `git config user.email "adit@users.noreply.github.com"`. Never use `--global`.
+- If git asks for an identity, set it for this repository only: `git config user.name "Adit Singh"` and `git config user.email "184098202+auditsign@users.noreply.github.com"`. Never use `--global`.
 
 ## How to run things
 

@@ -63,10 +63,11 @@ Regression before every commit from MP2 on: `make regress` (Project B unit, lint
 - [x] PROGRESS done, Project 1 push notes in RESULTS.md; commit `mp phase 9: final`, tag project-1-final
 
 ### After the tags (owner requests; tags not moved, see the "Revisions after the project tags" list in RESULTS.md)
-- [x] 5682db0 regression record (results/mp_regress.json, results/regress_log.jsonl); 2ed92b1 four Project B text errors; 1df48c3 Project 1 write-up fixes, hybrid-flow PE area, START-clears-ERR test
-- [x] Close-out (2026-12-14, commit "close-out: fair bit-serial area, per-PE share, revision log"): Project B wording (Project A / Project 2 defined, bus words, S3 PTQ, 8-bit x 8-bit); S2 bit-serial PE with drain path (shift / acc_in, EN_DBUF shadow), drain unit test, same-flow (hybrid) synthesis, LUT4 x cycles table, lower-bound rows rebuilt from b698a6a; per-PE share note (mp_synth block); revision list (scripts/revisions.py)
+- [x] 1f8646a regression record (results/mp_regress.json, results/regress_log.jsonl); 2264d0a four Project B text errors; 5ae190c Project 1 write-up fixes, hybrid-flow PE area, START-clears-ERR test
+- [x] Close-out (2026-12-14, commit "close-out: fair bit-serial area, per-PE share, revision log"): Project B wording (Project A / Project 2 defined, bus words, S3 PTQ, 8-bit x 8-bit); S2 bit-serial PE with drain path (shift / acc_in, EN_DBUF shadow), drain unit test, same-flow (hybrid) synthesis, LUT4 x cycles table, lower-bound rows rebuilt from 926b63d; per-PE share note (mp_synth block); revision list (scripts/revisions.py)
 - [x] Checks before that commit: make regress PASS, identical to Project B (results/regress_log.jsonl line 4); mp-unit PASS; mp-gemm PASS on all 6 builds incl. the directed PREC 11 / STATUS.ERR test, results unchanged; mp-stretch-s2-unit PASS (drain tests); make results twice, second run no change. A follow-up commit only refreshes the revision list
-- Next: nothing for Projects B and 1. Push with `git push` and `git push --tags` (owner). Next project: Project 3 (APPROX_PLAN.md)
+- [x] History rewrite (2026-12-14, owner request): git-filter-repo set author and committer of all 36 commits to the GitHub noreply address and removed the Claude co-author trailers; every commit keeps its tree, the tags point at the rewritten commits; backup of the old history at ../int8-accel-backup.git; hashes in tracked files mapped through .git/filter-repo/commit-map
+- Next: nothing for Projects B and 1. The owner force-pushes main and the two tags (history rewritten). Next project: Project 3 (APPROX_PLAN.md)
 
 ## Project B: INT8 systolic-array CNN accelerator (PROJECT_B_PLAN.md), complete (tag project-b-final)
 
