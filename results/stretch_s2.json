@@ -148,5 +148,5 @@
  },
  "cost": "one 32-bit shadow register per PE plus a drain counter (see results/synth_logs for Project B's default build; S2 is not synthesised)",
  "latency_note": "accelerator cycles only; host im2col/pooling and bus transfers not included",
- "summary": "MNIST N_ARR=8: 7451 -> 6316 cycles/inference (1.179x), utilisation 40.2% -> 47.5%; bit-exact and cycle model exact at N_ARR = 4, 8, 16"
+ "summary": "MNIST N_ARR=8: 7451 -> 6316 cycles/inference (1.180x), utilisation 40.3% -> 47.5%; bit-exact and cycle model exact at N_ARR = 4, 8, 16"
 }

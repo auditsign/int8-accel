@@ -12,6 +12,9 @@
 // MP_IMPL != 0 (Project 1, MIXPREC_PLAN.md section 2.1): MODE[3:2] = PREC (lane mode) and
 // MODE[5:4] = OUT_PREC (ReLU clamp ceiling of the output) are implemented; bits 7..6 (Project 3)
 // still read 0. With MP_IMPL = 0 the MODE register is Project B's (bits 7..2 read 0).
+// STATUS bit 2 = ERR (MP_IMPL != 0): set by a START with PREC = 11 (reserved; that GEMM completes
+// with all-zero C), cleared by a START with a legal PREC, by writing 1 to it and by SOFT_RESET.
+// OUT_PREC = 11 is reserved and behaves as 00 (clamp ceiling 127). With MP_IMPL = 0 ERR reads 0.
 // S1 (EN_HWIM2COL = 1): IM_* and PL_* registers at 0x40-0x70 (16 bits, IM_CFG 2 bits). With
 // EN_HWIM2COL = 0 they do not exist: those offsets read 0 and writes are ignored.
 module regs #(
@@ -93,12 +96,24 @@ module regs #(
         end
     end
 
-    // ---------------------------------------------------------------- Project 1 MODE fields
+    // ---------------------------------------------------------------- Project 1 MODE fields, ERR
+    wire err;
     generate
         if (MP_IMPL != 0) begin : g_mpmode
+            reg r_err;
+            always @(posedge clk) begin
+                if (rst)
+                    r_err <= 1'b0;
+                else if (start)                 // the controller latches PREC in this same cycle
+                    r_err <= (mode[3:2] == 2'b11);
+                else if (wr && ((addr == `REG_STATUS && wdata[2]) || (addr == `REG_CTRL && wdata[1])))
+                    r_err <= 1'b0;
+            end
+            assign err      = r_err;
             assign prec     = mode[3:2];
             assign out_prec = mode[5:4];
         end else begin : g_nompmode
+            assign err      = 1'b0;
             assign prec     = 2'b00;
             assign out_prec = 2'b00;
         end
@@ -173,7 +188,7 @@ module regs #(
             rdata <= 32'd0;
         else if (rd) begin
             case (addr)
-                `REG_STATUS:      rdata <= {30'd0, done, busy};
+                `REG_STATUS:      rdata <= {29'd0, err, done, busy};
                 `REG_DIM_M:       rdata <= {16'd0, dim_m};
                 `REG_DIM_N:       rdata <= {16'd0, dim_n};
                 `REG_DIM_K:       rdata <= {16'd0, dim_k};

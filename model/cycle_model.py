@@ -17,7 +17,12 @@ m_t, n_t:
     stalls     = cycles - (STREAM + FLUSH cycles)
 
 Bytes (driver accounting, A/B/P written by the host, C read back):
-    A = 4 M ceil(k_steps/4), B = 4 K ceil(N/4), P = 8 N, C = 4 M ceil(N/4) (INT8) or 4 M N (RAW)
+    A = 4 M ceil(k_steps/4), B = 4 k_steps ceil(N/4), P = 8 N, C = 4 M ceil(N/4) (INT8) or 4 M N (RAW)
+
+Project 1 (MIXPREC_PLAN.md section 2.4): a GEMM at lane width b streams k_steps = ceil(K / pairs)
+byte steps (pairs = 1, 2, 4 for b = 8, 4, 2) through the same formulas; mp_perf() wraps that.
+mac_active stays M N k_steps (PERF_MAC_ACTIVE counts PE byte steps, each carrying up to `pairs`
+lane MACs); utilisation is reported against the lane peak: M N K / (cycles n^2 pairs).
 
 Stretch goal S1 (EN_HWIM2COL = 1): with im2col=True, TILE_SETUP lasts n per tile (one cycle per
 array row, to capture the row's output-pixel base); with pool={ph, pw, cw}, a POOL state of
@@ -83,7 +88,7 @@ def gemm_perf(M, N, K, n_arr, k_steps=None, raw=False, ppu_stages=PPU_STAGES, im
         "stalls": cycles - st["stream"] - st["flush"],
         "states": st,
         "bytes_a": 4 * M * math.ceil(k / 4),
-        "bytes_b": 4 * K * math.ceil(N / 4),
+        "bytes_b": 4 * k * math.ceil(N / 4),           # B has k_steps rows (= K in Project B)
         "bytes_p": 8 * N,
         "bytes_c": 4 * M * (N if raw else math.ceil(N / 4)),
     }
@@ -118,6 +123,17 @@ def gemm_perf_ws(M, N, K, n_arr, raw=False, ppu_stages=PPU_STAGES, acc_rows=1024
     cycles = sum(st.values())
     out.update(cycles=cycles, states=st, stalls=cycles - st["stream"] - st["flush"],
                utilisation=M * N * K / (cycles * n_arr * n_arr))
+    return out
+
+
+def mp_perf(M, N, K, n_arr, bits=8, raw=False, ppu_stages=PPU_STAGES, dbuf=False):
+    """Project 1: one GEMM at lane width bits (8, 4, 2) = gemm_perf with k_steps = ceil(K / pairs).
+    Adds pairs, k_steps, the logical MACs and the lane-peak utilisation M N K / (cycles n^2 pairs)."""
+    pairs = {8: 1, 4: 2, 2: 4}[bits]
+    ks = -(-K // pairs)
+    out = gemm_perf(M, N, K, n_arr, k_steps=ks, raw=raw, ppu_stages=ppu_stages, dbuf=dbuf)
+    out.update(pairs=pairs, k_steps=ks, macs=M * N * K,
+               lane_utilisation=M * N * K / (out["cycles"] * n_arr * n_arr * pairs))
     return out
 
 

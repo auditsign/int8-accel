@@ -123,6 +123,9 @@ module accel_top #(
     // Driven by the selected engine (g_os or g_ws below), used by the shared blocks.
     wire              p_en, prm_we, prm_sel, b_issue, fb_clr, cw_clr;
     wire              ppu_valid, ppu_relu, ppu_raw;
+    /* verilator lint_off UNUSEDSIGNAL */
+    wire [1:0]        e_prec, e_oprec;     // Project 1: latched PREC / OUT_PREC (0 for g_ws)
+    /* verilator lint_on UNUSEDSIGNAL */
     wire [PBW-1:0]    p_addr;
     wire [31:0]       p_rdata, prm_data;
     wire [LANE_W-1:0] prm_lane;
@@ -199,9 +202,7 @@ module accel_top #(
             wire              im_on, wk_rst, wk_step;
             wire [N_ARR*8-1:0] a_row;
             wire [1:0]        run_prec;     // Project 1: latched at START, broadcast to every PE
-            /* verilator lint_off UNUSEDSIGNAL */
-            wire [1:0]        run_oprec;    // Project 1: output clamp ceiling (MP3)
-            /* verilator lint_on UNUSEDSIGNAL */
+            wire [1:0]        run_oprec;    // Project 1: output clamp ceiling
 
             controller #(.N_ARR(N_ARR), .PPU_STAGES(PPU_STAGES), .PBW(PBW),
                          .EN_HWIM2COL(EN_HWIM2COL), .EN_DBUF(EN_DBUF), .MP_IMPL(MP_IMPL)) u_ctrl (
@@ -235,8 +236,12 @@ module accel_top #(
                 .a_left(a_row), .b_top(b_vec), .acc_top(acc_top), .cap(cap), .dshift(dshift),
                 .prec(run_prec)
             );
-            assign fb_clr = tile_clr;
+            assign fb_clr  = tile_clr;
+            assign e_prec  = run_prec;
+            assign e_oprec = run_oprec;
         end else begin : g_ws
+            assign e_prec  = 2'b00;
+            assign e_oprec = 2'b00;
             // Weight-stationary engine (stretch goal S4)
             localparam RW = $clog2(ACC_ROWS);
             wire              fa_clr, fa_issue, arr_clr, wload, acc_first, drain_re;
@@ -296,9 +301,33 @@ module accel_top #(
         .in_acc(acc_top), .out_valid(ppu_out_valid), .out_y(ppu_y)
     );
 
+    // ---------------------------------------------------------------- Project 1 output stage
+    // OUT_PREC clamp: with ReLU, INT8 outputs are clamped to the next layer's activation range,
+    // [0, 15] (OUT_PREC 01) or [0, 3] (10); 00 and the reserved 11 keep [0, 127]. The PPU has
+    // already clamped to [0, 127], and clamp(clamp(v, 0, 127), 0, hi) = clamp(v, 0, hi) for
+    // hi <= 127, so this is the section 2.1 clamp. Without ReLU, and in RAW mode, outputs are
+    // unchanged. PREC 11 (reserved): every output of the GEMM is written as 0 (STATUS.ERR is set).
+    // PREC and OUT_PREC are latched at START, so they are constant while the PPU drains.
+    wire [N_ARR*32-1:0] cw_y;
+    generate
+        if (MP_IMPL != 0) begin : g_oclamp
+            wire       perr = (e_prec == 2'b11);
+            wire       clmp = ppu_relu && !ppu_raw;
+            wire [7:0] hi   = (e_oprec == 2'b01) ? 8'd15 : (e_oprec == 2'b10) ? 8'd3 : 8'd127;
+            genvar gl;
+            for (gl = 0; gl < N_ARR; gl = gl + 1) begin : g_lane
+                wire [31:0] y = ppu_y[gl*32 +: 32];
+                assign cw_y[gl*32 +: 32] = perr ? 32'd0 :
+                                           (clmp && y[7:0] > hi) ? {24'd0, hi} : y;
+            end
+        end else begin : g_noclamp
+            assign cw_y = ppu_y;
+        end
+    endgenerate
+
     c_writer #(.N_ARR(N_ARR), .CBW(CBW)) u_cw (
         .clk(clk), .rst(erst), .clr(cw_clr), .c_tile_base(c_tptr), .c_stride(c_stride),
-        .raw(ppu_raw), .n_t(n_t), .in_valid(ppu_out_valid), .in_y(ppu_y),
+        .raw(ppu_raw), .n_t(n_t), .in_valid(ppu_out_valid), .in_y(cw_y),
         .bank_we(c_we), .bank_addr(c_addr), .bank_wdata(c_wdata)
     );
 endmodule

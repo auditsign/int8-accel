@@ -54,6 +54,74 @@ def make_test(rng, n_arr, i):
     return GemmSpec(A=A, B=B, b_q=b_q, m=m, sh=sh, mode=mode, tag=f"t{i}", **bases)
 
 
+def make_test_mp(rng, n_arr, i, bits):
+    """Project 1 random GEMM (MIXPREC_PLAN.md MP3) at lane width bits (8, 4, 2).
+
+    Dimensions as make_test (so K is often not a multiple of the packing factor; K = 1 packs into
+    a single byte with padding lanes). A and B are uniform over the lane ranges (A unsigned in P4/P2,
+    B signed b-bit; P8 = INT8); in 30% of the tests a random 10% of A entries are set to A's maximum
+    and 10% of B entries to B's minimum (-128 / -8 / -2). ReLU, RAW and OUT_PREC (0..3, including
+    the reserved 11) are random and independent, so OUT_PREC != 0 also occurs without ReLU (range
+    stays [-128, 127]) and in RAW mode (no clamp).
+
+    The per-channel parameters come from this test's own accumulators: low-bit GEMMs have far
+    smaller accumulators than INT8 ones and ceilings of 15 or 3, so Project B's fixed distribution
+    would make almost every output 0 or saturated. Per channel n, b_q centres acc[:, n] (with ReLU
+    about 30% of the sums end up negative), m is random in [2^14, 2^15) and sh makes one standard
+    deviation of acc[:, n] map to about half the output range; sh is jittered by +-1.
+    """
+    from ml.mp import int_mp
+    prec = int_mp.PREC[bits]
+    while True:
+        M, N, K = draw_dim(rng, n_arr), draw_dim(rng, n_arr), draw_dim(rng, n_arr)
+        mode = (MODE_RELU if rng.random() < 0.5 else 0) | (MODE_RAW if rng.random() < 0.25 else 0)
+        out_prec = int(rng.integers(0, 4))
+        probe = GemmSpec(A=np.zeros((M, K), np.int64), B=np.zeros((K, N), np.int64),
+                         b_q=np.zeros(N), m=np.zeros(N), sh=np.zeros(N), mode=mode, prec=prec)
+        try:
+            check_fit(probe)
+            break
+        except ValueError:
+            continue
+    alo, ahi = int_mp.a_range(bits)
+    wlo, whi = int_mp.w_range(bits)
+    A = rng.integers(alo, ahi + 1, (M, K))
+    B = rng.integers(wlo, whi + 1, (K, N))
+    if rng.random() < 0.3:
+        A[rng.random((M, K)) < 0.1] = ahi
+        B[rng.random((K, N)) < 0.1] = wlo
+    acc = int_ref.gemm(A, B)
+    relu = bool(mode & MODE_RELU)
+    if mode & MODE_RAW:
+        b_q = rng.integers(-(1 << 20), 1 << 20, N)
+        m = np.zeros(N, np.int64)
+        sh = np.zeros(N, np.int64)
+    else:
+        hi = int_mp.clamp_hi(out_prec) if relu else 127
+        target = hi / 2.0 if relu else 48.0
+        sd = acc.std(axis=0) + 1.0
+        centre = np.median(acc, axis=0) - (0.5 * sd if relu else 0.0)
+        b_q = np.rint(-centre + rng.normal(0, 0.25, N) * sd).astype(np.int64)
+        m = rng.integers(1 << 14, 1 << 15, N)
+        sh = np.rint(np.log2(sd * m / target)).astype(np.int64) + rng.integers(-1, 2, N)
+        sh = np.clip(sh, 0, 47)
+    ks = int_mp.k_steps(K, bits)
+    bases = dict(
+        a_base=int(rng.integers(0, WORDS["A"] - M * words_per_row(ks) + 1)),
+        b_base=int(rng.integers(0, WORDS["B"] - ks * words_per_row(N) + 1)),
+        c_base=int(rng.integers(0, WORDS["C"] - M * c_stride(N, mode) + 1)),
+        p_base=int(rng.integers(0, WORDS["P"] - 2 * N + 1)),
+    )
+    return GemmSpec(A=A, B=B, b_q=b_q, m=m, sh=sh, mode=mode, tag=f"t{i}", prec=prec,
+                    out_prec=out_prec, **bases)
+
+
+def expected_mp(spec):
+    from ml.mp import int_mp
+    return int_mp.gemm_result(spec.A, spec.B, spec.b_q, spec.m, spec.sh, bool(spec.mode & MODE_RELU),
+                              bool(spec.mode & MODE_RAW), spec.prec, spec.out_prec)
+
+
 def expected(spec):
     acc = int_ref.gemm(spec.A, spec.B)
     if spec.mode & MODE_RAW:
@@ -67,7 +135,10 @@ def save_tests(path, specs):
     for i, s in enumerate(specs):
         for k in ("A", "B", "b_q", "m", "sh"):
             d[f"t{i}_{k}"] = np.asarray(getattr(s, k), np.int64)
-        d[f"t{i}_cfg"] = np.array([s.mode, s.a_base, s.b_base, s.c_base, s.p_base], np.int64)
+        cfg = [s.mode, s.a_base, s.b_base, s.c_base, s.p_base]
+        if s.prec or s.out_prec:                    # Project 1 tests carry PREC and OUT_PREC
+            cfg += [s.prec, s.out_prec]
+        d[f"t{i}_cfg"] = np.array(cfg, np.int64)
     np.savez_compressed(path, **d)
 
 
@@ -75,10 +146,12 @@ def load_tests(path):
     z = np.load(path)
     specs = []
     for i in range(int(z["count"])):
-        mode, ab, bb, cb, pb = (int(x) for x in z[f"t{i}_cfg"])
+        cfg = [int(x) for x in z[f"t{i}_cfg"]]
+        mode, ab, bb, cb, pb = cfg[:5]
+        prec, oprec = cfg[5:7] if len(cfg) == 7 else (0, 0)
         specs.append(GemmSpec(A=z[f"t{i}_A"], B=z[f"t{i}_B"], b_q=z[f"t{i}_b_q"], m=z[f"t{i}_m"],
                               sh=z[f"t{i}_sh"], mode=mode, a_base=ab, b_base=bb, c_base=cb,
-                              p_base=pb, tag=f"t{i}"))
+                              p_base=pb, tag=f"t{i}", prec=prec, out_prec=oprec))
     return specs
 
 

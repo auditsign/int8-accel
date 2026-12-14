@@ -52,10 +52,34 @@ class GemmSpec:
     p_base: int = 0
     tag: str = ""
     extra: dict = field(default_factory=dict)
+    prec: int = 0          # Project 1: MODE[3:2] (0 P8 = Project B, 1 P4, 2 P2, 3 reserved)
+    out_prec: int = 0      # Project 1: MODE[5:4] (ReLU clamp ceiling 127 / 15 / 3)
 
     @property
     def dims(self):
         return self.A.shape[0], self.B.shape[1], self.A.shape[1]
+
+    @property
+    def bits(self):
+        """Lane width of the operands: 8 (P8, and the reserved PREC 11, which runs P8 timing), 4, 2."""
+        return {1: 4, 2: 2}.get(self.prec, 8)
+
+    @property
+    def mode_reg(self):
+        return self.mode | (self.prec << 2) | (self.out_prec << 4)
+
+
+PREC_BITS = {0: 8, 1: 4, 2: 2}
+
+
+def operands(spec):
+    """A and B as the byte matrices written to the buffers: Project B's INT8 operands for P8 (and
+    PREC 11), lane-packed along K for P4 / P2 (ml/mp/int_mp.pack; DIM_K stays the logical K)."""
+    if spec.bits == 8:
+        return spec.A, spec.B
+    from ml.mp import int_mp
+    return (int_mp.to_int8(int_mp.pack(spec.A, spec.bits, -1)),
+            int_mp.to_int8(int_mp.pack(spec.B, spec.bits, 0)))
 
 
 def words_per_row(n_bytes):
@@ -90,7 +114,8 @@ def pack_params(b_q, m, sh):
 
 def check_fit(spec, words=WORDS):
     M, N, K = spec.dims
-    need = dict(A=spec.a_base + M * words_per_row(K), B=spec.b_base + K * words_per_row(N),
+    ks = K if spec.bits == 8 else -(-K // (8 // spec.bits))       # byte steps (rows of B)
+    need = dict(A=spec.a_base + M * words_per_row(ks), B=spec.b_base + ks * words_per_row(N),
                 C=spec.c_base + M * c_stride(N, spec.mode), P=spec.p_base + 2 * N)
     for k, v in need.items():
         if v > words[k]:
@@ -110,19 +135,20 @@ def gemm_fragment(spec, n_arr, c_file, perf_file):
     """Command-script lines for one self-contained GEMM, and its byte/word counts."""
     check_fit(spec)
     M, N, K = spec.dims
-    lines, st = [f"# GEMM {spec.tag} M={M} N={N} K={K} mode={spec.mode}"], {}
+    lines, st = [f"# GEMM {spec.tag} M={M} N={N} K={K} mode={spec.mode_reg}"], {}
 
     def write_block(region, base, words):
         a0 = ADDR[region] + 4 * base
         lines.extend(f"W {a0 + 4 * i:05x} {int(w):08x}" for i, w in enumerate(words))
         return 4 * len(words)
 
-    st["bytes_a"] = write_block("A", spec.a_base, pack_rows(spec.A))
-    st["bytes_b"] = write_block("B", spec.b_base, pack_rows(spec.B))
+    a_ops, b_ops = operands(spec)
+    st["bytes_a"] = write_block("A", spec.a_base, pack_rows(a_ops))
+    st["bytes_b"] = write_block("B", spec.b_base, pack_rows(b_ops))
     st["bytes_p"] = write_block("P", spec.p_base, pack_params(spec.b_q, spec.m, spec.sh))
     for reg, val in (("DIM_M", M), ("DIM_N", N), ("DIM_K", K), ("A_BASE", spec.a_base),
                      ("B_BASE", spec.b_base), ("C_BASE", spec.c_base), ("P_BASE", spec.p_base),
-                     ("MODE", spec.mode)):
+                     ("MODE", spec.mode_reg)):
         lines.append(f"W {REGS[reg]:05x} {val:08x}")
     lines.append(f"W {REGS['STATUS']:05x} 00000002")     # clear DONE
     lines.append(f"W {REGS['CTRL']:05x} 00000001")       # START
@@ -235,11 +261,15 @@ def run_gemms(specs, n_arr, sim="verilator", name="run", jobs=None, params=None)
     return out
 
 
-def run_gemm(A, B, params, mode, n_arr, sim="verilator", **kw):
-    """Run one GEMM on the RTL. See the module docstring. Returns (C, perf)."""
+def run_gemm(A, B, params, mode, n_arr, sim="verilator", prec=0, out_prec=0, **kw):
+    """Run one GEMM on the RTL. See the module docstring. Returns (C, perf).
+    prec / out_prec (Project 1, MODE[3:2] / MODE[5:4]): A and B are the logical operands; for
+    prec 1 (P4) and 2 (P2) they are lane-packed here. The simulator needs MP_IMPL != 0 for
+    prec != 0 (pass sim_params={"MP_IMPL": 1 or 2})."""
     N = np.asarray(B).shape[1]
     spec = GemmSpec(A=np.asarray(A), B=np.asarray(B), b_q=np.asarray(params["b_q"])[:N],
                     m=np.asarray(params["m"])[:N], sh=np.asarray(params["sh"])[:N], mode=mode,
+                    prec=prec, out_prec=out_prec,
                     **{k: v for k, v in kw.items() if k in ("a_base", "b_base", "c_base", "p_base", "tag")})
     rec = run_gemms([spec], n_arr, sim=sim, name=kw.get("name", "single"), jobs=1,
                     params=kw.get("sim_params"))[0]

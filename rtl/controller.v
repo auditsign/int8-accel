@@ -135,7 +135,20 @@ module controller #(
     reg [15:0] mn_t;
 
     // ---------------------------------------------------------------- derived configuration
-    wire [15:0] k_steps = lk;                       // extension point (Project 1)
+    // k_steps: byte steps streamed per tile. Project B: DIM_K. Project 1: ceil(K / pairs) with
+    // pairs = 1, 2, 4 for P8, P4, P2 (section 2.1); the reserved PREC 11 runs with P8 timing.
+    wire [15:0] k_steps;
+    /* verilator lint_off UNUSEDSIGNAL */
+    wire [1:0]  kprec;                              // latched PREC (0 when MP_IMPL = 0)
+    /* verilator lint_on UNUSEDSIGNAL */
+    generate
+        if (MP_IMPL == 0) begin : g_k8
+            assign k_steps = lk;
+        end else begin : g_kmp
+            assign k_steps = (kprec == 2'b01) ? ((lk + 16'd1) >> 1) :
+                             (kprec == 2'b10) ? ((lk + 16'd3) >> 2) : lk;
+        end
+    endgenerate
     assign kw       = (k_steps + 16'd3) >> 2;
     assign nb_row   = (ln + 16'd3) >> 2;
     assign c_stride = lraw ? ln : nb_row;
@@ -334,7 +347,9 @@ module controller #(
             end
             assign run_prec  = r_prec;
             assign run_oprec = r_oprec;
+            assign kprec     = r_prec;
         end else begin : g_nompcfg
+            assign kprec     = 2'b00;
             assign run_prec  = 2'b00;
             assign run_oprec = 2'b00;
         end

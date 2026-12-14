@@ -3,8 +3,8 @@
 Source of truth for where the work stands. Decisions: `DECISIONS.md`. One section per project.
 
 **Active project:** Project 1, runtime-reconfigurable mixed-precision PE (`MIXPREC_PLAN.md`)
-**Current phase:** MP2 committed
-**Next step:** MP3 is done in the working tree and is committed next
+**Current phase:** MP3 committed
+**Next step:** MP4 (make mp-net), MP5 (make mp-model-check); MP6 synthesis running (make mp-synth)
 **Open issues:** none
 
 ## Project 1: mixed-precision PE (MIXPREC_PLAN.md)
@@ -29,10 +29,10 @@ Regression before every commit from MP2 on: `make regress` (Project B unit, lint
 - [x] Project B synthesis now reads the project-b-final sources (scripts/run_synth.py use_tag; Yosys naming sensitivity, DECISIONS MP2); verified: N8 Yosys stat and nextpnr seed-1 Fmax/LUT4 identical to the committed run
 
 ### MP3: Controller, registers and random GEMMs
-- [ ] PREC, OUT_PREC in regs.v; k_steps in the controller; STATUS.ERR for PREC = 11
-- [ ] host/driver.py run_gemm(..., prec, out_prec); scripts/gen_gemm_tests.py packing, K not a multiple of the packing factor
-- [ ] 200 random GEMMs per mode x N = 4, 8, 16 x MUX, BRICK (18 sets) + directed PREC = 11 test
-- [ ] acceptance: all bit-exact; Icarus == Verilator on 20 cases
+- [x] PREC, OUT_PREC in regs.v; k_steps in the controller; STATUS.ERR for PREC = 11; OUT_PREC clamp / PREC 11 zeroing at the C writer input (accel_top g_oclamp)
+- [x] host/driver.py run_gemm(..., prec, out_prec); scripts/gen_gemm_tests.py packing, K not a multiple of the packing factor
+- [x] 200 random GEMMs per mode x N = 4, 8, 16 x MUX, BRICK (18 sets) + directed PREC = 11 test (scripts/mp_gemm.py, make mp-gemm)
+- [x] acceptance: 10,800/10,800 bit-exact and cycle model exact; directed test PASS in all 6 builds; Icarus == Verilator on 20/20 cases (MUX and BRICK, N8); make regress identical; waves, stretch-s1, stretch-s2, DATAFLOW=1 lint pass
 
 ### MP4: Full-network RTL inference
 - [ ] host/run_network.py --cfg b1,b2,b3 (packing, repacking, OUT_PREC from the next layer)

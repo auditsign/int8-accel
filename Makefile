@@ -239,8 +239,18 @@ mp-unit:
 	done; done; \
 	if [ $$fail = 0 ]; then echo "mp-unit lint: pe_mul_mux, pe_mul_brick, accel_top MP_IMPL=1,2 x N_ARR=4,8,16 clean -> PASS"; \
 	else echo "mp-unit lint: FAIL"; exit 1; fi
+# MP3: COUNT random GEMMs per lane mode (P8, P4, P2) for MUX and BRICK at N_ARR = 4, 8, 16
+# (18 sets, COUNT = 200), the directed PREC = 11 / STATUS.ERR test per set, and an Icarus vs
+# Verilator cross-check on 20 cases per variant at N_ARR = 8. Results: results/mp_gemm.json.
+# `make mp-gemm MP_IMPL=BRICK N_ARR=8 COUNT=50` runs one set (variables given on the command line).
+MPG_IMPLS := $(if $(filter NONE,$(MP_IMPL)),MUX BRICK,$(MP_IMPL))
+MPG_NS    := $(if $(filter command line,$(origin N_ARR)),$(N_ARR),4 8 16)
+MPG_COUNT := $(if $(filter command line,$(origin COUNT)),$(COUNT),200)
 mp-gemm:
-	$(MP_STUB)
+	@for impl in $(MPG_IMPLS); do for n in $(MPG_NS); do \
+	  x=0; [ $$n = 8 ] && x=20; \
+	  $(PY) scripts/mp_gemm.py --impl $$impl --n-arr $$n --count $(MPG_COUNT) --xcheck $$x || exit 1; \
+	done; done
 mp-net:
 	$(MP_STUB)
 mp-model-check:

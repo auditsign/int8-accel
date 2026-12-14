@@ -1,0 +1,382 @@
+{
+ "MUX_N4": {
+  "impl": "MUX",
+  "n_arr": 4,
+  "count_per_mode": 200,
+  "modes": {
+   "P8": {
+    "count": 200,
+    "bitexact": 200,
+    "model_exact": 200,
+    "k_not_multiple_of_pairs": 0,
+    "raw": 48,
+    "out_prec_counts": [
+     52,
+     51,
+     46,
+     51
+    ],
+    "int8_saturated_fraction_mean": 0.2704246071584963,
+    "max_cycle_error_pct": 0.0,
+    "failures": []
+   },
+   "P4": {
+    "count": 200,
+    "bitexact": 200,
+    "model_exact": 200,
+    "k_not_multiple_of_pairs": 145,
+    "raw": 41,
+    "out_prec_counts": [
+     44,
+     59,
+     42,
+     55
+    ],
+    "int8_saturated_fraction_mean": 0.2846488895375622,
+    "max_cycle_error_pct": 0.0,
+    "failures": []
+   },
+   "P2": {
+    "count": 200,
+    "bitexact": 200,
+    "model_exact": 200,
+    "k_not_multiple_of_pairs": 164,
+    "raw": 53,
+    "out_prec_counts": [
+     36,
+     55,
+     57,
+     52
+    ],
+    "int8_saturated_fraction_mean": 0.24364090050994333,
+    "max_cycle_error_pct": 0.0,
+    "failures": []
+   }
+  },
+  "directed": {
+   "register_and_err_checks": "RESULT PASS",
+   "prec11_int8_and_raw_C_all_zero": true,
+   "legal_gemm_after_err_bitexact": true,
+   "pass": true
+  },
+  "pass": true
+ },
+ "MUX_N8": {
+  "impl": "MUX",
+  "n_arr": 8,
+  "count_per_mode": 200,
+  "modes": {
+   "P8": {
+    "count": 200,
+    "bitexact": 200,
+    "model_exact": 200,
+    "k_not_multiple_of_pairs": 0,
+    "raw": 49,
+    "out_prec_counts": [
+     43,
+     52,
+     54,
+     51
+    ],
+    "int8_saturated_fraction_mean": 0.30615304002617705,
+    "max_cycle_error_pct": 0.0,
+    "failures": []
+   },
+   "P4": {
+    "count": 200,
+    "bitexact": 200,
+    "model_exact": 200,
+    "k_not_multiple_of_pairs": 137,
+    "raw": 51,
+    "out_prec_counts": [
+     51,
+     46,
+     52,
+     51
+    ],
+    "int8_saturated_fraction_mean": 0.27201081181544334,
+    "max_cycle_error_pct": 0.0,
+    "failures": []
+   },
+   "P2": {
+    "count": 200,
+    "bitexact": 200,
+    "model_exact": 200,
+    "k_not_multiple_of_pairs": 173,
+    "raw": 54,
+    "out_prec_counts": [
+     52,
+     52,
+     42,
+     54
+    ],
+    "int8_saturated_fraction_mean": 0.2643689307228252,
+    "max_cycle_error_pct": 0.0,
+    "failures": []
+   }
+  },
+  "directed": {
+   "register_and_err_checks": "RESULT PASS",
+   "prec11_int8_and_raw_C_all_zero": true,
+   "legal_gemm_after_err_bitexact": true,
+   "pass": true
+  },
+  "xcheck": {
+   "cases": 20,
+   "identical": 20
+  },
+  "pass": true
+ },
+ "MUX_N16": {
+  "impl": "MUX",
+  "n_arr": 16,
+  "count_per_mode": 200,
+  "modes": {
+   "P8": {
+    "count": 200,
+    "bitexact": 200,
+    "model_exact": 200,
+    "k_not_multiple_of_pairs": 0,
+    "raw": 46,
+    "out_prec_counts": [
+     51,
+     59,
+     47,
+     43
+    ],
+    "int8_saturated_fraction_mean": 0.2844695693248164,
+    "max_cycle_error_pct": 0.0,
+    "failures": []
+   },
+   "P4": {
+    "count": 200,
+    "bitexact": 200,
+    "model_exact": 200,
+    "k_not_multiple_of_pairs": 134,
+    "raw": 42,
+    "out_prec_counts": [
+     44,
+     46,
+     54,
+     56
+    ],
+    "int8_saturated_fraction_mean": 0.3041490325166233,
+    "max_cycle_error_pct": 0.0,
+    "failures": []
+   },
+   "P2": {
+    "count": 200,
+    "bitexact": 200,
+    "model_exact": 200,
+    "k_not_multiple_of_pairs": 168,
+    "raw": 57,
+    "out_prec_counts": [
+     53,
+     53,
+     50,
+     44
+    ],
+    "int8_saturated_fraction_mean": 0.2316128434270956,
+    "max_cycle_error_pct": 0.0,
+    "failures": []
+   }
+  },
+  "directed": {
+   "register_and_err_checks": "RESULT PASS",
+   "prec11_int8_and_raw_C_all_zero": true,
+   "legal_gemm_after_err_bitexact": true,
+   "pass": true
+  },
+  "pass": true
+ },
+ "BRICK_N4": {
+  "impl": "BRICK",
+  "n_arr": 4,
+  "count_per_mode": 200,
+  "modes": {
+   "P8": {
+    "count": 200,
+    "bitexact": 200,
+    "model_exact": 200,
+    "k_not_multiple_of_pairs": 0,
+    "raw": 48,
+    "out_prec_counts": [
+     52,
+     51,
+     46,
+     51
+    ],
+    "int8_saturated_fraction_mean": 0.2704246071584963,
+    "max_cycle_error_pct": 0.0,
+    "failures": []
+   },
+   "P4": {
+    "count": 200,
+    "bitexact": 200,
+    "model_exact": 200,
+    "k_not_multiple_of_pairs": 145,
+    "raw": 41,
+    "out_prec_counts": [
+     44,
+     59,
+     42,
+     55
+    ],
+    "int8_saturated_fraction_mean": 0.2846488895375622,
+    "max_cycle_error_pct": 0.0,
+    "failures": []
+   },
+   "P2": {
+    "count": 200,
+    "bitexact": 200,
+    "model_exact": 200,
+    "k_not_multiple_of_pairs": 164,
+    "raw": 53,
+    "out_prec_counts": [
+     36,
+     55,
+     57,
+     52
+    ],
+    "int8_saturated_fraction_mean": 0.24364090050994333,
+    "max_cycle_error_pct": 0.0,
+    "failures": []
+   }
+  },
+  "directed": {
+   "register_and_err_checks": "RESULT PASS",
+   "prec11_int8_and_raw_C_all_zero": true,
+   "legal_gemm_after_err_bitexact": true,
+   "pass": true
+  },
+  "pass": true
+ },
+ "BRICK_N8": {
+  "impl": "BRICK",
+  "n_arr": 8,
+  "count_per_mode": 200,
+  "modes": {
+   "P8": {
+    "count": 200,
+    "bitexact": 200,
+    "model_exact": 200,
+    "k_not_multiple_of_pairs": 0,
+    "raw": 49,
+    "out_prec_counts": [
+     43,
+     52,
+     54,
+     51
+    ],
+    "int8_saturated_fraction_mean": 0.30615304002617705,
+    "max_cycle_error_pct": 0.0,
+    "failures": []
+   },
+   "P4": {
+    "count": 200,
+    "bitexact": 200,
+    "model_exact": 200,
+    "k_not_multiple_of_pairs": 137,
+    "raw": 51,
+    "out_prec_counts": [
+     51,
+     46,
+     52,
+     51
+    ],
+    "int8_saturated_fraction_mean": 0.27201081181544334,
+    "max_cycle_error_pct": 0.0,
+    "failures": []
+   },
+   "P2": {
+    "count": 200,
+    "bitexact": 200,
+    "model_exact": 200,
+    "k_not_multiple_of_pairs": 173,
+    "raw": 54,
+    "out_prec_counts": [
+     52,
+     52,
+     42,
+     54
+    ],
+    "int8_saturated_fraction_mean": 0.2643689307228252,
+    "max_cycle_error_pct": 0.0,
+    "failures": []
+   }
+  },
+  "directed": {
+   "register_and_err_checks": "RESULT PASS",
+   "prec11_int8_and_raw_C_all_zero": true,
+   "legal_gemm_after_err_bitexact": true,
+   "pass": true
+  },
+  "xcheck": {
+   "cases": 20,
+   "identical": 20
+  },
+  "pass": true
+ },
+ "BRICK_N16": {
+  "impl": "BRICK",
+  "n_arr": 16,
+  "count_per_mode": 200,
+  "modes": {
+   "P8": {
+    "count": 200,
+    "bitexact": 200,
+    "model_exact": 200,
+    "k_not_multiple_of_pairs": 0,
+    "raw": 46,
+    "out_prec_counts": [
+     51,
+     59,
+     47,
+     43
+    ],
+    "int8_saturated_fraction_mean": 0.2844695693248164,
+    "max_cycle_error_pct": 0.0,
+    "failures": []
+   },
+   "P4": {
+    "count": 200,
+    "bitexact": 200,
+    "model_exact": 200,
+    "k_not_multiple_of_pairs": 134,
+    "raw": 42,
+    "out_prec_counts": [
+     44,
+     46,
+     54,
+     56
+    ],
+    "int8_saturated_fraction_mean": 0.3041490325166233,
+    "max_cycle_error_pct": 0.0,
+    "failures": []
+   },
+   "P2": {
+    "count": 200,
+    "bitexact": 200,
+    "model_exact": 200,
+    "k_not_multiple_of_pairs": 168,
+    "raw": 57,
+    "out_prec_counts": [
+     53,
+     53,
+     50,
+     44
+    ],
+    "int8_saturated_fraction_mean": 0.2316128434270956,
+    "max_cycle_error_pct": 0.0,
+    "failures": []
+   }
+  },
+  "directed": {
+   "register_and_err_checks": "RESULT PASS",
+   "prec11_int8_and_raw_C_all_zero": true,
+   "legal_gemm_after_err_bitexact": true,
+   "pass": true
+  },
+  "pass": true
+ }
+}
