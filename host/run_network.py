@@ -48,10 +48,13 @@ def mp_npz(cfg):
 
 
 def run(n_arr, n_images, sim="verilator", npz=NPZ, words=None, name=None, images=None, labels=None,
-        rtl_params=None, cfg=None):
+        rtl_params=None, cfg=None, axm=None, axks=None):
     """images / labels: uint8 inputs [n, (C,) H, W] and labels of another dataset (stretch goal S3);
     by default the first n_images MNIST test images. rtl_params: RTL parameters (stretch goals), None
-    for the Project B defaults. cfg: Project 1 layer widths (b1, b2, b3); None for Project B."""
+    for the Project B defaults. cfg: Project 1 layer widths (b1, b2, b3); None for Project B.
+    axm (Project 3): the PE multiplier (ml/ax/cores.NAMES); the reference is ml/ax/int_ax with its
+    product table, and AXM is added to rtl_params. axks: per-layer AXK codes (MODE[7:6]) for DRUM_RC,
+    written with each layer's GEMMs; the reference uses each layer's k."""
     if cfg is not None:
         from ml.mp import int_mp
         cfg = tuple(cfg)
@@ -65,18 +68,29 @@ def run(n_arr, n_images, sim="verilator", npz=NPZ, words=None, name=None, images
         labels = ds.targets.numpy()[:n_images].astype(np.int64)
     else:
         imgs, labels = np.asarray(images)[:n_images], np.asarray(labels, dtype=np.int64)[:n_images]
+    if axm is not None:
+        from ml.ax import cores, int_ax
+        from host.driver import ax_params
+        axks = list(axks) if axks is not None else [0] * len(params)
+        ks = [cores.AXK_K[c] for c in axks] if axm == "DRUM_RC" else None
+        rtl_params = ax_params(axm, rtl_params)
     if cfg is not None:
         ref_logits, ref = int_mp.run_network(params, imgs, return_layers=True)
         x = int_mp.quantize_input(imgs, cfg[0])
+    elif axm is not None:
+        ref_logits, ref = int_ax.run_network(params, imgs, axm, ks, return_layers=True)
+        x = int_ref.quantize_input(imgs)
     else:
         ref_logits, ref = int_ref.run_network(params, imgs, return_layers=True)
         x = int_ref.quantize_input(imgs)
     name = name or f"net_N{n_arr}"
     per_image = [{"index": i, "label": int(labels[i]), "layers": []} for i in range(n_images)]
     layer_summ, all_exact = [], True
-    for p in params:
+    for li, p in enumerate(params):
         specs, plan = [], []
         mp = {}
+        if axm is not None:
+            mp = dict(axk=int(axks[li]))
         if cfg is not None:     # PREC = this layer's width; OUT_PREC = the next layer's (ReLU layers)
             mp = dict(prec=int_mp.PREC[p["bits"]],
                       out_prec=int_mp.OUT_PREC[p["out_bits"]] if p["relu"] and p["out_bits"] else 0)
@@ -122,6 +136,8 @@ def run(n_arr, n_images, sim="verilator", npz=NPZ, words=None, name=None, images
             lay[k] = per_image[0]["layers"][-1][k]
         lay["macs"] = int(M) * int(p["cout"]) * int(K)
         lay["utilisation"] = lay["mac_active"] / (lay["cycles"] * n_arr * n_arr)
+        if axm is not None:
+            lay.update(axm=axm, axk=int(axks[li]), k=(ks[li] if ks else None))
         if cfg is not None:     # lane peak: n^2 PEs x pairs lanes per PE (MIXPREC_PLAN.md 2.4)
             pairs = 8 // p["bits"]
             lay.update(bits=p["bits"], prec=mp["prec"], out_prec=mp["out_prec"], pairs=pairs,

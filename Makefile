@@ -349,10 +349,25 @@ ax-unit:
 # cross-check (int_ax == int_ref on 10,000 images) -> results/ax_accuracy.json.
 ax-train: $(BUILD)/export/mnist_int8.npz
 	@$(PY) ml/ax/finetune.py $(if $(filter 1,$(FORCE)),--force 1)
-ax-gemm:
-	$(AX_STUB)
+# AX4: COUNT random GEMMs per multiplier at N_ARR = 8 (all 9, COUNT = 200, with an Icarus cross-check of
+# the first 10 and the directed MODE / AXK test), and COUNT = 50 at N_ARR = 4 and 16 for DRUM4 and
+# DRUM_RC; C vs ml/ax/int_ax, PERF vs Project B's cycle model -> results/ax_gemm.json.
+# `make ax-gemm AXM=DRUM4 N_ARR=8 COUNT=50` runs one set (variables given on the command line).
+AXG_AXMS  := $(if $(filter command line,$(origin AXM)),$(AXM),EXACT TRUNC4 TRUNC6 TRUNC8 MITCHELL DRUM3 DRUM4 DRUM5 DRUM_RC)
+ax-gemm: $(BUILD)/export/mnist_int8.npz
+ifeq ($(origin N_ARR),command line)
+	@for a in $(AXG_AXMS); do $(PY) scripts/ax_gemm.py --axm $$a --n-arr $(N_ARR) \
+	  --count $(if $(filter command line,$(origin COUNT)),$(COUNT),200) || exit 1; done
+else
+	@for a in $(AXG_AXMS); do $(PY) scripts/ax_gemm.py --axm $$a --n-arr 8 --count 200 --xcheck 10 || exit 1; done
+	@for a in DRUM4 DRUM_RC; do for n in 4 16; do $(PY) scripts/ax_gemm.py --axm $$a --n-arr $$n --count 50 || exit 1; done; done
+endif
+# AX4: full network on IMAGES (100) test images per multiplier at N_ARR = 8 with its fine-tuned
+# parameters (make ax-train first), layer by layer vs int_ax -> results/ax_net.json.
+# `make ax-net AXM=DRUM4 IMAGES=20` runs one multiplier.
 ax-net:
-	$(AX_STUB)
+	@$(PY) scripts/ax_net.py --images $(if $(filter command line,$(origin IMAGES)),$(IMAGES),100) \
+	  $(if $(filter command line,$(origin AXM)),--axm $(AXM))
 ax-rc-search:
 	$(AX_STUB)
 ax-synth:

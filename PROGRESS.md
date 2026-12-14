@@ -3,8 +3,8 @@
 Source of truth for where the work stands. Decisions: `DECISIONS.md`. One section per project.
 
 **Active project:** Project 3, approximate multipliers with error-aware retraining (`APPROX_PLAN.md`)
-**Current phase:** AX4 (RTL GEMMs and full network); AX5 64-configuration fine-tuning running in the background (ml/ax/rc_search.py --train-only, checkpoints ml/checkpoints/ax/rc/, log build/ax5_rc_train.log)
-**Next step:** make ax-gemm, make ax-net; advisor before committing AX4; then make ax-synth PART=pe (AX5 cost proxy), make ax-rc-search
+**Current phase:** AX5 (DRUM_RC per-layer search): 64-configuration fine-tuning running (ml/ax/rc_search.py --train-only, log build/ax5_rc_train.log, checkpoints ml/checkpoints/ax/rc/); PE synthesis done (make ax-synth PART=pe -> results/ax_synth.json, the cost proxy's input)
+**Next step:** fix select_rtl_points to fill from non-front configurations (advisor); when training ends, make ax-rc-search (cached: costs, front, picks, RTL 3 x 100 images); then AX6 accelerator synthesis (make ax-synth PART=acc)
 **Open issues:** none
 
 ## Project 3: approximate multipliers (APPROX_PLAN.md)
@@ -33,10 +33,10 @@ Regression before every commit from AX2 on: `make regress` (Project B unit, lint
 - [x] AX2 follow-up: full mp-synth from P1_SRC reproduces results/mp_synth.json exactly (Yosys stats and every nextpnr result); only timing lines of the nextpnr logs differed, logs restored
 
 ### AX4: RTL GEMMs and full network
-- [ ] host/driver.py axm/axk; scripts/gen_gemm_tests.py golden tables
-- [ ] 200 random GEMMs per multiplier at N_ARR = 8; 50 at N = 4 and 16 for DRUM4 and DRUM_RC
-- [ ] full network, 100 images per multiplier with its fine-tuned parameters, layer by layer vs int_ax
-- [ ] acceptance: everything bit-exact
+- [x] host/driver.py axm/axk (MODE[7:6], ax_params); scripts/gen_gemm_tests.py make_test_ax / expected_ax (int_ax tables); host/run_network.py axm / per-layer axks; tb/tb_top.sv AXM parameter; host/tiling.split_gemm keeps axk
+- [x] 200 random GEMMs per multiplier at N_ARR = 8 (Icarus cross-check of 10 each, directed MODE / AXK test); 50 at N = 4 and 16 for DRUM4 and DRUM_RC: 2,000/2,000 bit-exact vs int_ax and cycle-exact vs Project B's cycle model; 90/90 Icarus == Verilator; 13/13 directed (scripts/ax_gemm.py, results/ax_gemm.json)
+- [x] full network, 100 images per multiplier with its fine-tuned parameters (DRUM_RC: AXK 10, DRUM4's parameters), layer by layer vs int_ax: 900/900 bit-exact, cycles = Project B's net_N8 (scripts/ax_net.py, results/ax_net.json)
+- [x] acceptance: everything bit-exact; make regress PASS (identical), make mp-unit PASS; advisor consulted before commit
 
 ### AX5: Per-layer configuration with DRUM_RC
 - [ ] 64-configuration search (1 epoch each, cached) -> results/ax_rc_search.json

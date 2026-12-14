@@ -122,6 +122,28 @@ def expected_mp(spec):
                               bool(spec.mode & MODE_RAW), spec.prec, spec.out_prec)
 
 
+def make_test_ax(rng, n_arr, i, axm):
+    """Project 3 random GEMM (APPROX_PLAN.md AX4) for multiplier axm: Project B's make_test (same
+    dimensions, parameter ranges, modes and base addresses), then in 30% of the tests a random 30% of
+    A set to 0 (ReLU-like zeros, the zero rule) and 5% of A and B set to -128 (|-128| = 128, the
+    largest magnitude). DRUM_RC tests cycle through the 4 AXK settings (i mod 4)."""
+    s = make_test(rng, n_arr, i)
+    if rng.random() < 0.3:
+        s.A[rng.random(s.A.shape) < 0.3] = 0
+        s.A[rng.random(s.A.shape) < 0.05] = -128
+        s.B[rng.random(s.B.shape) < 0.05] = -128
+    if axm == "DRUM_RC":
+        s.axk = i % 4
+    return s
+
+
+def expected_ax(spec, axm):
+    """Golden C of a Project 3 GEMM: ml/ax/int_ax with the product table of axm at the spec's AXK."""
+    from ml.ax import cores, int_ax
+    return int_ax.gemm_result(spec.A, spec.B, spec.b_q, spec.m, spec.sh, bool(spec.mode & MODE_RELU),
+                              bool(spec.mode & MODE_RAW), cores.table_for(axm, spec.axk))
+
+
 def expected(spec):
     acc = int_ref.gemm(spec.A, spec.B)
     if spec.mode & MODE_RAW:

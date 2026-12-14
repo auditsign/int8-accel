@@ -9,7 +9,7 @@ Public API (stable; the follow-on projects import it):
         perf: {'cycles', 'mac_active', 'stalls'} from the PERF registers plus the bytes moved
         ('bytes_a', 'bytes_b', 'bytes_p', 'bytes_c') and 'bus_words' (W writes + DUMP reads).
 
-    run_gemms(specs, n_arr, sim="verilator", name="run", jobs=None) -> list of results
+    run_gemms(specs, n_arr, sim="verilator", name="run", jobs=None, params=None) -> list of results
         Many GEMMs (GemmSpec), split across parallel simulator processes. Each GEMM's script
         fragment is self-contained: it loads its own A, B and P, so bytes moved are per GEMM.
 
@@ -54,6 +54,7 @@ class GemmSpec:
     extra: dict = field(default_factory=dict)
     prec: int = 0          # Project 1: MODE[3:2] (0 P8 = Project B, 1 P4, 2 P2, 3 reserved)
     out_prec: int = 0      # Project 1: MODE[5:4] (ReLU clamp ceiling 127 / 15 / 3)
+    axk: int = 0           # Project 3: MODE[7:6], DRUM_RC's k (0 -> 8 exact, 1 -> 5, 2 -> 4, 3 -> 3)
 
     @property
     def dims(self):
@@ -66,7 +67,7 @@ class GemmSpec:
 
     @property
     def mode_reg(self):
-        return self.mode | (self.prec << 2) | (self.out_prec << 4)
+        return self.mode | (self.prec << 2) | (self.out_prec << 4) | (self.axk << 6)
 
 
 PREC_BITS = {0: 8, 1: 4, 2: 2}
@@ -261,18 +262,29 @@ def run_gemms(specs, n_arr, sim="verilator", name="run", jobs=None, params=None)
     return out
 
 
-def run_gemm(A, B, params, mode, n_arr, sim="verilator", prec=0, out_prec=0, **kw):
+def ax_params(axm, params=None):
+    """Simulator parameters with Project 3's AXM (none added for EXACT, Project B's build)."""
+    from ml.ax import cores
+    p = dict(params or {})
+    if cores.AXM_CODE[axm]:
+        p["AXM"] = cores.AXM_CODE[axm]
+    return p or None
+
+
+def run_gemm(A, B, params, mode, n_arr, sim="verilator", prec=0, out_prec=0, axm="EXACT", axk=0, **kw):
     """Run one GEMM on the RTL. See the module docstring. Returns (C, perf).
     prec / out_prec (Project 1, MODE[3:2] / MODE[5:4]): A and B are the logical operands; for
     prec 1 (P4) and 2 (P2) they are lane-packed here. The simulator needs MP_IMPL != 0 for
-    prec != 0 (pass sim_params={"MP_IMPL": 1 or 2})."""
+    prec != 0 (pass sim_params={"MP_IMPL": 1 or 2}).
+    axm / axk (Project 3): the PE multiplier the simulator is built with (ml/ax/cores.NAMES; adds
+    AXM to sim_params) and MODE[7:6] (DRUM_RC's k setting; ignored by every other AXM)."""
     N = np.asarray(B).shape[1]
     spec = GemmSpec(A=np.asarray(A), B=np.asarray(B), b_q=np.asarray(params["b_q"])[:N],
                     m=np.asarray(params["m"])[:N], sh=np.asarray(params["sh"])[:N], mode=mode,
-                    prec=prec, out_prec=out_prec,
+                    prec=prec, out_prec=out_prec, axk=axk,
                     **{k: v for k, v in kw.items() if k in ("a_base", "b_base", "c_base", "p_base", "tag")})
     rec = run_gemms([spec], n_arr, sim=sim, name=kw.get("name", "single"), jobs=1,
-                    params=kw.get("sim_params"))[0]
+                    params=ax_params(axm, kw.get("sim_params")))[0]
     if not rec["ok"]:
         raise RuntimeError(f"simulation failed: {rec['result']}")
     return rec["C"], rec["perf"]

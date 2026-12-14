@@ -50,7 +50,7 @@ def split_gemm(spec, words=None, n_arr=None):
     for (r0, r1, c0, c1) in sub_gemms(M, N, K, spec.mode, words, n_arr):
         sub = GemmSpec(A=spec.A[r0:r1], B=spec.B[:, c0:c1], b_q=spec.b_q[c0:c1],
                        m=spec.m[c0:c1], sh=spec.sh[c0:c1], mode=spec.mode,
-                       tag=f"{spec.tag}_r{r0}_c{c0}", prec=spec.prec, out_prec=spec.out_prec)
+                       tag=f"{spec.tag}_r{r0}_c{c0}", prec=spec.prec, out_prec=spec.out_prec, axk=spec.axk)
         out.append((sub, (r0, r1, c0, c1)))
     return out
 

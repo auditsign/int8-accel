@@ -1,0 +1,369 @@
+{
+ "DRUM3_N8": {
+  "axm": "DRUM3",
+  "axm_code": 5,
+  "n_arr": 8,
+  "count": 200,
+  "bitexact": 200,
+  "cycle_model_exact": 200,
+  "raw": 44,
+  "axk_counts": [
+   200,
+   0,
+   0,
+   0
+  ],
+  "outputs": 50489,
+  "outputs_differing_from_exact_multiplier": 34820,
+  "failures": [],
+  "directed": {
+   "mode_readback": "0xFF -> 0x03",
+   "register_checks": "RESULT PASS",
+   "pass": true,
+   "mode_bits_7_6_ignored": true
+  },
+  "xcheck": {
+   "cases": 10,
+   "identical": 10
+  },
+  "pass": true
+ },
+ "DRUM4_N16": {
+  "axm": "DRUM4",
+  "axm_code": 6,
+  "n_arr": 16,
+  "count": 50,
+  "bitexact": 50,
+  "cycle_model_exact": 50,
+  "raw": 9,
+  "axk_counts": [
+   50,
+   0,
+   0,
+   0
+  ],
+  "outputs": 18554,
+  "outputs_differing_from_exact_multiplier": 12241,
+  "failures": [],
+  "directed": {
+   "mode_readback": "0xFF -> 0x03",
+   "register_checks": "RESULT PASS",
+   "pass": true,
+   "mode_bits_7_6_ignored": true
+  },
+  "pass": true
+ },
+ "DRUM4_N4": {
+  "axm": "DRUM4",
+  "axm_code": 6,
+  "n_arr": 4,
+  "count": 50,
+  "bitexact": 50,
+  "cycle_model_exact": 50,
+  "raw": 11,
+  "axk_counts": [
+   50,
+   0,
+   0,
+   0
+  ],
+  "outputs": 10087,
+  "outputs_differing_from_exact_multiplier": 7252,
+  "failures": [],
+  "directed": {
+   "mode_readback": "0xFF -> 0x03",
+   "register_checks": "RESULT PASS",
+   "pass": true,
+   "mode_bits_7_6_ignored": true
+  },
+  "pass": true
+ },
+ "DRUM4_N8": {
+  "axm": "DRUM4",
+  "axm_code": 6,
+  "n_arr": 8,
+  "count": 200,
+  "bitexact": 200,
+  "cycle_model_exact": 200,
+  "raw": 56,
+  "axk_counts": [
+   200,
+   0,
+   0,
+   0
+  ],
+  "outputs": 36016,
+  "outputs_differing_from_exact_multiplier": 21880,
+  "failures": [],
+  "directed": {
+   "mode_readback": "0xFF -> 0x03",
+   "register_checks": "RESULT PASS",
+   "pass": true,
+   "mode_bits_7_6_ignored": true
+  },
+  "xcheck": {
+   "cases": 10,
+   "identical": 10
+  },
+  "pass": true
+ },
+ "DRUM5_N8": {
+  "axm": "DRUM5",
+  "axm_code": 7,
+  "n_arr": 8,
+  "count": 200,
+  "bitexact": 200,
+  "cycle_model_exact": 200,
+  "raw": 62,
+  "axk_counts": [
+   200,
+   0,
+   0,
+   0
+  ],
+  "outputs": 50650,
+  "outputs_differing_from_exact_multiplier": 26801,
+  "failures": [],
+  "directed": {
+   "mode_readback": "0xFF -> 0x03",
+   "register_checks": "RESULT PASS",
+   "pass": true,
+   "mode_bits_7_6_ignored": true
+  },
+  "xcheck": {
+   "cases": 10,
+   "identical": 10
+  },
+  "pass": true
+ },
+ "DRUM_RC_N16": {
+  "axm": "DRUM_RC",
+  "axm_code": 8,
+  "n_arr": 16,
+  "count": 50,
+  "bitexact": 50,
+  "cycle_model_exact": 50,
+  "raw": 8,
+  "axk_counts": [
+   13,
+   13,
+   12,
+   12
+  ],
+  "outputs": 12124,
+  "outputs_differing_from_exact_multiplier": 3804,
+  "failures": [],
+  "directed": {
+   "mode_readback": "0xFF -> 0xC3",
+   "register_checks": "RESULT PASS",
+   "pass": true,
+   "axk_latched_at_start": true,
+   "next_gemm_axk00_exact": true,
+   "k3_and_exact_results_differ": true
+  },
+  "pass": true
+ },
+ "DRUM_RC_N4": {
+  "axm": "DRUM_RC",
+  "axm_code": 8,
+  "n_arr": 4,
+  "count": 50,
+  "bitexact": 50,
+  "cycle_model_exact": 50,
+  "raw": 11,
+  "axk_counts": [
+   13,
+   13,
+   12,
+   12
+  ],
+  "outputs": 5957,
+  "outputs_differing_from_exact_multiplier": 3928,
+  "failures": [],
+  "directed": {
+   "mode_readback": "0xFF -> 0xC3",
+   "register_checks": "RESULT PASS",
+   "pass": true,
+   "axk_latched_at_start": true,
+   "next_gemm_axk00_exact": true,
+   "k3_and_exact_results_differ": true
+  },
+  "pass": true
+ },
+ "DRUM_RC_N8": {
+  "axm": "DRUM_RC",
+  "axm_code": 8,
+  "n_arr": 8,
+  "count": 200,
+  "bitexact": 200,
+  "cycle_model_exact": 200,
+  "raw": 44,
+  "axk_counts": [
+   50,
+   50,
+   50,
+   50
+  ],
+  "outputs": 31787,
+  "outputs_differing_from_exact_multiplier": 17272,
+  "failures": [],
+  "directed": {
+   "mode_readback": "0xFF -> 0xC3",
+   "register_checks": "RESULT PASS",
+   "pass": true,
+   "axk_latched_at_start": true,
+   "next_gemm_axk00_exact": true,
+   "k3_and_exact_results_differ": true
+  },
+  "xcheck": {
+   "cases": 10,
+   "identical": 10
+  },
+  "pass": true
+ },
+ "EXACT_N8": {
+  "axm": "EXACT",
+  "axm_code": 0,
+  "n_arr": 8,
+  "count": 200,
+  "bitexact": 200,
+  "cycle_model_exact": 200,
+  "raw": 40,
+  "axk_counts": [
+   200,
+   0,
+   0,
+   0
+  ],
+  "outputs": 72306,
+  "outputs_differing_from_exact_multiplier": 0,
+  "failures": [],
+  "directed": {
+   "mode_readback": "0xFF -> 0x03",
+   "register_checks": "RESULT PASS",
+   "pass": true,
+   "mode_bits_7_6_ignored": true
+  },
+  "xcheck": {
+   "cases": 10,
+   "identical": 10
+  },
+  "pass": true
+ },
+ "MITCHELL_N8": {
+  "axm": "MITCHELL",
+  "axm_code": 4,
+  "n_arr": 8,
+  "count": 200,
+  "bitexact": 200,
+  "cycle_model_exact": 200,
+  "raw": 60,
+  "axk_counts": [
+   200,
+   0,
+   0,
+   0
+  ],
+  "outputs": 23547,
+  "outputs_differing_from_exact_multiplier": 15718,
+  "failures": [],
+  "directed": {
+   "mode_readback": "0xFF -> 0x03",
+   "register_checks": "RESULT PASS",
+   "pass": true,
+   "mode_bits_7_6_ignored": true
+  },
+  "xcheck": {
+   "cases": 10,
+   "identical": 10
+  },
+  "pass": true
+ },
+ "TRUNC4_N8": {
+  "axm": "TRUNC4",
+  "axm_code": 1,
+  "n_arr": 8,
+  "count": 200,
+  "bitexact": 200,
+  "cycle_model_exact": 200,
+  "raw": 52,
+  "axk_counts": [
+   200,
+   0,
+   0,
+   0
+  ],
+  "outputs": 25418,
+  "outputs_differing_from_exact_multiplier": 3561,
+  "failures": [],
+  "directed": {
+   "mode_readback": "0xFF -> 0x03",
+   "register_checks": "RESULT PASS",
+   "pass": true,
+   "mode_bits_7_6_ignored": true
+  },
+  "xcheck": {
+   "cases": 10,
+   "identical": 10
+  },
+  "pass": true
+ },
+ "TRUNC6_N8": {
+  "axm": "TRUNC6",
+  "axm_code": 2,
+  "n_arr": 8,
+  "count": 200,
+  "bitexact": 200,
+  "cycle_model_exact": 200,
+  "raw": 54,
+  "axk_counts": [
+   200,
+   0,
+   0,
+   0
+  ],
+  "outputs": 32638,
+  "outputs_differing_from_exact_multiplier": 9143,
+  "failures": [],
+  "directed": {
+   "mode_readback": "0xFF -> 0x03",
+   "register_checks": "RESULT PASS",
+   "pass": true,
+   "mode_bits_7_6_ignored": true
+  },
+  "xcheck": {
+   "cases": 10,
+   "identical": 10
+  },
+  "pass": true
+ },
+ "TRUNC8_N8": {
+  "axm": "TRUNC8",
+  "axm_code": 3,
+  "n_arr": 8,
+  "count": 200,
+  "bitexact": 200,
+  "cycle_model_exact": 200,
+  "raw": 44,
+  "axk_counts": [
+   200,
+   0,
+   0,
+   0
+  ],
+  "outputs": 38366,
+  "outputs_differing_from_exact_multiplier": 21361,
+  "failures": [],
+  "directed": {
+   "mode_readback": "0xFF -> 0x03",
+   "register_checks": "RESULT PASS",
+   "pass": true,
+   "mode_bits_7_6_ignored": true
+  },
+  "xcheck": {
+   "cases": 10,
+   "identical": 10
+  },
+  "pass": true
+ }
+}
