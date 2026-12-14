@@ -1,0 +1,99 @@
+{
+ "commit": "944919d8c65a1b0d73e2ae1e236451516f97e3dd",
+ "commit_short": "944919d",
+ "tags_at_commit": [
+  "project-1-final"
+ ],
+ "worktree_changes": [
+  "Makefile",
+  "scripts/mp_results.py",
+  "scripts/regress_record.py"
+ ],
+ "date": "2026-12-14T18:33:00+05:30",
+ "status": "PASS",
+ "failed_step": null,
+ "rtl_param_defaults": {
+  "MP_IMPL": 0,
+  "EN_HWIM2COL": 0,
+  "EN_DBUF": 0,
+  "DATAFLOW": 0
+ },
+ "rtl_param_overrides": {},
+ "identical_to_committed": true,
+ "identical_means": "GEMM C bit-exact vs ml/int_ref.py and cycles, MAC_ACTIVE, stalls equal to the committed results/gemm_N<n>.json per test; network layers bit-exact and per-layer cycles/MACs/stalls/bytes, predictions and bit-exact flags equal to the committed results/net_N8.json",
+ "checks": [
+  {
+   "step": "unit",
+   "ran": true,
+   "pass": true,
+   "checks": 6,
+   "passed": 6,
+   "detail": [
+    "pe_mul: 65536 pairs, 0 mismatches",
+    "pe: 10000 MAC sequences (237 wrap INT32), 233215 cycles; 0 sequence and 0 trace mismatches",
+    "ppu (PPU_STAGES=2): 102588 INT8 + 20000 RAW vectors, 0 mismatches",
+    "ppu (PPU_STAGES=3): 102588 INT8 + 20000 RAW vectors, 0 mismatches",
+    "sram: 20064 operations, 20000 reads checked, 0 mismatches",
+    "INT32 bound per layer (worst case |acc + b_q| < 2^31): conv1 99845, conv2 461146, fc 1308105"
+   ]
+  },
+  {
+   "step": "lint",
+   "ran": true,
+   "pass": true,
+   "runs": 16,
+   "clean": 16,
+   "with_warnings": []
+  },
+  {
+   "step": "gemm_N4",
+   "ran": true,
+   "pass": true,
+   "n_arr": 4,
+   "tests": 50,
+   "bit_exact": 50,
+   "mac_count_ok": 50,
+   "perf_identical_to_committed": 50,
+   "cycles_total": 35569,
+   "committed": "results/gemm_N4.json"
+  },
+  {
+   "step": "gemm_N8",
+   "ran": true,
+   "pass": true,
+   "n_arr": 8,
+   "tests": 50,
+   "bit_exact": 50,
+   "mac_count_ok": 50,
+   "perf_identical_to_committed": 50,
+   "cycles_total": 21638,
+   "committed": "results/gemm_N8.json"
+  },
+  {
+   "step": "gemm_N16",
+   "ran": true,
+   "pass": true,
+   "n_arr": 16,
+   "tests": 50,
+   "bit_exact": 50,
+   "mac_count_ok": 50,
+   "perf_identical_to_committed": 50,
+   "cycles_total": 17736,
+   "committed": "results/gemm_N16.json"
+  },
+  {
+   "step": "net_N8",
+   "ran": true,
+   "pass": true,
+   "n_arr": 8,
+   "images": 20,
+   "layers_bitexact": true,
+   "logits_match": 20,
+   "predictions_match": 20,
+   "cycles_per_inference": 7451,
+   "same_layer_perf_as_committed": true,
+   "same_images_as_committed": true,
+   "committed": "results/net_N8.json"
+  }
+ ]
+}

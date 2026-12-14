@@ -37,7 +37,7 @@ def cfgs(key):
 
 def load():
     return {k: R(f"mp_{k}.json") for k in ("configs", "golden", "unit", "gemm", "net", "pareto", "model_check",
-                                            "synth", "stretch_s1", "stretch_s2", "stretch_s3", "pe_serial")} | \
+                                            "synth", "stretch_s1", "stretch_s2", "stretch_s3", "pe_serial", "regress")} | \
         {"pb_cifar": R("stretch_s3.json")}     # Project B's CIFAR-10 S3 (INT8 PTQ reference)
 
 
@@ -174,6 +174,27 @@ def b_mp_verification(d):
                  f"{mc['net_layers']} network layers exact (cycles, MAC_ACTIVE, stalls); max error "
                  f"{rnd(mc['max_cycle_error_pct'], 3)}% (limit {rnd(mc['limit_pct'], 0)}%)",
                  "PASS" if mc["pass"] else "FAIL"))
+    rg = d.get("regress")
+    if rg:      # the recorded `make regress` run (results/mp_regress.json, scripts/regress_record.py)
+        c = {x["step"]: x for x in rg["checks"]}
+        gm = [c[f"gemm_N{n}"] for n in (4, 8, 16)]
+        nt, ut, li = c["net_N8"], c["unit"], c["lint"]
+        par = ", ".join(f"{k} = {v}" for k, v in rg["rtl_param_defaults"].items())
+        tags = f" ({', '.join(rg['tags_at_commit'])})" if rg["tags_at_commit"] else ""
+        wt = (f"; uncommitted at run time: {', '.join(rg['worktree_changes'])}" if rg["worktree_changes"] else "")
+        rows.append((
+            "Project B regression, MP_IMPL = NONE",
+            f"`make regress` on commit {rg['commit_short']}{tags}, {rg['date'][:10]}{wt}; RTL parameters at their "
+            f"defaults ({par}): unit {ut['passed']}/{ut['checks']} checks, lint {li['clean']}/{li['runs']} runs "
+            f"clean, random GEMMs " + " + ".join(f"{g['bit_exact']}/{g['tests']}" for g in gm) + " bit-exact "
+            "(N_ARR = 4, 8, 16) with cycles, MAC_ACTIVE and stalls identical to Project B's committed results in "
+            + " + ".join(f"{g['perf_identical_to_committed']}/{g['tests']}" for g in gm) + f"; network N_ARR = "
+            f"{nt['n_arr']}: {nt['logits_match']}/{nt['images']} images, every layer "
+            f"{'bit-exact' if nt['layers_bitexact'] else 'NOT bit-exact'}, {num(nt['cycles_per_inference'])} "
+            f"cycles per inference, per-layer PERF "
+            f"{'identical' if nt['same_layer_perf_as_committed'] else 'DIFFERENT'} and predictions "
+            f"{'identical' if nt['same_images_as_committed'] else 'DIFFERENT'} vs the committed results",
+            "PASS" if rg["status"] == "PASS" and rg["identical_to_committed"] else "FAIL"))
     return table(("Level", "What", "Result"), rows)
 
 

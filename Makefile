@@ -198,12 +198,32 @@ stretch-s5:
 # ------------------------------------------------------------------ regression
 # Run before every commit from Phase 4 on (plus the previous phase's acceptance). This is also
 # the regression the follow-on projects run with their extension parameters at default.
+# Every run, pass or fail, appends one line (commit, date, PASS/FAIL, counts) to
+# results/regress_log.jsonl, which is committed and only ever appended to (scripts/regress_record.py).
+# REGRESS_OUT=<file> also writes the full record there (Project 1: results/mp_regress.json); an
+# existing file is not replaced unless FORCE=1. Steps after a failure are skipped and recorded as not run.
+# The regression always runs Project B's defaults: MP_IMPL other than NONE is refused, not ignored.
+# Under `make -n` GNU make still executes lines that contain $(MAKE), so the run line checks
+# DRY_RUN itself; otherwise a dry run would execute steps and append a record.
+REGRESS_OUT ?=
+# GNU make 3.81 (macOS) puts command-line variables first in MAKEFLAGS when no flag is given, and
+# long options (--no-print-directory, --jobserver-fds) with a leading "--": the first word holds the
+# short flags only if it has no "=" and does not start with "--".
+MF_W1   = $(word 1,$(MAKEFLAGS))
+DRY_RUN = $(if $(or $(findstring =,$(MF_W1)),$(filter --%,$(MF_W1))),,$(findstring n,$(MF_W1)))
 regress: $(BUILD)/export/mnist_int8.npz
-	@$(MAKE) --no-print-directory unit
-	@$(MAKE) --no-print-directory lint
-	@for n in 4 8 16; do $(MAKE) --no-print-directory gemm N_ARR=$$n COUNT=50 || exit 1; done
-	@$(PY) host/run_network.py --n-arr 8 --images 20
-	@echo "regress: PASS"
+	@[ "$(MP_IMPL)" = NONE ] || { echo "regress: runs Project B's defaults only (MP_IMPL=NONE, not $(MP_IMPL))"; exit 1; }
+	@$(if $(DRY_RUN),echo "regress: dry run: nothing is run or recorded"; exit 0;) \
+	t0=$$(date +%s); st=PASS; failed=none; \
+	$(MAKE) --no-print-directory unit || { st=FAIL; failed=unit; }; \
+	if [ $$st = PASS ]; then $(MAKE) --no-print-directory lint || { st=FAIL; failed=lint; }; fi; \
+	for n in 4 8 16; do \
+	  if [ $$st = PASS ]; then $(MAKE) --no-print-directory gemm N_ARR=$$n COUNT=50 || { st=FAIL; failed=gemm_N$$n; }; fi; \
+	done; \
+	if [ $$st = PASS ]; then $(PY) host/run_network.py --n-arr 8 --images 20 || { st=FAIL; failed=net_N8; }; fi; \
+	$(PY) scripts/regress_record.py --since $$t0 --status $$st --failed $$failed \
+	  $(if $(REGRESS_OUT),--out $(REGRESS_OUT)) $(if $(filter 1,$(FORCE)),--force 1) || st=FAIL; \
+	if [ $$st = PASS ]; then echo "regress: PASS"; else echo "regress: FAIL at $$failed"; exit 1; fi
 
 # ------------------------------------------------------------------ Project 1: mixed precision
 # MIXPREC_PLAN.md section 4. MP_IMPL selects the PE multiplier: NONE (Project B, default), MUX or
