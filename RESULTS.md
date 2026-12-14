@@ -29,13 +29,14 @@ Generated from `git log` by `scripts/revisions.py` (`make results`); the tags ar
 - `5245e17` mp phase 9: final — numbers: changed, Project B: 2 results/ values (stretch_s4.json, stretch_s5.json)
 - `ac62c0e` mp phase 9: wall-clock headline, limitations for S1-S3 — numbers: none changed; some added
 
-**After `project-1-final`** (`ac62c0e`): 5 commits
+**After `project-1-final`** (`ac62c0e`): 6 commits
 
 - `1f8646a` mp: record final regression run — numbers: none changed; some added
 - `2264d0a` results: fix four Project B text errors — numbers: none changed; some added
 - `5ae190c` mp: fix write-up claims, PE area with the accelerator's flow, test START clears ERR — numbers: changed, Project 1: 12 shown numbers (mp_headline, mp_verification, mp_resume)
 - `598e5b7` close-out: fair bit-serial area, per-PE share, revision log — numbers: changed, Project 1: 3 shown numbers (mp_stretch, mp_stretch_detail)
 - `a499934` results: say the revision list comes from git, not results/ — numbers: none changed
+- `57c7752` docs: update commit hashes after history rewrite — numbers: none changed
 <!-- END:revisions -->
 
 ## Project B: INT8 systolic-array CNN accelerator
