@@ -3,8 +3,8 @@
 Source of truth for where the work stands. Decisions: `DECISIONS.md`. One section per project.
 
 **Active project:** Project 1, runtime-reconfigurable mixed-precision PE (`MIXPREC_PLAN.md`)
-**Current phase:** MP4 committed
-**Next step:** MP5 (make mp-model-check) once the BRICK accelerator Fmax is known (40 MHz fallback); MP6 synthesis running
+**Current phase:** MP5 committed
+**Next step:** MP6: finish make mp-synth (NONE hybrid build for a like-for-like accelerator pair) and commit
 **Open issues:** none
 
 ## Project 1: mixed-precision PE (MIXPREC_PLAN.md)
@@ -32,7 +32,7 @@ Regression before every commit from MP2 on: `make regress` (Project B unit, lint
 - [x] PREC, OUT_PREC in regs.v; k_steps in the controller; STATUS.ERR for PREC = 11; OUT_PREC clamp / PREC 11 zeroing at the C writer input (accel_top g_oclamp)
 - [x] host/driver.py run_gemm(..., prec, out_prec); scripts/gen_gemm_tests.py packing, K not a multiple of the packing factor
 - [x] 200 random GEMMs per mode x N = 4, 8, 16 x MUX, BRICK (18 sets) + directed PREC = 11 test (scripts/mp_gemm.py, make mp-gemm)
-- [x] acceptance: 10,800/10,800 bit-exact and cycle model exact; directed test PASS in all 6 builds; Icarus == Verilator on 20/20 cases (MUX and BRICK, N8); make regress identical; waves, stretch-s1, stretch-s2, DATAFLOW=1 lint pass
+- [x] acceptance: 3,600/3,600 bit-exact (18 sets x 200) and cycle model exact (an earlier version of this line said 10,800 by mistake); directed test PASS in all 6 builds; Icarus == Verilator on 20/20 cases (MUX and BRICK, N8); make regress identical; waves, stretch-s1, stretch-s2, DATAFLOW=1 lint pass
 
 ### MP4: Full-network RTL inference
 - [x] host/run_network.py --cfg b1,b2,b3 (packing, repacking, OUT_PREC from the next layer); smoke runs bit-exact (4/8/4 BRICK N8, 8/2/2 MUX N4)
@@ -40,8 +40,8 @@ Regression before every commit from MP2 on: `make regress` (Project B unit, lint
 - [x] acceptance: 6 configurations x 100 images at N_ARR = 8 with BRICK, 600/600 bit-exact layer by layer (results/mp_net.json); RTL cycles = model for every configuration; make regress identical
 
 ### MP5: Cycle model and Pareto front
-- [ ] make mp-model-check on every MP GEMM test and network layer (max error <= 2%, target exact)
-- [ ] results/mp_pareto.json: 27 configurations, cycles at N = 4, 8, 16, bytes moved, weight bytes, non-dominated set at N = 8
+- [x] make mp-model-check on every MP GEMM test and network layer: 3,600/3,600 GEMMs and 18/18 MP4 layers exact (cycles, MAC_ACTIVE, stalls), max error 0.000% -> results/mp_model_check.json
+- [x] results/mp_pareto.json: 27 configurations, cycles at N = 4, 8, 16, bytes moved, weight bytes, non-dominated set at N = 8 (10 configurations; 8/8/8 is dominated by 8/4/8)
 
 ### MP6: Synthesis
 - [ ] syn/pe_wrap.v: NONE, MUX, BRICK, with DSPs and -nodsp, seeds 1-5

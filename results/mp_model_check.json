@@ -1,0 +1,212 @@
+{
+ "limit_pct": 2.0,
+ "max_cycle_error_pct": 0.0,
+ "gemms": 3600,
+ "gemms_exact": 3600,
+ "net_layers": 18,
+ "net_layers_exact": 18,
+ "pass": true,
+ "gemm_sets": {
+  "BRICK_N16_P8": {
+   "gemms": 200,
+   "exact": 200,
+   "max_cycle_error_pct": 0.0
+  },
+  "BRICK_N16_P4": {
+   "gemms": 200,
+   "exact": 200,
+   "max_cycle_error_pct": 0.0
+  },
+  "BRICK_N16_P2": {
+   "gemms": 200,
+   "exact": 200,
+   "max_cycle_error_pct": 0.0
+  },
+  "BRICK_N4_P8": {
+   "gemms": 200,
+   "exact": 200,
+   "max_cycle_error_pct": 0.0
+  },
+  "BRICK_N4_P4": {
+   "gemms": 200,
+   "exact": 200,
+   "max_cycle_error_pct": 0.0
+  },
+  "BRICK_N4_P2": {
+   "gemms": 200,
+   "exact": 200,
+   "max_cycle_error_pct": 0.0
+  },
+  "BRICK_N8_P8": {
+   "gemms": 200,
+   "exact": 200,
+   "max_cycle_error_pct": 0.0
+  },
+  "BRICK_N8_P4": {
+   "gemms": 200,
+   "exact": 200,
+   "max_cycle_error_pct": 0.0
+  },
+  "BRICK_N8_P2": {
+   "gemms": 200,
+   "exact": 200,
+   "max_cycle_error_pct": 0.0
+  },
+  "MUX_N16_P8": {
+   "gemms": 200,
+   "exact": 200,
+   "max_cycle_error_pct": 0.0
+  },
+  "MUX_N16_P4": {
+   "gemms": 200,
+   "exact": 200,
+   "max_cycle_error_pct": 0.0
+  },
+  "MUX_N16_P2": {
+   "gemms": 200,
+   "exact": 200,
+   "max_cycle_error_pct": 0.0
+  },
+  "MUX_N4_P8": {
+   "gemms": 200,
+   "exact": 200,
+   "max_cycle_error_pct": 0.0
+  },
+  "MUX_N4_P4": {
+   "gemms": 200,
+   "exact": 200,
+   "max_cycle_error_pct": 0.0
+  },
+  "MUX_N4_P2": {
+   "gemms": 200,
+   "exact": 200,
+   "max_cycle_error_pct": 0.0
+  },
+  "MUX_N8_P8": {
+   "gemms": 200,
+   "exact": 200,
+   "max_cycle_error_pct": 0.0
+  },
+  "MUX_N8_P4": {
+   "gemms": 200,
+   "exact": 200,
+   "max_cycle_error_pct": 0.0
+  },
+  "MUX_N8_P2": {
+   "gemms": 200,
+   "exact": 200,
+   "max_cycle_error_pct": 0.0
+  }
+ },
+ "net_layers_detail": {
+  "888_conv1": {
+   "rtl_cycles": 3325,
+   "model_cycles": 3325,
+   "error_pct": 0.0,
+   "exact": true
+  },
+  "888_conv2": {
+   "rtl_cycles": 3271,
+   "model_cycles": 3271,
+   "error_pct": 0.0,
+   "exact": true
+  },
+  "888_fc": {
+   "rtl_cycles": 855,
+   "model_cycles": 855,
+   "error_pct": 0.0,
+   "exact": true
+  },
+  "444_conv1": {
+   "rtl_cycles": 2985,
+   "model_cycles": 2985,
+   "error_pct": 0.0,
+   "exact": true
+  },
+  "444_conv2": {
+   "rtl_cycles": 2119,
+   "model_cycles": 2119,
+   "error_pct": 0.0,
+   "exact": true
+  },
+  "444_fc": {
+   "rtl_cycles": 455,
+   "model_cycles": 455,
+   "error_pct": 0.0,
+   "exact": true
+  },
+  "222_conv1": {
+   "rtl_cycles": 2815,
+   "model_cycles": 2815,
+   "error_pct": 0.0,
+   "exact": true
+  },
+  "222_conv2": {
+   "rtl_cycles": 1543,
+   "model_cycles": 1543,
+   "error_pct": 0.0,
+   "exact": true
+  },
+  "222_fc": {
+   "rtl_cycles": 255,
+   "model_cycles": 255,
+   "error_pct": 0.0,
+   "exact": true
+  },
+  "422_conv1": {
+   "rtl_cycles": 2985,
+   "model_cycles": 2985,
+   "error_pct": 0.0,
+   "exact": true
+  },
+  "422_conv2": {
+   "rtl_cycles": 1543,
+   "model_cycles": 1543,
+   "error_pct": 0.0,
+   "exact": true
+  },
+  "422_fc": {
+   "rtl_cycles": 255,
+   "model_cycles": 255,
+   "error_pct": 0.0,
+   "exact": true
+  },
+  "224_conv1": {
+   "rtl_cycles": 2815,
+   "model_cycles": 2815,
+   "error_pct": 0.0,
+   "exact": true
+  },
+  "224_conv2": {
+   "rtl_cycles": 1543,
+   "model_cycles": 1543,
+   "error_pct": 0.0,
+   "exact": true
+  },
+  "224_fc": {
+   "rtl_cycles": 455,
+   "model_cycles": 455,
+   "error_pct": 0.0,
+   "exact": true
+  },
+  "424_conv1": {
+   "rtl_cycles": 2985,
+   "model_cycles": 2985,
+   "error_pct": 0.0,
+   "exact": true
+  },
+  "424_conv2": {
+   "rtl_cycles": 1543,
+   "model_cycles": 1543,
+   "error_pct": 0.0,
+   "exact": true
+  },
+  "424_fc": {
+   "rtl_cycles": 455,
+   "model_cycles": 455,
+   "error_pct": 0.0,
+   "exact": true
+  }
+ },
+ "note": "exact = cycles, MAC_ACTIVE and stalls all equal; network layers from results/mp_net.json (N_ARR = 8, BRICK)"
+}

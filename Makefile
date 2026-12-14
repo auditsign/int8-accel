@@ -262,8 +262,11 @@ else
 	@$(PY) scripts/mp_pareto.py
 	@$(PY) scripts/mp_net.py --n-arr 8 --images 100 --impl BRICK
 endif
+# MP5: Pareto front (27 configurations, cycles at N_ARR = 4, 8, 16) and the cycle-model check over
+# every MP random GEMM and every MP4 network layer.
 mp-model-check:
-	$(MP_STUB)
+	@$(PY) scripts/mp_pareto.py
+	@$(PY) scripts/mp_model_check.py
 mp-synth:
 	$(MP_STUB)
 mp-results:
