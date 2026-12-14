@@ -275,7 +275,7 @@ default, so every number above is the base design. Details and tables: `RESULTS.
 | S2 | Double buffering (drain overlaps the next tile) | done | MNIST N_ARR=8: 7451 -> 6316 cycles/inference (1.179x), utilisation 40.2% -> 47.5%; bit-exact and cycle model exact at N_ARR = 4, 8, 16 |
 | S3 | CIFAR-10 workload | done | FP32 70.38% / INT8 67.72% on 10,000 test images; RTL N_ARR=8 bit-exact on 20/20 images, 32022 cycles/inference, utilisation 64.4%, cycle model exact |
 | S4 | Weight-stationary variant | done | N_ARR=8 MNIST: OS 7451 vs WS 8137 cycles/inference (utilisation 40.2% vs 36.8%); ECP5 LUT4 13328 vs 12133, FF 7104 vs 7478, EBR 25 vs 41, Fmax 65.78 vs 67.95 MHz |
-| S5 | Comparison with Project A | done | N_ARR=8 vs RV32IM: 270x fewer cycles, 401x faster at each core's median Fmax (196x with bus transfers); vs RV32IM+xqdot+acc: 105x |
+| S5 | Comparison with Project A | done | N_ARR=8 vs RV32IM: 270x fewer cycles, 401x faster at each core's median Fmax (196x with bus transfers); vs RV32IM+xqdot+acc: 105x; vs fastest CPU (pipe_xqa_s1): 84x (41x with bus) |
 <!-- END:stretch -->
 
 ## Extension hooks

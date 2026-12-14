@@ -6,10 +6,13 @@
  "source": {
   "cpu_cycles": "../riscv-pipeline/results/xqdot_mnist.json (read, not re-run)",
   "cpu_fmax": "../riscv-pipeline/results/xqdot_synth.json: nextpnr post-route estimate, Lattice ECP5-25F, speed grade 6, median of 5 seeds",
+  "cpu_fastest": "../riscv-pipeline/results/stretch_xs1.json (read, not re-run)",
   "accelerator": "results/net_N*.json and results/synth.json"
  },
- "same_network": true,
+ "same_architecture": true,
  "macs_per_inference": 192064,
+ "weights": "separately trained",
+ "fastest_cpu": "xqa_s1",
  "cpu": {
   "base": {
    "label": "RV32IM (pipe_full), plain C",
@@ -34,6 +37,14 @@
    "cycles_per_inference": 453403.7,
    "fmax_mhz_median": 37.77,
    "us_per_inference": 12004.334127614507
+  },
+  "xqa_s1": {
+   "label": "RV32IM + xqdot + accumulate, 2-stage dot unit (pipe_xqa_s1)",
+   "config": "pipe_xqa_s1",
+   "pass": true,
+   "cycles_per_inference": 460684.7,
+   "fmax_mhz_median": 47.86,
+   "us_per_inference": 9625.67279565399
   }
  },
  "accelerator": {
@@ -52,7 +63,10 @@
    "time_speedup_with_bus_vs_xq": 32.36174456212127,
    "cycle_speedup_vs_xqa": 21.005499189251797,
    "time_speedup_vs_xqa": 41.0074035032284,
-   "time_speedup_with_bus_vs_xqa": 30.16750637732814
+   "time_speedup_with_bus_vs_xqa": 30.16750637732814,
+   "cycle_speedup_vs_xqa_s1": 21.34281677090572,
+   "time_speedup_vs_xqa_s1": 32.88177787499414,
+   "time_speedup_with_bus_vs_xqa_s1": 24.18980864427758
   },
   "8": {
    "cycles_per_inference": 7451,
@@ -69,7 +83,10 @@
    "time_speedup_with_bus_vs_xq": 55.70399492347301,
    "cycle_speedup_vs_xqa": 60.851389075291905,
    "time_speedup_vs_xqa": 105.97973097936891,
-   "time_speedup_with_bus_vs_xqa": 51.92707144915353
+   "time_speedup_with_bus_vs_xqa": 51.92707144915353,
+   "cycle_speedup_vs_xqa_s1": 61.82857334585962,
+   "time_speedup_vs_xqa_s1": 84.9798249977201,
+   "time_speedup_with_bus_vs_xqa_s1": 41.63771132097142
   },
   "16": {
    "cycles_per_inference": 3830,
@@ -86,14 +103,19 @@
    "time_speedup_with_bus_vs_xq": 65.40357068683493,
    "cycle_speedup_vs_xqa": 118.38216710182768,
    "time_speedup_vs_xqa": 184.43515156644872,
-   "time_speedup_with_bus_vs_xqa": 60.96898243565498
+   "time_speedup_with_bus_vs_xqa": 60.96898243565498,
+   "cycle_speedup_vs_xqa_s1": 120.28321148825066,
+   "time_speedup_vs_xqa_s1": 147.88928749588837,
+   "time_speedup_with_bus_vs_xqa_s1": 48.88796574393685
   }
  },
  "notes": [
+  "same architecture, separately trained weights: the shared Project 2 checkpoint scored 98.29% FP32, below Phase 1's 98.5% acceptance target, so Phase 1's fallback (4 more epochs at lr 5e-4) fine-tuned it to 98.63% (results/train_mnist.json, DECISIONS.md Phase 1); Project 2 runs its own weights",
+  "fastest CPU: RV32IM + xqdot + accumulate, 2-stage dot unit (pipe_xqa_s1), the lowest us per inference of the W8A8 rows",
   "CPU cycles: the whole inference on the core (conv, pool, fc), 20-image average",
   "accelerator cycles: accelerator only; host im2col and pooling not included",
   "'with bus': plus the inference's host bus words at one word per accelerator cycle",
   "Fmax: nextpnr post-route estimates, CPU on LFE5U-25F, accelerator on LFE5U-85F (both speed 6)"
  ],
- "summary": "N_ARR=8 vs RV32IM: 270x fewer cycles, 401x faster at each core's median Fmax (196x with bus transfers); vs RV32IM+xqdot+acc: 105x"
+ "summary": "N_ARR=8 vs RV32IM: 270x fewer cycles, 401x faster at each core's median Fmax (196x with bus transfers); vs RV32IM+xqdot+acc: 105x; vs fastest CPU (pipe_xqa_s1): 84x (41x with bus)"
 }

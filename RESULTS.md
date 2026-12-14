@@ -161,7 +161,7 @@ im2col inflation = A bytes loaded (including K padded to a multiple of 4) / byte
 | S2 | Double buffering (drain overlaps the next tile) | done | MNIST N_ARR=8: 7451 -> 6316 cycles/inference (1.179x), utilisation 40.2% -> 47.5%; bit-exact and cycle model exact at N_ARR = 4, 8, 16 |
 | S3 | CIFAR-10 workload | done | FP32 70.38% / INT8 67.72% on 10,000 test images; RTL N_ARR=8 bit-exact on 20/20 images, 32022 cycles/inference, utilisation 64.4%, cycle model exact |
 | S4 | Weight-stationary variant | done | N_ARR=8 MNIST: OS 7451 vs WS 8137 cycles/inference (utilisation 40.2% vs 36.8%); ECP5 LUT4 13328 vs 12133, FF 7104 vs 7478, EBR 25 vs 41, Fmax 65.78 vs 67.95 MHz |
-| S5 | Comparison with Project A | done | N_ARR=8 vs RV32IM: 270x fewer cycles, 401x faster at each core's median Fmax (196x with bus transfers); vs RV32IM+xqdot+acc: 105x |
+| S5 | Comparison with Project A | done | N_ARR=8 vs RV32IM: 270x fewer cycles, 401x faster at each core's median Fmax (196x with bus transfers); vs RV32IM+xqdot+acc: 105x; vs fastest CPU (pipe_xqa_s1): 84x (41x with bus) |
 <!-- END:stretch -->
 
 #### S1: hardware im2col and max pooling (`EN_HWIM2COL = 1`)
@@ -256,9 +256,12 @@ Accelerator cycles only. Source: results/stretch_s4.json, results/synth.json.
 
 #### S5: comparison with Project A (RV32IM pipeline)
 
-Project A's bit-exact INT8 MNIST inference of the same network, read from
-`../riscv-pipeline/results/` (not re-run), against this accelerator, each at its own median
-nextpnr Fmax.
+Project A's bit-exact INT8 MNIST inference, read from `../riscv-pipeline/results/` (not re-run),
+against this accelerator, each at its own median nextpnr Fmax. Same architecture, separately
+trained weights: the shared Project 2 checkpoint fell short of Phase 1's FP32 accuracy target, so
+Phase 1's fallback fine-tuned it (DECISIONS.md, Phase 1; figures in the first note below the
+tables), and Project 2 runs its own weights. The last CPU row, pipe_xqa_s1, is Project 2's fastest
+W8A8 core.
 
 <!-- BEGIN:stretch_s5 -->
 | Engine | Cycles / inference | Fmax, MHz | us / inference | us with bus |
@@ -266,21 +269,24 @@ nextpnr Fmax.
 | RV32IM (pipe_full), plain C | 2,015,274 | 44.32 | 45470.9 |  |
 | RV32IM + xqdot | 491,919 | 38.20 | 12877.4 |  |
 | RV32IM + xqdot + accumulate | 453,403 | 37.77 | 12004.3 |  |
+| RV32IM + xqdot + accumulate, 2-stage dot unit (pipe_xqa_s1) | 460,684 | 47.86 | 9625.6 |  |
 | Accelerator 4x4 | 21,585 | 73.73 | 292.7 | 397.9 |
 | Accelerator 8x8 | 7,451 | 65.78 | 113.2 | 231.1 |
 | Accelerator 16x16 | 3,830 | 58.84 | 65.0 | 196.8 |
 
-| Accelerator | Cycle ratio vs RV32IM | Time vs RV32IM | with bus | Time vs RV32IM+xqdot+acc | with bus |
-| --- | --- | --- | --- | --- | --- |
-| 4x4 | 93.3x | 155.3x | 114.2x | 41.0x | 30.1x |
-| 8x8 | 270.4x | 401.4x | 196.6x | 105.9x | 51.9x |
-| 16x16 | 526.1x | 698.6x | 230.9x | 184.4x | 60.9x |
+| Accelerator | Cycle ratio vs RV32IM | Time vs RV32IM | with bus | Time vs RV32IM+xqdot+acc | with bus | Time vs pipe_xqa_s1 (fastest CPU) | with bus |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 4x4 | 93.3x | 155.3x | 114.2x | 41.0x | 30.1x | 32.8x | 24.1x |
+| 8x8 | 270.4x | 401.4x | 196.6x | 105.9x | 51.9x | 84.9x | 41.6x |
+| 16x16 | 526.1x | 698.6x | 230.9x | 184.4x | 60.9x | 147.8x | 48.8x |
 
+- same architecture, separately trained weights: the shared Project 2 checkpoint scored 98.29% FP32, below Phase 1's 98.5% acceptance target, so Phase 1's fallback (4 more epochs at lr 5e-4) fine-tuned it to 98.63% (results/train_mnist.json, DECISIONS.md Phase 1); Project 2 runs its own weights
+- fastest CPU: RV32IM + xqdot + accumulate, 2-stage dot unit (pipe_xqa_s1), the lowest us per inference of the W8A8 rows
 - CPU cycles: the whole inference on the core (conv, pool, fc), 20-image average
 - accelerator cycles: accelerator only; host im2col and pooling not included
 - 'with bus': plus the inference's host bus words at one word per accelerator cycle
 - Fmax: nextpnr post-route estimates, CPU on LFE5U-25F, accelerator on LFE5U-85F (both speed 6)
-- Sources: ../riscv-pipeline/results/xqdot_mnist.json (read, not re-run); ../riscv-pipeline/results/xqdot_synth.json: nextpnr post-route estimate, Lattice ECP5-25F, speed grade 6, median of 5 seeds
+- Sources: ../riscv-pipeline/results/xqdot_mnist.json (read, not re-run); ../riscv-pipeline/results/stretch_xs1.json (read, not re-run); ../riscv-pipeline/results/xqdot_synth.json: nextpnr post-route estimate, Lattice ECP5-25F, speed grade 6, median of 5 seeds
 <!-- END:stretch_s5 -->
 
 ### Toolchain and target parts
@@ -332,7 +338,7 @@ nextpnr Fmax.
 Measured numbers only, generated from `results/`:
 
 <!-- BEGIN:resume -->
-1. Designed a parameterised INT8 output-stationary systolic-array CNN accelerator in Verilog (4x4 to 16x16 PEs) with fused requantisation; bit-exact against an integer-only PyTorch-derived reference on 200 full MNIST inferences (98.45% INT8 accuracy, 0.18 points below FP32); 3.39 GOPS at 65.7 MHz on Lattice ECP5 (nextpnr), 40.2% MAC utilisation; analytical cycle model within 0.000% of RTL.
+1. Designed a parameterised INT8 output-stationary systolic-array CNN accelerator in Verilog (4x4 to 16x16 PEs) with fused requantisation; bit-exact against an integer-only PyTorch-derived reference on 200 full MNIST inferences (98.45% INT8 accuracy, 0.18 points below FP32); 3.39 GOPS at 65.7 MHz on Lattice ECP5 (nextpnr), 40.2% MAC utilisation; analytical cycle model cycle-exact against the RTL.
 2. Built a bit-exact verification flow for a systolic-array accelerator: Python golden model, Verilator and Icarus cross-checked on 300 + 300 + 300 random GEMMs and full-network MNIST runs; a closed-form cycle model matched every PERF counter exactly and drove an array-size sweep (16x16: 30.12 peak GOPS at 58.8 MHz, 68,347 LUT4 on ECP5).
 3. Quantised a CNN to integer-only INT8 (per-channel weights, fixed-point requantisation) and ran precision and pruning ablations: INT4-weight QAT 98.21%, INT8 QAT 98.49% vs FP32 98.63%; 75% global magnitude pruning keeps 97.33% after INT8 PTQ.
 <!-- END:resume -->

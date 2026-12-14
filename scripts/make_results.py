@@ -265,7 +265,9 @@ def b_resume(d):
         f"reference on {n8['images']} full MNIST inferences ({acc(q['int8_test_acc'])} INT8 accuracy, "
         f"{q['drop_points']:.2f} points below FP32); {fl(v8['achieved_gops_mnist'], 2)} GOPS at "
         f"{fl(e8['fmax_mhz_median'])} MHz on Lattice ECP5 (nextpnr), {pct(v8['mac_utilisation_mnist'])} MAC "
-        f"utilisation; analytical cycle model within {pct(mc['max_error_overall'], 3)} of RTL.",
+        f"utilisation; analytical cycle model "
+        + ("cycle-exact against the RTL." if mc["max_error_overall"] == 0
+           else f"within {pct(mc['max_error_overall'], 3)} of RTL."),
         f"2. Built a bit-exact verification flow for a systolic-array accelerator: Python golden model, "
         f"Verilator and Icarus cross-checked on "
         + " + ".join(str(d['gemm'][n]['count']) for n in SIZES)
@@ -384,12 +386,13 @@ def b_s5(d):
                      fl(a["us_per_inference"], 1), fl(a["us_with_bus"], 1)))
     sp = [(f"{n}x{n}", fl(a["cycle_speedup_vs_base"], 1) + "x", fl(a["time_speedup_vs_base"], 1) + "x",
            fl(a["time_speedup_with_bus_vs_base"], 1) + "x", fl(a["time_speedup_vs_xqa"], 1) + "x",
-           fl(a["time_speedup_with_bus_vs_xqa"], 1) + "x") for n, a in _by_size(s["accelerator"])]
+           fl(a["time_speedup_with_bus_vs_xqa"], 1) + "x", fl(a["time_speedup_vs_xqa_s1"], 1) + "x",
+           fl(a["time_speedup_with_bus_vs_xqa_s1"], 1) + "x") for n, a in _by_size(s["accelerator"])]
     return (table(("Engine", "Cycles / inference", "Fmax, MHz", "us / inference", "us with bus"), rows) + "\n\n"
             + table(("Accelerator", "Cycle ratio vs RV32IM", "Time vs RV32IM", "with bus", "Time vs RV32IM+xqdot+acc",
-                     "with bus"), sp)
+                     "with bus", "Time vs pipe_xqa_s1 (fastest CPU)", "with bus"), sp)
             + "\n\n" + "\n".join(f"- {x}" for x in s["notes"]) + f"\n- Sources: {s['source']['cpu_cycles']}; "
-              f"{s['source']['cpu_fmax']}")
+              f"{s['source']['cpu_fastest']}; {s['source']['cpu_fmax']}")
 
 
 BLOCKS = {"headline": b_headline, "verification": b_verification, "accuracy": b_accuracy, "perf": b_perf,
