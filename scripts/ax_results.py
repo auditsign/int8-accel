@@ -201,15 +201,31 @@ def b_ax_headline(d):
 
 
 def b_ax_errors(d):
-    m = d["errors"]["multipliers"]
+    e = d["errors"]
+    m = e["multipliers"]
     rows = []
     for n in FIXED[1:]:
         ex, mn = m[n]["exhaustive"], m[n]["mnist"]
         rows.append([n, rnd(ex["med"], 2), pct(ex["mred"], 2), pct(ex["nmed"], 3), num(ex["max_abs"]),
-                     rnd(ex["bias"], 2), pct(ex["error_rate"], 1), rnd(mn["med"], 2), pct(mn["mred"], 2),
-                     rnd(mn["bias"], 2), pct(mn["error_rate"], 1)])
-    return table(["Multiplier", "MED", "MRED", "NMED", "max abs", "bias", "error rate", "MNIST MED", "MNIST MRED",
-                  "MNIST bias", "MNIST error rate"], rows)
+                     rnd(ex["bias"], 2), _signed(ex["magnitude_bias"], 2), _signed(100 * ex["signed_mre"], 2) + "%",
+                     pct(ex["error_rate"], 1), rnd(mn["med"], 2), pct(mn["mred"], 2), rnd(mn["bias"], 2),
+                     _signed(mn["magnitude_bias"], 2), _signed(100 * mn["signed_mre"], 2) + "%", pct(mn["error_rate"], 1)])
+    out = [table(["Multiplier", "MED", "MRED", "NMED", "max abs", "signed-product bias (about 0 by symmetry)",
+                  "magnitude bias", "signed MRE", "error rate", "MNIST MED", "MNIST MRED", "MNIST signed-product bias",
+                  "MNIST magnitude bias", "MNIST signed MRE", "MNIST error rate"], rows)]
+    tc = e["trunc_compensation_signed"]
+    t8 = tc["TRUNC8"]
+    others = ", ".join(f"{n} {c['c_t']} vs {c['c_signed']}" for n, c in tc.items() if n != "TRUNC8")
+    out.append(f"Known limitation (TRUNC compensation): `C_t` is the expected value of the dropped bits for "
+               f"operands uniform over the unsigned core's range 0..255, but the sign-magnitude wrapper feeds "
+               f"magnitudes of at most 128 and applies the core only when both are non-zero. Over those operands the "
+               f"expected dropped value for TRUNC8 is {rnd(t8['expected_dropped_signed_nonzero'], 2)}, so the matching "
+               f"constant would be {t8['c_signed']}, not {t8['c_t']}: magnitude bias "
+               f"{_signed(t8['magnitude_bias_with_c_signed'], 2)} instead of "
+               f"{_signed(m['TRUNC8']['exhaustive']['magnitude_bias'], 2)}, MED {rnd(t8['med_with_c_signed'], 2)} "
+               f"instead of {rnd(m['TRUNC8']['exhaustive']['med'], 2)} (exhaustive). The other constants are close "
+               f"({others}). TRUNC8 is kept as built; `results/ax_errors.json` (`trunc_compensation_signed`).")
+    return "\n\n".join(out)
 
 
 def b_ax_accuracy(d):

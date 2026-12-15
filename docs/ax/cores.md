@@ -139,6 +139,13 @@ Columns: multiplier, signed operands a and b, the result p, and the working.
 - **TRUNC compensation distribution.** "Uniform independent inputs" is taken over the unsigned
   core's own input range 0..255 (every operand bit independent with probability 1/2), not over the
   magnitudes 0..128 the signed wrapper produces.
+- **Known limitation: the constants assume uniform unsigned 8-bit operands.** The wrapper feeds the
+  core magnitudes of at most 128, and only when both operands are non-zero. Over signed operands
+  uniform in -128..127 with both non-zero, the expected dropped value is 12.35 for TRUNC4 (C_t 12),
+  80.88 for TRUNC6 (C_t 80, would round to 81) and 387.77 for TRUNC8 (C_t 448, would be 388). With
+  388, TRUNC8's exhaustive magnitude bias would be +0.22 instead of +59.76 and its MED 179.98
+  instead of 191.24. TRUNC8 keeps 448 as built and verified; the gap is reported, not fixed.
+  Computed by `ml/ax/errors.py` (`results/ax_errors.json`, `trunc_compensation_signed`).
 - **MITCHELL fixed point.** 7-bit fractions represent the mantissas exactly, the sum keeps its
   carry (`s[7]`), and the antilogarithm is `(mant << e) >> 7` (floor). No rounding step anywhere.
 - **DRUM_RC structure.** Operand masking plus one exact 8 x 8 multiplier, not a k x k multiplier

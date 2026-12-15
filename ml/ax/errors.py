@@ -5,7 +5,11 @@ For every multiplier (and DRUM_RC at each k), with e(a, b) = T[a, b] - a * b ove
   MRED        mean |e| / |a b| over the pairs with a b != 0 (relative error is undefined at 0)
   NMED        MED / 16,384 (the largest |a b| of signed 8-bit operands, (-128) * (-128))
   max_abs     max |e| over the pairs with non-zero weight
-  bias        mean e (signed)
+  bias        signed-product bias: mean e; about 0 over all signed pairs by sign symmetry (not under
+              the MNIST weighting, whose operand signs are not symmetric)
+  magnitude_bias  mean (|T| - |a b|): the cores' own bias on the magnitude, which the sign symmetry
+              hides in `bias`
+  signed_mre  mean (|T| - |a b|) / |a b| over the pairs with a b != 0 (signed mean relative error)
   error_rate  fraction of pairs with e != 0
 Two weightings:
   exhaustive  all 65,536 signed pairs equally
@@ -16,6 +20,10 @@ Two weightings:
   core_unsigned  the unsigned core with the zero rule over all 8-bit pairs x, y in 0..255 (65,536 pairs; NMED
               normalised by 255 * 255): the signed views above are sign-symmetric, so their bias
               nearly cancels; this view shows each core's own bias, as the literature reports it.
+trunc_compensation_signed: TRUNCt's C_t is the expected dropped value for operands uniform over
+  0..255; the wrapper feeds magnitudes 0..128 and applies the core only when both are non-zero, so
+  the matching constant is E[dropped | signed operands uniform, both non-zero]; recorded with the
+  magnitude bias and MED such a constant would give (analysis only: the cores are unchanged).
 Writes results/ax_errors.json (with the self-test record build/ax/test_cores.json) and the histogram
 to build/ax/operand_hist.npz.
 """
@@ -63,6 +71,7 @@ def metrics(T, W):
     W = W / W.sum()
     e = (np.asarray(T, dtype=np.int64) - EXACT).astype(np.float64)
     nz = EXACT != 0
+    dmag = (np.abs(np.asarray(T, dtype=np.int64)) - np.abs(EXACT)).astype(np.float64)
     med = float((W * np.abs(e)).sum())
     used = W > 0
     return {
@@ -71,6 +80,8 @@ def metrics(T, W):
         "nmed": med / MAX_EXACT,
         "max_abs": int(np.abs(e[used]).max()),
         "bias": float((W * e).sum()),
+        "magnitude_bias": float((W * dmag).sum()),
+        "signed_mre": float((W[nz] * dmag[nz] / np.abs(EXACT[nz])).sum() / W[nz].sum()),
         "error_rate": float(W[e != 0].sum()),
     }
 
@@ -85,6 +96,25 @@ def core_metrics(name, k):
     med = float(np.abs(e).mean())
     return {"med": med, "mred": float((np.abs(e[nz]) / ex[nz]).mean()), "nmed": med / (255 * 255),
             "max_abs": int(np.abs(e).max()), "bias": float(e.mean()), "error_rate": float((e != 0).mean())}
+
+
+def trunc_signed():
+    """TRUNCt's compensation over the operands the wrapper actually feeds the core."""
+    a = np.arange(-128, 128, dtype=np.int64)
+    A, B = np.meshgrid(a, a, indexing="ij")
+    MA, MB = np.abs(A), np.abs(B)
+    nz = (MA > 0) & (MB > 0)
+    res = {}
+    for t in (4, 6, 8):
+        kept = cores.u_trunc(MA, MB, t) - cores.trunc_comp(t)
+        dropped = MA * MB - kept
+        ed = float(dropped[nz].mean())
+        c = int(round(ed))
+        T = np.where(nz, np.sign(A) * np.sign(B) * (kept + c), 0)
+        res[f"TRUNC{t}"] = {"c_t": cores.trunc_comp(t), "expected_dropped_signed_nonzero": ed, "c_signed": c,
+                            "magnitude_bias_with_c_signed": float((np.abs(T) - np.abs(EXACT)).mean()),
+                            "med_with_c_signed": float(np.abs(T - EXACT).mean())}
+    return res
 
 
 def variants():
@@ -104,7 +134,12 @@ def main():
         "e": "T[a, b] - a * b over signed 8-bit operands a (activation), b (weight)",
         "med": "mean |e|", "mred": "mean |e| / |a b| over pairs with a b != 0",
         "nmed": "MED / 16384 (max |a b|)", "max_abs": "max |e| over pairs with non-zero weight",
-        "bias": "mean e", "error_rate": "fraction of pairs with e != 0",
+        "bias": "signed-product bias: mean e (about 0 over all signed pairs by sign symmetry)",
+        "magnitude_bias": "mean (|T| - |a b|)",
+        "signed_mre": "mean (|T| - |a b|) / |a b| over pairs with a b != 0",
+        "error_rate": "fraction of pairs with e != 0",
+        "trunc_compensation_signed": "TRUNCt: E[dropped bits] for signed operands uniform over -128..127 with "
+                                     "both non-zero (the pairs the core sees), vs C_t (unsigned 0..255)",
         "exhaustive": "all 65,536 signed pairs, equal weight",
         "core_unsigned": "the unsigned core with the zero rule over x, y in 0..255 (65,536 pairs), NMED / (255 * 255)",
         "mnist": f"joint (activation, weight) histogram of every MAC of Project B's integer network "
@@ -131,6 +166,7 @@ def main():
     if name == "DRUM_RC":
         out["multipliers"]["DRUM_RC"] = {"core": "DRUM_RC", "note": "runtime k: see DRUM_RC_k8/k5/k4/k3 "
                                          "(identical tables to EXACT, DRUM5, DRUM4, DRUM3)"}
+    out["trunc_compensation_signed"] = trunc_signed()
     st = json.load(open(SELF_TEST))
     out["self_test"] = {"pass": st["pass"], "tables_checked": len(st["tables"]),
                         "table_mismatches": sum(t["mismatches"] for t in st["tables"].values()),
@@ -152,6 +188,9 @@ def main():
         print(f"  {label:<12} {x['med']:8.2f} {x['mred']:8.4f} {x['nmed']:9.2e} {x['max_abs']:7d} {x['bias']:8.2f} "
               f"{x['error_rate']:6.3f} |       {w['med']:8.2f} {w['mred']:8.4f} {w['bias']:8.2f} {w['error_rate']:6.3f} | "
               f"{m['core_unsigned']['bias']:8.2f}")
+    for n, c in out["trunc_compensation_signed"].items():
+        print(f"  {n}: C_t {c['c_t']}, E[dropped | signed, non-zero] {c['expected_dropped_signed_nonzero']:.2f} -> "
+              f"{c['c_signed']}: magnitude bias {c['magnitude_bias_with_c_signed']:+.2f}, MED {c['med_with_c_signed']:.2f}")
     print(f"ax-errors: {len(out['multipliers'])} entries -> {OUT} {'PASS' if out['pass'] else 'FAIL'}")
     if not out["pass"]:
         raise SystemExit(1)

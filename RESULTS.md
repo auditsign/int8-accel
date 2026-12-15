@@ -29,7 +29,7 @@ Generated from `git log` by `scripts/revisions.py` (`make results`); the tags ar
 - `5245e17` mp phase 9: final — numbers: changed, Project B: 2 results/ values (stretch_s4.json, stretch_s5.json)
 - `ac62c0e` mp phase 9: wall-clock headline, limitations for S1-S3 — numbers: none changed; some added
 
-**After `project-1-final`** (`ac62c0e`): 17 commits
+**After `project-1-final`** (`ac62c0e`), up to `project-3-final`: 18 commits
 
 - `1f8646a` mp: record final regression run — numbers: none changed; some added
 - `2264d0a` results: fix four Project B text errors — numbers: none changed; some added
@@ -48,6 +48,11 @@ Generated from `git log` by `scripts/revisions.py` (`make results`); the tags ar
 - `a684b4f` ax phase 6: synthesis of approximate PEs and accelerator — numbers: none changed; some added
 - `51c3211` ax phase 7: approximate computing results, plots and README — numbers: none changed; some added
 - `52f4f12` ax phase 8: stretch goals S1 (layer sensitivity), S2 (LOA accumulation), S3 (CIFAR-10) — numbers: none changed; some added
+- `3aa31df` ax phase 9: final — numbers: none changed; some added
+
+**After `project-3-final`** (`3aa31df`): 0 commits
+
+- none
 <!-- END:revisions -->
 
 ## Project B: INT8 systolic-array CNN accelerator
@@ -703,15 +708,17 @@ Exhaustive over all 65,536 signed operand pairs, and weighted by the MNIST opera
 (Project B's network on 1,000 training images). Errors are `T - a * b`. NMED = MED / 16,384.
 
 <!-- BEGIN:ax_errors -->
-| Multiplier | MED | MRED | NMED | max abs | bias | error rate | MNIST MED | MNIST MRED | MNIST bias | MNIST error rate |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| TRUNC4 | 7.76 | 1.22% | 0.047% | 37 | 0.00 | 89.8% | 3.95 | 3.95% | -0.06 | 46.9% |
-| TRUNC6 | 41.15 | 8.90% | 0.251% | 241 | 0.00 | 97.3% | 21.05 | 32.76% | -0.81 | 51.3% |
-| TRUNC8 | 191.24 | 60.22% | 1.167% | 1,089 | 0.01 | 99.2% | 119.25 | 232.45% | -7.22 | 52.1% |
-| MITCHELL | 151.34 | 3.70% | 0.924% | 1,024 | 0.00 | 87.9% | 33.73 | 3.47% | -2.20 | 43.8% |
-| DRUM3 | 478.68 | 12.29% | 2.922% | 9,216 | 0.14 | 97.8% | 137.44 | 12.51% | -13.41 | 49.5% |
-| DRUM4 | 240.69 | 5.86% | 1.469% | 4,352 | 0.07 | 94.7% | 66.07 | 5.33% | -6.06 | 44.5% |
-| DRUM5 | 120.56 | 2.67% | 0.736% | 2,112 | 0.03 | 85.7% | 30.43 | 2.12% | -1.97 | 36.0% |
+| Multiplier | MED | MRED | NMED | max abs | signed-product bias (about 0 by symmetry) | magnitude bias | signed MRE | error rate | MNIST MED | MNIST MRED | MNIST signed-product bias | MNIST magnitude bias | MNIST signed MRE | MNIST error rate |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| TRUNC4 | 7.76 | 1.22% | 0.047% | 37 | 0.00 | -0.34 | +0.46% | 89.8% | 3.95 | 3.95% | -0.06 | -0.42 | +1.63% | 46.9% |
+| TRUNC6 | 41.15 | 8.90% | 0.251% | 241 | 0.00 | -0.87 | +6.92% | 97.3% | 21.05 | 32.76% | -0.81 | +2.77 | +29.88% | 51.3% |
+| TRUNC8 | 191.24 | 60.22% | 1.167% | 1,089 | 0.01 | +59.76 | +57.36% | 99.2% | 119.25 | 232.45% | -7.22 | +74.83 | +230.26% | 52.1% |
+| MITCHELL | 151.34 | 3.70% | 0.924% | 1,024 | 0.00 | -151.34 | -3.70% | 87.9% | 33.73 | 3.47% | -2.20 | -33.73 | -3.47% | 43.8% |
+| DRUM3 | 478.68 | 12.29% | 2.922% | 9,216 | 0.14 | +76.35 | +4.43% | 97.8% | 137.44 | 12.51% | -13.41 | +4.37 | +5.73% | 49.5% |
+| DRUM4 | 240.69 | 5.86% | 1.469% | 4,352 | 0.07 | +64.25 | +2.22% | 94.7% | 66.07 | 5.33% | -6.06 | +4.75 | +1.93% | 44.5% |
+| DRUM5 | 120.56 | 2.67% | 0.736% | 2,112 | 0.03 | +52.17 | +1.25% | 85.7% | 30.43 | 2.12% | -1.97 | +7.57 | +0.87% | 36.0% |
+
+Known limitation (TRUNC compensation): `C_t` is the expected value of the dropped bits for operands uniform over the unsigned core's range 0..255, but the sign-magnitude wrapper feeds magnitudes of at most 128 and applies the core only when both are non-zero. Over those operands the expected dropped value for TRUNC8 is 387.77, so the matching constant would be 388, not 448: magnitude bias +0.22 instead of +59.76, MED 179.98 instead of 191.24 (exhaustive). The other constants are close (TRUNC4 12 vs 12, TRUNC6 80 vs 81). TRUNC8 is kept as built; `results/ax_errors.json` (`trunc_compensation_signed`).
 <!-- END:ax_errors -->
 
 ### DRUM_RC per-layer search (front and RTL picks)
