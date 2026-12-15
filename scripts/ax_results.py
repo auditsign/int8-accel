@@ -592,13 +592,18 @@ def _s2(e):
             + f". PE alone, -nodsp, AX_LOA = 0 -> {L}: {pe}")
 
 
-def _s3(e):
+def _s3(e, best):
+    """best: ax_synth.json's pe_best_flow (each PE's lower LUT4 of the -nodsp and Booth flows)."""
     c = dict(e["configs"])
     rc = c["DRUM_RC"]
     ex = c.pop("EXACT")
     rows = "; ".join(f"{n} {acc(v['before_test_acc'])} -> {acc(v['after_test_acc'])}, PE {num(v['pe_lut4_nodsp'])} "
                      + ("LUT4 -nodsp (the run-time PE that was built), hypothetical cost proxy of a fixed-k array per "
-                        "layer " if n == "DRUM_RC" else "LUT4 -nodsp, LUT cost proxy ") + f"{pct(v['cost_vs_exact'])}" +
+                        "layer " if n == "DRUM_RC" else "LUT4 -nodsp, LUT cost proxy against EXACT's -nodsp PE ")
+                     + f"{pct(v['cost_vs_exact'])}"
+                     + (f" (best flow against the Booth-mapped exact PE: {num(best[n]['lut4'])} vs "
+                        f"{num(best['EXACT']['lut4'])} LUT4, {rnd(best[n]['lut4_vs_exact_best'], 2)}x)"
+                        if n != "DRUM_RC" and n in best else "") +
                      f", RTL {v['rtl_inferences_bitexact']}/{v['rtl_images']} "
                      f"bit-exact" for n, v in c.items())
     return (f"Project B's CIFAR-10 CNN, EXACT {acc(e['exact_test_acc'])} with Project B's parameters and "
@@ -611,7 +616,7 @@ def _s3(e):
 def b_ax_stretch(d):
     rows = []
     goals = (("stretch_s1", "S1 layer sensitivity map", _s1), ("stretch_s2", "S2 approximate accumulation (LOA)", _s2),
-             ("stretch_s3", "S3 CIFAR-10", _s3))
+             ("stretch_s3", "S3 CIFAR-10", lambda e: _s3(e, d["synth"]["pe_best_flow"])))
     for key, name, fn in goals:
         e = d.get(key)
         rows.append([name, "not run yet", "-"] if e is None else [name, e.get("status", "done"), fn(e)])
