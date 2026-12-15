@@ -3,8 +3,8 @@
 Source of truth for where the work stands. Decisions: `DECISIONS.md`. One section per project.
 
 **Active project:** Project 3, approximate multipliers with error-aware retraining (`APPROX_PLAN.md`)
-**Current phase:** Project 3 complete (AX0..AX9, tag project-3-final); next: Project 4 (VIT_PLAN.md) in a new session
-**Next step:** start Project 4 at TF0 per its kickoff prompt
+**Current phase:** Project 3 post-tag review (9 items from the owner, new commits after project-3-final; the tag is not moved). Items 1-6 committed; item 7 edits in the working tree (session interrupted by power loss before its regression finished)
+**Next step:** make regress, commit item 7; item 8 (rewrite Project 3 headline, README section, Limitations, 3 resume bullets from the data; citations; verification rows); item 9 (housekeeping: one GitHub note in RESULTS.md, make results); final report (changed numbers old -> new, McNemar, EXACT_SM / TRUNC0, hybrid accelerator, contradictions, push commands)
 **Open issues:** none
 
 ## Project 3: approximate multipliers (APPROX_PLAN.md)
@@ -61,6 +61,17 @@ Regression before every commit from AX2 on: `make regress` (Project B unit, lint
 ### AX9: Final
 - [x] make clean && make all from scratch (every project's targets, 3 h 3 min): all PASS; every results/*.json number identical. Two non-numeric fields regenerated and committed: results/synth.json's dsp_fallback wording (script text changed in 598e5b7, after the last full build) and results/ax_stretch_s3.json trained_this_run (checkpoints cached); synthesis logs differed only in run times (restored)
 - [x] make regress PASS, make mp-unit PASS; commit `ax phase 9: final`; tag project-3-final
+
+### Post-tag review (after project-3-final, owner's 9 items; commit after each)
+- [x] 1 error metrics: magnitude bias, signed MRE (exhaustive values match the review exactly); TRUNC compensation limitation (388 / +0.22 / 179.98 confirmed; TRUNC6 would be 81) - b773148
+- [x] 2 exact area controls EXACT_SM (AXM 9), TRUNC0 (AXM 10): RTL + exhaustive (14/14) + lint (57/57) - 321eb5a; PE synthesis, best flow, critical paths; AX_SRC -> 321eb5a (LUT4 identical, 4 Fmax medians moved by naming noise) - 7dbf41f
+- [x] 3 accelerator N8 hybrid flow for EXACT, DRUM4, TRUNC8, DRUM_RC + all rows rebuilt from 321eb5a; inferences/s per row - 727e8e2
+- [x] 4 fine-tuning ablation: control, McNemar, seeds 0-2 (scripts/ax_ablation.py, make ax-ablation) - 186e7c9
+- [x] 5 held-out split relabelled (seen in base training), limitations in Projects 1 and 3, match claim removed - 6487b35
+- [x] 6 DRUM_RC proxy labelled hypothetical, actual cost, RTL checks for 4/3/8 and 5/3/8 (500/500) - f92f33a
+- [x] 7 noise notes: S2 attributes only EXACT's 374 -> 367 to the LOA; generated cross-project EXACT DSP accelerator line (13,328 / 13,249 / 13,164 LUT4, 65.8 / 68.0 / 67.4 MHz)
+- [ ] 8 write-up rewrite (headline, README section, Limitations, resume bullets, citations, verification rows)
+- [ ] 9 housekeeping (revisions block already bounded by tags; one GitHub note replacing the 3 push sections; make results)
 
 ## Project 1: mixed-precision PE (MIXPREC_PLAN.md)
 

@@ -50,7 +50,7 @@ Generated from `git log` by `scripts/revisions.py` (`make results`); the tags ar
 - `52f4f12` ax phase 8: stretch goals S1 (layer sensitivity), S2 (LOA accumulation), S3 (CIFAR-10) — numbers: none changed; some added
 - `3aa31df` ax phase 9: final — numbers: none changed; some added
 
-**After `project-3-final`** (`3aa31df`): 6 commits
+**After `project-3-final`** (`3aa31df`): 7 commits
 
 - `b773148` ax review 1: magnitude bias, signed MRE, TRUNC compensation limitation — numbers: none changed; some added
 - `321eb5a` ax review 2a: exact area controls EXACT_SM and TRUNC0 in pe_mul — numbers: changed, Project 3: 1 results/ value (ax_unit.json)
@@ -58,6 +58,7 @@ Generated from `git log` by `scripts/revisions.py` (`make results`); the tags ar
 - `727e8e2` ax review 3: accelerator in the hybrid flow, inferences/s per row — numbers: changed, Project 3: 42 results/ values and 16 shown numbers (ax_headline, ax_synth, ax_synth.json)
 - `186e7c9` ax review 4: fine-tuning ablation (control, McNemar, seeds) — numbers: none changed; some added
 - `6487b35` ax review 5: held-out split relabelled (seen in base training), match claim removed — numbers: changed, Project 3: 12 shown numbers (ax_headline)
+- `f92f33a` ax review 6: DRUM_RC cost proxy labelled hypothetical, actual cost, 5 RTL points — numbers: changed, Project 3: 1 results/ value and 10 shown numbers (ax_headline, ax_verification, ax_rc_search.json)
 <!-- END:revisions -->
 
 ## Project B: INT8 systolic-array CNN accelerator
@@ -835,7 +836,7 @@ Flows: hybrid = the PPU's multipliers on DSPs and the PE multipliers in LUTs wit
 | Goal | Status | Result |
 | --- | --- | --- |
 | S1 layer sensitivity map | done | DRUM3 in one place (Project B parameters, no fine-tuning), change vs EXACT 98.45%: largest drop conv1 first half -0.17 points, largest gain conv1 last half +0.05; DRUM3 in every layer 98.16%. The largest single-place change is 17 of 10,000 test images (`docs/ax/sensitivity.png`) |
-| S2 approximate accumulation (LOA) | done | Test accuracy by AX_LOA (low accumulator bits ORed), EXACT: 0 98.63%, 2 98.64%, 4 98.64%, 6 98.58%, 8 98.57%, 10 97.97%, 12 84.01%; DRUM4: 0 98.60%, 2 98.61%, 4 98.57%, 6 98.55%, 8 98.52%, 10 97.97%, 12 87.43%. RTL at AX_LOA = 8 (the largest within 0.5 points of exact for EXACT): EXACT 50/50 GEMMs and 20/20 inferences bit-exact, DRUM4 50/50 GEMMs and 20/20 inferences bit-exact. PE alone, -nodsp, AX_LOA = 0 -> 8: EXACT 374 -> 367 LUT4, 118.1 -> 119.1 MHz; DRUM4 284 -> 253 LUT4, 62.6 -> 63.7 MHz |
+| S2 approximate accumulation (LOA) | done | Test accuracy by AX_LOA (low accumulator bits ORed), EXACT: 0 98.63%, 2 98.64%, 4 98.64%, 6 98.58%, 8 98.57%, 10 97.97%, 12 84.01%; DRUM4: 0 98.60%, 2 98.61%, 4 98.57%, 6 98.55%, 8 98.52%, 10 97.97%, 12 87.43%. RTL at AX_LOA = 8 (the largest within 0.5 points of exact for EXACT): EXACT 50/50 GEMMs and 20/20 inferences bit-exact, DRUM4 50/50 GEMMs and 20/20 inferences bit-exact. PE alone, -nodsp, AX_LOA = 0 -> 8: EXACT 374 -> 367 LUT4, 118.1 -> 119.1 MHz; DRUM4 284 -> 253 LUT4, 62.6 -> 63.7 MHz. Only EXACT's 7-LUT saving is attributed to the LOA; DRUM4's 31 LUTs, with the same accumulator, include synthesis variation |
 | S3 CIFAR-10 | done | Project B's CIFAR-10 CNN, EXACT 67.72% with Project B's parameters and 69.14% after the same fine-tuning (the control; PE 374 LUT4, RTL 20/20 bit-exact); before -> after fine-tuning: DRUM4 63.35% -> 68.38%, PE 284 LUT4, cost proxy 75.9%, RTL 20/20 bit-exact; DRUM_RC 46.92% -> 65.00%, PE 481 LUT4, cost proxy 66.3%, RTL 20/20 bit-exact (DRUM_RC k = 3/3/3/3, the MNIST pick 3/3/3 mapped by layer role). The float training proxy agrees with the integer model on 89.3% of EXACT predictions (1,000 test images) |
 <!-- END:ax_stretch -->
 

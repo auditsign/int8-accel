@@ -744,7 +744,7 @@ Flows: hybrid = the PPU's multipliers on DSPs and the PE multipliers in LUTs wit
 | Goal | Status | Result |
 | --- | --- | --- |
 | S1 layer sensitivity map | done | DRUM3 in one place (Project B parameters, no fine-tuning), change vs EXACT 98.45%: largest drop conv1 first half -0.17 points, largest gain conv1 last half +0.05; DRUM3 in every layer 98.16%. The largest single-place change is 17 of 10,000 test images (`docs/ax/sensitivity.png`) |
-| S2 approximate accumulation (LOA) | done | Test accuracy by AX_LOA (low accumulator bits ORed), EXACT: 0 98.63%, 2 98.64%, 4 98.64%, 6 98.58%, 8 98.57%, 10 97.97%, 12 84.01%; DRUM4: 0 98.60%, 2 98.61%, 4 98.57%, 6 98.55%, 8 98.52%, 10 97.97%, 12 87.43%. RTL at AX_LOA = 8 (the largest within 0.5 points of exact for EXACT): EXACT 50/50 GEMMs and 20/20 inferences bit-exact, DRUM4 50/50 GEMMs and 20/20 inferences bit-exact. PE alone, -nodsp, AX_LOA = 0 -> 8: EXACT 374 -> 367 LUT4, 118.1 -> 119.1 MHz; DRUM4 284 -> 253 LUT4, 62.6 -> 63.7 MHz |
+| S2 approximate accumulation (LOA) | done | Test accuracy by AX_LOA (low accumulator bits ORed), EXACT: 0 98.63%, 2 98.64%, 4 98.64%, 6 98.58%, 8 98.57%, 10 97.97%, 12 84.01%; DRUM4: 0 98.60%, 2 98.61%, 4 98.57%, 6 98.55%, 8 98.52%, 10 97.97%, 12 87.43%. RTL at AX_LOA = 8 (the largest within 0.5 points of exact for EXACT): EXACT 50/50 GEMMs and 20/20 inferences bit-exact, DRUM4 50/50 GEMMs and 20/20 inferences bit-exact. PE alone, -nodsp, AX_LOA = 0 -> 8: EXACT 374 -> 367 LUT4, 118.1 -> 119.1 MHz; DRUM4 284 -> 253 LUT4, 62.6 -> 63.7 MHz. Only EXACT's 7-LUT saving is attributed to the LOA; DRUM4's 31 LUTs, with the same accumulator, include synthesis variation |
 | S3 CIFAR-10 | done | Project B's CIFAR-10 CNN, EXACT 67.72% with Project B's parameters and 69.14% after the same fine-tuning (the control; PE 374 LUT4, RTL 20/20 bit-exact); before -> after fine-tuning: DRUM4 63.35% -> 68.38%, PE 284 LUT4, cost proxy 75.9%, RTL 20/20 bit-exact; DRUM_RC 46.92% -> 65.00%, PE 481 LUT4, cost proxy 66.3%, RTL 20/20 bit-exact (DRUM_RC k = 3/3/3/3, the MNIST pick 3/3/3 mapped by layer role). The float training proxy agrees with the integer model on 89.3% of EXACT predictions (1,000 test images) |
 <!-- END:ax_stretch -->
 
@@ -778,6 +778,9 @@ Flows: hybrid = the PPU's multipliers on DSPs and the PE multipliers in LUTs wit
   held out from fine-tuning only. Nothing was retrained to fix this. Selections made on them (the
   extra-epoch rule, the DRUM_RC front and picks) may be optimistic. Test accuracy is reported for
   every comparison.
+<!-- BEGIN:ax_noise -->
+- Synthesis noise: the same EXACT accelerator (N_ARR = 8, DSPs allowed) measures 13,328 / 13,249 / 13,164 LUT4 and 65.8 / 68.0 / 67.4 MHz across Projects B, 1 and 3 (each built from its own sources; spread 1.2% in LUT4 and 3.4% in Fmax), so differences of a few percent in LUTs or Fmax are within synthesis noise.
+<!-- END:ax_noise -->
 - Fine-tuning ran on the Apple MPS backend, which is not bit-reproducible. The fine-tuned
   checkpoints are committed in `ml/checkpoints/ax/`, and `make all` re-exports from them.
 

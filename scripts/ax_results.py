@@ -4,6 +4,8 @@ Plots: docs/ax/pareto.png (MNIST test accuracy against PE LUT4, -nodsp, one poin
 before and after error-aware fine-tuning, joined by an arrow) and docs/ax/rc_search.png (held-out
 accuracy against the LUT cost proxy for the 64 DRUM_RC per-layer configurations, front highlighted,
 RTL picks marked).
+Reads only results/ax_*.json, except ax_noise (the cross-project synthesis-noise line), which also reads
+Project B's results/synth.json and Project 1's results/mp_synth.json.
 Blocks: every `<!-- BEGIN:ax_* -->` block of README.md and RESULTS.md (BLOCKS below) is filled by
 scripts/make_results.py, which imports BLOCKS from here; every number comes from results/ax_*.json
 through scripts/fmt.py (round half up). Earlier projects' blocks are untouched.
@@ -376,6 +378,24 @@ def _cycles(d):
     return c.pop()
 
 
+def b_ax_noise(d):
+    """Limitations bullet: the same EXACT accelerator (N_ARR = 8, DSPs allowed) in the three projects'
+    synthesis results (each from its own sources). Reads results/synth.json and results/mp_synth.json
+    (Project B's and Project 1's, read only) next to Project 3's."""
+    pb = R("synth.json")["sizes"]["8"]["ecp5"]
+    p1 = R("mp_synth.json")["accelerator"]["NONE"]
+    p3 = d["synth"]["accelerator"]["EXACT_dsp"]
+    rows = [pb, p1, p3]
+    luts = " / ".join(num(r["lut4"]) for r in rows)
+    fm = " / ".join(rnd(r["fmax_mhz_median"], 1) for r in rows)
+    lo, hi = min(r["lut4"] for r in rows), max(r["lut4"] for r in rows)
+    flo, fhi = min(r["fmax_mhz_median"] for r in rows), max(r["fmax_mhz_median"] for r in rows)
+    return (f"- Synthesis noise: the same EXACT accelerator (N_ARR = 8, DSPs allowed) measures {luts} LUT4 and {fm} MHz "
+            f"across Projects B, 1 and 3 (each built from its own sources; spread {pct(hi / lo - 1, 1)} in LUT4 and "
+            f"{pct(fhi / flo - 1, 1)} in Fmax), so differences of a few percent in LUTs or Fmax are within synthesis "
+            f"noise.")
+
+
 def b_ax_rc(d):
     rc = d["rc_search"]
     ent = rc["entries"]
@@ -492,9 +512,14 @@ def _s2(e):
     pts = lambda m: ", ".join(f"{l} {acc(sw[m][str(l)])}" for l in e["sweep"])
     r = e["rtl"]
     syn = e["pe_synth_nodsp"]
-    pe = "; ".join(f"{m} {num(syn[f'{m}_L0']['lut4'])} -> {num(syn[f'{m}_L{L}']['lut4'])} LUT4, "
+    lut0 = lambda m: syn[f"{m}_L0"]["lut4"]
+    lutL = lambda m: syn[f"{m}_L{L}"]["lut4"]
+    pe = "; ".join(f"{m} {num(lut0(m))} -> {num(lutL(m))} LUT4, "
                    f"{rnd(syn[f'{m}_L0']['fmax_mhz_median'], 1)} -> {rnd(syn[f'{m}_L{L}']['fmax_mhz_median'], 1)} MHz"
                    for m in ("EXACT", "DRUM4") if syn.get(f"{m}_L{L}", {}).get("placed"))
+    # the adder is the same in both PEs, so only EXACT's change is attributed to the LOA
+    pe += (f". Only EXACT's {num(lut0('EXACT') - lutL('EXACT'))}-LUT saving is attributed to the LOA; DRUM4's "
+           f"{num(lut0('DRUM4') - lutL('DRUM4'))} LUTs, with the same accumulator, include synthesis variation")
     return (f"Test accuracy by AX_LOA (low accumulator bits ORed), EXACT: {pts('EXACT')}; DRUM4: {pts('DRUM4')}. "
             f"RTL at AX_LOA = {L} (the largest within {rnd(e['near_points'], 1)} points of exact for EXACT): "
             + ", ".join(f"{m} {r[m]['gemm']['bitexact']}/{r[m]['gemm']['count']} GEMMs and "
@@ -527,7 +552,7 @@ def b_ax_stretch(d):
 
 
 BLOCKS = {"ax_headline": b_ax_headline, "ax_errors": b_ax_errors, "ax_accuracy": b_ax_accuracy,
-          "ax_ablation": b_ax_ablation,
+          "ax_ablation": b_ax_ablation, "ax_noise": b_ax_noise,
           "ax_synth": b_ax_synth, "ax_rc": b_ax_rc, "ax_verification": b_ax_verification, "ax_resume": b_ax_resume,
           "ax_stretch": b_ax_stretch}
 
