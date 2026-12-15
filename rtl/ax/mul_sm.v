@@ -7,6 +7,8 @@
 //   2. the unsigned core selected by AXM; zero rule: a zero operand gives magnitude 0, because the
 //      array relies on zero operands being neutral (feeder zero-fill, partial tiles, FLUSH)
 //   3. sign = a[7] XOR b[7]; p = sign ? -mag : mag (a magnitude of 0 gives 0, never -0)
+// AXM_EXACT_SM and AXM_TRUNC0 are exact area controls (synthesis only): the same wrapper around an
+// exact unsigned multiply, and TRUNC's array with t = 0.
 // Only the core approximates. For operands 0..128 every core gives mag < 2^15, so the negation
 // fits in 16 signed bits (checked on every pair by ml/ax/test_cores.py).
 module mul_sm #(
@@ -43,6 +45,13 @@ module mul_sm #(
             mul_drum #(.K(5)) u_core (.x(ma), .y(mb), .p(cp));
         end else if (AXM == `AXM_DRUM_RC) begin : g_drum_rc
             mul_drum_rc u_core (.x(ma), .y(mb), .axk(axk), .p(cp));
+        end else if (AXM == `AXM_EXACT_SM) begin : g_exact_sm
+            // area control: this wrapper around an exact unsigned multiply (the product equals a * b),
+            // so a core's saving can be measured against the same sign handling
+            assign cp = {8'd0, ma} * {8'd0, mb};
+        end else if (AXM == `AXM_TRUNC0) begin : g_trunc0
+            // area control: TRUNC's row-by-row partial-product array with nothing dropped (exact)
+            mul_trunc #(.T(0)) u_core (.x(ma), .y(mb), .p(cp));
         end else begin : g_bad_axm
             unsupported_AXM_for_mul_sm u_stop ();
         end

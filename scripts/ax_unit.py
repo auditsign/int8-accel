@@ -40,14 +40,17 @@ def variants():
         yield name, cores.AXM_CODE[name], 0, name
     for k in cores.RC_KS:
         yield "DRUM_RC", cores.AXM_CODE["DRUM_RC"], cores.K_AXK[k], f"DRUM_RC_k{k}"
+    for name in cores.CONTROLS:                       # exact area controls: checked against EXACT's table
+        yield name, cores.AXM_CODE[name], 0, name
 
 
 def exhaustive():
     res = {}
     for name, code, axk, label in variants():
         tab = f"{TAB}/{label}.hex"
+        ref = cores.table("EXACT") if name in cores.CONTROLS else cores.table_for(name, axk)
         with open(tab, "w") as f:
-            f.write("\n".join(cores.to_hex_lines(cores.table_for(name, axk))) + "\n")
+            f.write("\n".join(cores.to_hex_lines(ref)) + "\n")
         vvp = f"{UB}/tb_{label}.vvp"
         log = f"{UB}/tb_{label}.log"
         rc = run(["iverilog", "-g2012", "-Wall", "-Wno-timescale", "-Irtl",
@@ -66,7 +69,7 @@ def exhaustive():
 
 
 def lint_runs():
-    runs = [(f"pe_mul_AXM{c}", ["-Irtl", *AXRTL, "--top-module", "pe_mul", f"-GAXM={c}"]) for c in range(9)]
+    runs = [(f"pe_mul_AXM{c}", ["-Irtl", *AXRTL, "--top-module", "pe_mul", f"-GAXM={c}"]) for c in range(11)]
     runs += [(f"accel_top_N8_AXM{c}", ["-Irtl", *RTL, "--top-module", "accel_top", "-GN_ARR=8", f"-GAXM={c}"])
              for c in range(9)]
     for n in (4, 16):
@@ -82,8 +85,9 @@ def lint_runs():
         runs.append((f"pb_s1_N{n}", top + ["-GEN_HWIM2COL=1"]))
         runs += [(f"pb_s2_N{n}_H{h}", top + ["-GEN_DBUF=1", f"-GEN_HWIM2COL={h}"]) for h in (0, 1)]
         runs.append((f"pb_s4_N{n}", top + ["-GDATAFLOW=1"]))
-    for c in range(9):
+    for c in range(11):                               # 9, 10: the area controls (PE only)
         runs.append((f"pe_wrap_AXM{c}", ["-Irtl", *RTL, "syn/pe_wrap.v", "--top-module", "pe_wrap", f"-GAXM={c}"]))
+    for c in range(9):
         runs.append((f"accel_wrap_N8_AXM{c}", ["-Irtl", *RTL, "syn/accel_wrap.v", "--top-module", "accel_wrap",
                                                "-GN_ARR=8", f"-GAXM={c}"]))
     res = {}

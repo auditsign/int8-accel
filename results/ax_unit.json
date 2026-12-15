@@ -119,6 +119,26 @@
    "mismatches": 0,
    "icarus_warnings": 0,
    "pass": true
+  },
+  "EXACT_SM": {
+   "axm": "EXACT_SM",
+   "axm_code": 9,
+   "axk": 0,
+   "k": null,
+   "pairs": 65536,
+   "mismatches": 0,
+   "icarus_warnings": 0,
+   "pass": true
+  },
+  "TRUNC0": {
+   "axm": "TRUNC0",
+   "axm_code": 10,
+   "axk": 0,
+   "k": null,
+   "pairs": 65536,
+   "mismatches": 0,
+   "icarus_warnings": 0,
+   "pass": true
   }
  },
  "lint": {
@@ -147,6 +167,12 @@
    "pass": true
   },
   "pe_mul_AXM8": {
+   "pass": true
+  },
+  "pe_mul_AXM9": {
+   "pass": true
+  },
+  "pe_mul_AXM10": {
    "pass": true
   },
   "accel_top_N8_AXM0": {
@@ -230,52 +256,58 @@
   "pe_wrap_AXM0": {
    "pass": true
   },
-  "accel_wrap_N8_AXM0": {
-   "pass": true
-  },
   "pe_wrap_AXM1": {
-   "pass": true
-  },
-  "accel_wrap_N8_AXM1": {
    "pass": true
   },
   "pe_wrap_AXM2": {
    "pass": true
   },
-  "accel_wrap_N8_AXM2": {
-   "pass": true
-  },
   "pe_wrap_AXM3": {
-   "pass": true
-  },
-  "accel_wrap_N8_AXM3": {
    "pass": true
   },
   "pe_wrap_AXM4": {
    "pass": true
   },
-  "accel_wrap_N8_AXM4": {
-   "pass": true
-  },
   "pe_wrap_AXM5": {
-   "pass": true
-  },
-  "accel_wrap_N8_AXM5": {
    "pass": true
   },
   "pe_wrap_AXM6": {
    "pass": true
   },
-  "accel_wrap_N8_AXM6": {
-   "pass": true
-  },
   "pe_wrap_AXM7": {
    "pass": true
   },
-  "accel_wrap_N8_AXM7": {
+  "pe_wrap_AXM8": {
    "pass": true
   },
-  "pe_wrap_AXM8": {
+  "pe_wrap_AXM9": {
+   "pass": true
+  },
+  "pe_wrap_AXM10": {
+   "pass": true
+  },
+  "accel_wrap_N8_AXM0": {
+   "pass": true
+  },
+  "accel_wrap_N8_AXM1": {
+   "pass": true
+  },
+  "accel_wrap_N8_AXM2": {
+   "pass": true
+  },
+  "accel_wrap_N8_AXM3": {
+   "pass": true
+  },
+  "accel_wrap_N8_AXM4": {
+   "pass": true
+  },
+  "accel_wrap_N8_AXM5": {
+   "pass": true
+  },
+  "accel_wrap_N8_AXM6": {
+   "pass": true
+  },
+  "accel_wrap_N8_AXM7": {
    "pass": true
   },
   "accel_wrap_N8_AXM8": {
@@ -300,5 +332,5 @@
   }
  },
  "pass": true,
- "summary": "12/12 exhaustive runs with 0 mismatches (65,536 pairs each), 53/53 lint runs clean, 3/3 guards stop elaboration"
+ "summary": "14/14 exhaustive runs with 0 mismatches (65,536 pairs each), 57/57 lint runs clean, 3/3 guards stop elaboration"
 }

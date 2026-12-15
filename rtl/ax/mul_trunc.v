@@ -8,6 +8,8 @@
 // columns >= T, so synthesis removes the dropped partial-product bits and their adders; writing
 // x * y and masking the result would keep the full multiplier.
 // A zero operand is handled by the sign-magnitude wrapper (mul_sm, zero rule), not here.
+// T = 0 (AXM_TRUNC0, an exact area control): every column kept and COMP = 0, so p = x * y built
+// from this same row structure.
 module mul_trunc #(
     parameter T = 4
 ) (
@@ -16,13 +18,13 @@ module mul_trunc #(
     output wire [15:0] p
 );
     // C_T computed offline (ml/ax/cores.trunc_comp): 49/4, 321/4, 1793/4 rounded
-    localparam [15:0] COMP = (T == 4) ? 16'd12 : (T == 6) ? 16'd80 : 16'd448;
+    localparam [15:0] COMP = (T == 0) ? 16'd0 : (T == 4) ? 16'd12 : (T == 6) ? 16'd80 : 16'd448;
     // columns kept: T and above
     localparam [15:0] KEEP = ~((16'd1 << T) - 16'd1);
 
     generate
-        if (T != 4 && T != 6 && T != 8) begin : g_bad_t
-            unsupported_TRUNC_T_must_be_4_6_or_8 u_stop ();
+        if (T != 0 && T != 4 && T != 6 && T != 8) begin : g_bad_t
+            unsupported_TRUNC_T_must_be_0_4_6_or_8 u_stop ();
         end
     endgenerate
 

@@ -7,6 +7,7 @@ Public API:
     NAMES                      the AXM values, in code order (EXACT = 0 ... DRUM_RC = 8)
     AXM_CODE[name]             the integer AXM parameter of the RTL
     FIXED                      the 8 fixed multipliers (every name except DRUM_RC)
+    CONTROLS                   EXACT_SM, TRUNC0: exact area controls through the wrapper (AXM 9, 10)
     AXK_K, K_AXK               MODE[7:6] code -> k and back (00 -> 8, 01 -> 5, 10 -> 4, 11 -> 3)
     RC_KS                      DRUM_RC's k settings (8, 5, 4, 3)
     trunc_comp(t)              TRUNCt's compensation constant C_t
@@ -27,6 +28,10 @@ I64 = np.int64
 NAMES = ("EXACT", "TRUNC4", "TRUNC6", "TRUNC8", "MITCHELL", "DRUM3", "DRUM4", "DRUM5", "DRUM_RC")
 AXM_CODE = {n: i for i, n in enumerate(NAMES)}
 FIXED = NAMES[:-1]
+# Exact area controls (PE synthesis only; accel_top accepts 0..8): the sign-magnitude wrapper around
+# an exact unsigned multiply, and TRUNC's partial-product array with t = 0 and no compensation.
+CONTROLS = ("EXACT_SM", "TRUNC0")
+AXM_CODE.update({"EXACT_SM": 9, "TRUNC0": 10})
 AXK_K = {0: 8, 1: 5, 2: 4, 3: 3}
 K_AXK = {k: c for c, k in AXK_K.items()}
 RC_KS = (8, 5, 4, 3)
@@ -92,7 +97,7 @@ def u_drum(x, y, k):
 
 def core(name, x, y, k=None):
     """Unsigned core magnitude for operands 0..255."""
-    if name == "EXACT":
+    if name in ("EXACT", "EXACT_SM"):
         return np.asarray(x, dtype=I64) * np.asarray(y, dtype=I64)
     if name.startswith("TRUNC"):
         return u_trunc(x, y, int(name[5:]))

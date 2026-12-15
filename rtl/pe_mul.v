@@ -8,7 +8,8 @@
 // AXM (Project 3, APPROX_PLAN.md section 2; default 0 = EXACT = Project B): 0 keeps the exact
 // product below. 1..8 select an approximate multiplier, TRUNC4, TRUNC6, TRUNC8, MITCHELL, DRUM3,
 // DRUM4, DRUM5 or DRUM_RC (codes in accel_defines.vh), through the sign-magnitude wrapper
-// rtl/ax/mul_sm.v (exact sign handling around an unsigned approximate core). axk is DRUM_RC's k
+// rtl/ax/mul_sm.v (exact sign handling around an unsigned approximate core). 9 (EXACT_SM) and 10
+// (TRUNC0) are exact area controls through the same wrapper, for the PE synthesis only. axk is DRUM_RC's k
 // setting (MODE[7:6], latched at START); every other AXM ignores it.
 module pe_mul #(
     parameter AXM = 0

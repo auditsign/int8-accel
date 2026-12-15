@@ -52,6 +52,9 @@
 `define AXM_DRUM4        6
 `define AXM_DRUM5        7
 `define AXM_DRUM_RC      8       // runtime k from MODE[7:6]: 00 -> 8 (exact), 01 -> 5, 10 -> 4, 11 -> 3
+// Exact area controls for the PE synthesis (pe_mul / pe / pe_wrap only; accel_top accepts 0..8):
+`define AXM_EXACT_SM     9       // the sign-magnitude wrapper around an exact unsigned 8 x 8 multiply
+`define AXM_TRUNC0       10      // the TRUNC partial-product array with t = 0 and no compensation
 
 // Address map: bus_addr[17:16] = 0 registers, 1 A buffer, 2 B buffer,
 // 3 -> bus_addr[15] = 0 C buffer (0x30000), 1 P buffer (0x38000)

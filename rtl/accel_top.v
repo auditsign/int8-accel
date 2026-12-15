@@ -22,6 +22,7 @@
 // time (latched at START, broadcast to every PE). AXM != 0 needs MP_IMPL = 0 and DATAFLOW = 0.
 // AX_LOA (Project 3 stretch goal S2, default 0 = Project B): the number of low accumulator bits that
 // use a lower-part-OR adder in every PE (rtl/pe.v); 1..16, with MP_IMPL = 0 and DATAFLOW = 0.
+// AXM 9 and 10 (EXACT_SM, TRUNC0) are PE-level area controls and are refused here.
 module accel_top #(
     parameter N_ARR      = 8,
     parameter PPU_STAGES = 3,
