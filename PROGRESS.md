@@ -72,6 +72,7 @@ Regression before every commit from AX2 on: `make regress` (Project B unit, lint
 - [x] 7 noise notes: S2 attributes only EXACT's 374 -> 367 to the LOA; generated cross-project EXACT DSP accelerator line (13,328 / 13,249 / 13,164 LUT4, 65.8 / 68.0 / 67.4 MHz)
 - [x] 8 write-up rewrite: headline, README intro (Ullah et al. DAC 2018 x2), Limitations, resume bullets, S3 proxy label, pareto plot (best flow + control), verification rows (int_ax EXACT == int_ref; Project B regression runs)
 - [x] 9 housekeeping: revisions block already bounded by tags (no script change); one "Repository" note replaces the 3 push sections; make results
+- [x] follow-ups: Project 1 split relabelled held out from QAT + Limitations line (64ec37b); S3 DRUM4 proxy labelled vs EXACT -nodsp + best-flow 1.10x (5372685); resume bullet 3 TRUNC8 gap to exact (this commit)
 
 ## Project 1: mixed-precision PE (MIXPREC_PLAN.md)
 

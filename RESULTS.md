@@ -50,7 +50,7 @@ Generated from `git log` by `scripts/revisions.py` (`make results`); the tags ar
 - `52f4f12` ax phase 8: stretch goals S1 (layer sensitivity), S2 (LOA accumulation), S3 (CIFAR-10) — numbers: none changed; some added
 - `3aa31df` ax phase 9: final — numbers: none changed; some added
 
-**After `project-3-final`** (`3aa31df`): 11 commits
+**After `project-3-final`** (`3aa31df`): 12 commits
 
 - `b773148` ax review 1: magnitude bias, signed MRE, TRUNC compensation limitation — numbers: none changed; some added
 - `321eb5a` ax review 2a: exact area controls EXACT_SM and TRUNC0 in pe_mul — numbers: changed, Project 3: 1 results/ value (ax_unit.json)
@@ -63,6 +63,7 @@ Generated from `git log` by `scripts/revisions.py` (`make results`); the tags ar
 - `ebc94ff` ax review 8: write-up leads with what the data supports; citations; verification rows — numbers: changed, Project 3: 107 shown numbers (ax_headline, ax_resume)
 - `fa83adf` ax review 9: housekeeping (one repository note, revision sections by tag) — numbers: changed, Project 3: 8 shown numbers (ax_headline, ax_verification)
 - `64ec37b` mp follow-up: extra-epoch split relabelled held out from QAT (seen in base training) — numbers: changed, Project 3: 8 shown numbers (ax_headline, ax_verification)
+- `5372685` ax follow-up: S3 DRUM4 cost proxy labelled against EXACT -nodsp, best-flow ratio added — numbers: changed, Project 3: 8 shown numbers (ax_headline, ax_verification)
 <!-- END:revisions -->
 
 ## Project B: INT8 systolic-array CNN accelerator
@@ -668,7 +669,7 @@ every RTL run). No power numbers. Nothing ran on hardware.
 - **Accuracy after error-aware fine-tuning (integer model, 10,000 MNIST test images; EXACT fine-tuned the same way: 98.63%):** TRUNC4 98.69%, TRUNC6 98.64%, MITCHELL 98.65%, DRUM4 98.60%, DRUM5 98.61% are within noise of exact (paired McNemar p >= 0.11; one standard error is about 0.12 points, and differences under about 0.3 points are noise). TRUNC8 98.22% (-0.41 points, p = 9.8e-06); DRUM3 98.43% (-0.20 points, p = 0.021, not significant after a Bonferroni correction for the 7 comparisons) stay below it. EXACT itself ranges 98.50%-98.63% over seeds 0-2.
 - **Error-aware fine-tuning helps only where the multiplier is poor:** against the control (EXACT's fine-tuned parameters under the same table, no training), TRUNC8 gains +0.99 points (p = 3.7e-12), +0.91 on average over seeds 0-2 (+0.86 to +0.99). TRUNC4 +0.05, TRUNC6 -0.02, MITCHELL +0.04, DRUM3 +0.05, DRUM4 -0.05, DRUM5 -0.01 (none significant; DRUM3 +0.16 on average over seeds). Their before -> after gains are fine-tuning itself: EXACT gains +0.18 points too.
 - **DRUM_RC per layer (64 settings of k for conv1/conv2/fc):** test accuracy 3/3/3 98.28% (-0.31 points against 8/8/8's 98.59%), 4/3/8 98.52% (-0.07, noise). A hypothetical design with a fixed-k array per layer (the LUT cost proxy; not built) would cost 66.3% and 69.5% of all-exact. The run-time DRUM_RC PE that was built is 481 LUT4 at every k: 1.29x EXACT's -nodsp PE and 1.86x the Booth-mapped exact PE.
-- **Bit-exact:** all 9 multipliers and 2 exact controls exhaustively against their product tables (65,536 pairs each, DRUM_RC at all 4 settings); 2,000/2,000 random GEMMs; 900/900 full-network inferences (100 per multiplier) and 500/500 for 5 DRUM_RC configurations with the host writing AXK before each layer, layer by layer against `ml/ax/int_ax.py`; int_ax with the EXACT table reproduces int_ref's logits on all 10,000 test images; Project B's regression at AXM = EXACT passed 22/22 runs; cycle counts equal Project B's.
+- **Bit-exact:** all 9 multipliers and 2 exact controls exhaustively against their product tables (65,536 pairs each, DRUM_RC at all 4 settings); 2,000/2,000 random GEMMs; 900/900 full-network inferences (100 per multiplier) and 500/500 for 5 DRUM_RC configurations with the host writing AXK before each layer, layer by layer against `ml/ax/int_ax.py`; int_ax with the EXACT table reproduces int_ref's logits on all 10,000 test images; Project B's regression at AXM = EXACT passed 23/23 runs; cycle counts equal Project B's.
 <!-- END:ax_headline -->
 
 ### Accuracy before and after error-aware fine-tuning
@@ -812,7 +813,7 @@ Flows: hybrid = the PPU's multipliers on DSPs and the PE multipliers in LUTs wit
 | Cross-simulator | Icarus vs Verilator, C and PERF | 90/90 identical |
 | Network | 100 test images per multiplier, fine-tuned parameters, A / C / pooled per layer vs int_ax | 900/900 inferences bit-exact |
 | DRUM_RC per layer | the 5 RTL points (3/3/3, 3/3/4, 3/3/5, 5/3/8, 4/3/8), AXK written per layer, 100 images each | 500/500 bit-exact |
-| Project B regression | every `make regress` run at AXM = EXACT since Project 3 began (before its commits): unit, lint, 50 GEMMs at N_ARR = 4, 8, 16, 20 network images, against Project B's committed results (`results/regress_log.jsonl`) | 22/22 runs PASS, results and cycle counts identical |
+| Project B regression | every `make regress` run at AXM = EXACT since Project 3 began (before its commits): unit, lint, 50 GEMMs at N_ARR = 4, 8, 16, 20 network images, against Project B's committed results (`results/regress_log.jsonl`) | 23/23 runs PASS, results and cycle counts identical |
 <!-- END:ax_verification -->
 
 ### Stretch goals
@@ -832,7 +833,7 @@ Measured numbers only, generated from `results/ax_*.json`:
 <!-- BEGIN:ax_resume -->
 1. Added 8 approximate multipliers (truncated, Mitchell logarithmic, DRUM with k = 3/4/5, and a run-time configurable DRUM) to an INT8 systolic-array accelerator in Verilog behind one parameter; verified bit-exact against a table-driven golden model on all 65,536 operand pairs, 2,000 random GEMMs and 1,400 full MNIST inferences, with Project B's cycle counts unchanged.
 2. Measured the hardware cost on ECP5 against exact controls: against Yosys's Booth-mapped exact PE only TRUNC8 (-18.1% LUT4) and DRUM3 (-4.2% LUT4) are smaller and every approximate PE is slower (the sign-magnitude wrapper alone, around an exact multiply, takes the -nodsp PE from 118.1 to 67.5 MHz); in the realistic hybrid flow none of the approximate accelerators built is smaller than exact (TRUNC8 1.04x, DRUM4 1.28x, DRUM_RC 2.05x LUT4).
-3. Error-aware fine-tuning through each multiplier's error table, tested against an exact-fine-tuned control with McNemar tests and 3 seeds: it lifts TRUNC8 from 97.24% to 98.22% (+0.91 points beyond the control on average over 3 seeds; McNemar p = 3.7e-12 at seed 0); for the other 6 multipliers the gain is mostly fine-tuning itself (at seed 0 all within 0.05 points of the control, none significant; DRUM3 +0.16 on average over 3 seeds).
+3. Error-aware fine-tuning through each multiplier's error table, tested against an exact-fine-tuned control with McNemar tests and 3 seeds: it lifts TRUNC8 from 97.24% to 98.22%, which stays 0.41 points below exact fine-tuned (McNemar p = 9.8e-06); its gain beyond the control is +0.91 points on average over 3 seeds (McNemar p = 3.7e-12 at seed 0); for the other 6 multipliers the gain is mostly fine-tuning itself (at seed 0 all within 0.05 points of the control, none significant; DRUM3 +0.16 on average over 3 seeds).
 <!-- END:ax_resume -->
 
 ## Repository

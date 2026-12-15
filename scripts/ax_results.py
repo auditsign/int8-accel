@@ -294,8 +294,11 @@ def b_ax_resume(d):
                          if accel.get(n + "_hybrid", {}).get("placed")) + " LUT4).",
         f"3. Error-aware fine-tuning through each multiplier's error table, tested against an exact-fine-tuned control "
         f"with McNemar tests and 3 seeds: it lifts TRUNC8 from {acc(a['TRUNC8']['before_test_acc'])} to "
-        f"{acc(a['TRUNC8']['after_test_acc'])} ({_signed(ss['TRUNC8']['after_minus_control_mean'], 2)} points beyond the "
-        f"control on average over 3 seeds; McNemar p = {_p(t8['vs_control']['mcnemar_p'])} at seed 0); for the other {len(flat)} multipliers the gain is "
+        f"{acc(a['TRUNC8']['after_test_acc'])}, which stays "
+        f"{rnd(a['EXACT']['after_test_acc'] - a['TRUNC8']['after_test_acc'], 2)} points below exact fine-tuned (McNemar "
+        f"p = {_p(t8['vs_exact_finetuned']['mcnemar_p'])}); its gain beyond the control is "
+        f"{_signed(ss['TRUNC8']['after_minus_control_mean'], 2)} points on average over 3 seeds (McNemar "
+        f"p = {_p(t8['vs_control']['mcnemar_p'])} at seed 0); for the other {len(flat)} multipliers the gain is "
         f"mostly fine-tuning itself (at seed 0 all within {rnd(max(abs(m[n]['after_minus_control']) for n in flat), 2)} "
         f"points of the control, none significant; DRUM3 {_signed(ss['DRUM3']['after_minus_control_mean'], 2)} on "
         f"average over 3 seeds).",
