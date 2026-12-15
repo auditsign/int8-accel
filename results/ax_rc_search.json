@@ -28,7 +28,8 @@
   "3": "DRUM3"
  },
  "cost_proxy": "sum over layers of MACs x -nodsp PE LUT4 at that layer's k (results/ax_synth.json)",
- "front_on": "validation accuracy (5,000 held-out training images); test accuracy only reported",
+ "front_on": "accuracy on training images 55,000-59,999 (held out from fine-tuning, seen in base training); test accuracy only reported",
+ "cost_proxy_meaning": "hypothetical: a fixed-k array per layer (each layer priced at the fixed multiplier its k selects); the run-time DRUM_RC PE pays for its 8 x 8 datapath at every k",
  "front": [
   "333",
   "334",
@@ -40,9 +41,11 @@
  "rtl_points": [
   "333",
   "334",
-  "335"
+  "335",
+  "538",
+  "438"
  ],
- "rtl_rule": "front configurations within 0.5 points of 888's validation accuracy, lowest cost first (888 excluded); then other configurations within 0.5 points, lowest cost first; then the most accurate remaining",
+ "rtl_rule": "front configurations within 0.5 points of 888's validation accuracy, lowest cost first (888 excluded); then other configurations within 0.5 points, lowest cost first; then the most accurate remaining; then the 2 most accurate front configurations not yet picked (spread along the front)",
  "entries": {
   "888": {
    "key": "888",

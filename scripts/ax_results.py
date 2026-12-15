@@ -92,7 +92,9 @@ def plots(d):
     pk = rc["rtl_points"]
     ax.scatter([ent[k]["cost_vs_exact"] for k in pk], [ent[k]["val_acc"] for k in pk], s=90, facecolors="none",
                edgecolors="#c2410c", lw=1.5, label="RTL check (100 images)", zorder=4)
-    ax.set_xlabel("cost proxy: sum over layers of MACs x PE LUT4 at that layer's k, relative to 8/8/8")
+    ax.set_xlabel("cost proxy, hypothetical (a fixed-k array per layer): sum over layers of MACs x PE LUT4 at\n"
+                  f"that layer's k, relative to 8/8/8. The run-time DRUM_RC PE itself is "
+                  f"{rnd(lut(d, 'DRUM_RC') / lut(d, 'EXACT'), 2)}x EXACT's -nodsp LUT4", fontsize=9)
     ax.set_ylabel("held-out accuracy (seen in base training), %")
     ax.set_title("DRUM_RC per-layer k (conv1/conv2/fc), 1 epoch error-aware fine-tuning each", fontsize=10)
     ax.grid(alpha=0.3)
@@ -201,10 +203,11 @@ def b_ax_headline(d):
         + (f"; {kcfg(match)}: test {acc(mt['test_acc'])} ({_signed(mt['test_acc'] - ex['test_acc'], 2)} points, within "
            f"noise: one standard error is about {rnd(_se(d), 2)} points on 10,000 images) at {pct(mt['cost_vs_exact'])}"
            if mt else "")
-        + " (fixed-multiplier PEs priced per layer; the run-time DRUM_RC PE itself is larger than EXACT).",
+        + " (the cost proxy is hypothetical: a fixed-k array per layer). " + rc_actual_cost(d),
         f"- **Bit-exact:** all 9 multipliers exhaustively against their product tables (65,536 pairs each, DRUM_RC at all "
         f"4 settings); {num(gok)}/{num(gt)} random GEMMs; {num(nok)}/{num(nt)} full-network inferences "
-        f"(100 per multiplier) and {num(rok)}/{num(rct)} for the 3 DRUM_RC picks with AXK set per layer, layer by layer "
+        f"(100 per multiplier) and {num(rok)}/{num(rct)} for {len(d['net']['rc_points'])} DRUM_RC configurations with AXK "
+        f"set per layer, layer by layer "
         f"against `ml/ax/int_ax.py`; cycle counts equal Project B's.",
     ]
     return "\n".join(lines)
@@ -386,7 +389,26 @@ def b_ax_rc(d):
             e = ent[k]
             rows.append([kcfg(k) + " (not on front)", acc(e["val_acc"]), acc(e["test_acc"]), num(e["cost_proxy"]),
                          pct(e["cost_vs_exact"]), "yes"])
-    return table(["k conv1/conv2/fc", f"accuracy {HO}", "test acc", "cost proxy", "vs 8/8/8", "RTL check"], rows)
+    out = [table(["k conv1/conv2/fc", f"accuracy {HO}", "test acc",
+                  "cost proxy (hypothetical: a fixed-k array per layer)", "vs 8/8/8 (hypothetical)", "RTL check"], rows)]
+    out.append("\n" + rc_actual_cost(d))
+    return "\n".join(out)
+
+
+def rc_actual_cost(d):
+    """This design's actual cost: the run-time DRUM_RC PE and accelerator against EXACT."""
+    s = d["synth"]
+    pe, acc_ = s["pe"], s["accelerator"]
+    rc, ex, b = pe["DRUM_RC"]["nodsp"], pe["EXACT"]["nodsp"], s["pe_best_flow"]["EXACT"]
+    an, ah = acc_["DRUM_RC_nodsp"], acc_["DRUM_RC_hybrid"]
+    en, eh = acc_["EXACT_nodsp"], acc_["EXACT_hybrid"]
+    return (f"The cost proxy is hypothetical: it prices each layer as a fixed-k array. This design's actual cost: the "
+            f"run-time DRUM_RC PE is {num(rc['lut4'])} LUT4, {rnd(rc['lut4'] / ex['lut4'], 2)}x EXACT's -nodsp PE "
+            f"({num(ex['lut4'])}) and {rnd(rc['lut4'] / b['lut4'], 2)}x the Booth-mapped exact PE ({num(b['lut4'])}), "
+            f"at every k. Accelerator N_ARR = 8: {rnd(an['lut4'] / en['lut4'], 2)}x EXACT's LUT4 and "
+            f"{rnd(an['fmax_mhz_median'] / en['fmax_mhz_median'], 2)}x its throughput (-nodsp); "
+            f"{rnd(ah['lut4'] / eh['lut4'], 2)}x and {rnd(ah['fmax_mhz_median'] / eh['fmax_mhz_median'], 2)}x in the "
+            f"hybrid flow (same cycles, so throughput follows Fmax).")
 
 
 def b_ax_verification(d):
@@ -413,7 +435,8 @@ def b_ax_verification(d):
          f"{sum(x['cases'] for x in xc)} identical"],
         ["Network", "100 test images per multiplier, fine-tuned parameters, A / C / pooled per layer vs int_ax",
          f"{num(nok)}/{num(nt)} inferences bit-exact"],
-        ["DRUM_RC per layer", "the 3 picks, AXK written per layer, 100 images each",
+        ["DRUM_RC per layer", f"the {len(rcp)} RTL points ({', '.join(kcfg(k) for k in rcp)}), AXK written per layer, "
+                              f"100 images each",
          f"{sum(e['inferences_bitexact'] for e in rcp.values())}/{sum(e['images'] for e in rcp.values())} bit-exact"],
     ]
     return table(["Level", "What", "Result"], rows)

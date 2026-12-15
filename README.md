@@ -508,8 +508,8 @@ and nothing ran on hardware.
 - **Accuracy before -> after error-aware fine-tuning (integer model, 10,000 MNIST test images):** EXACT 98.45% -> 98.63%, TRUNC4 98.43% -> 98.69%, TRUNC6 98.40% -> 98.64%, TRUNC8 97.24% -> 98.22%, MITCHELL 98.40% -> 98.65%, DRUM3 98.16% -> 98.43%, DRUM4 98.43% -> 98.60%, DRUM5 98.45% -> 98.61%. EXACT, fine-tuned the same way, is the control for the extra training.
 - **PE area and speed (one PE, ECP5, `synth_ecp5 -nodsp`, nextpnr LUT4, median Fmax of 5 seeds; change vs EXACT 374 LUT4 at 118.1 MHz):** TRUNC4 321 (-14.2%) at 72.2 MHz, TRUNC6 302 (-19.3%) at 70.1 MHz, TRUNC8 212 (-43.3%) at 84.3 MHz, MITCHELL 335 (-10.4%) at 62.8 MHz, DRUM3 248 (-33.7%) at 64.1 MHz, DRUM4 284 (-24.1%) at 62.6 MHz, DRUM5 323 (-13.6%) at 61.3 MHz. DRUM_RC (k = 8, 5, 4, 3 at run time) is larger than EXACT: 481 LUT4 (+28.6%) at 48.9 MHz. Every approximate PE has a lower Fmax estimate than EXACT. Against Yosys's Booth-mapped exact multiplier (Project B's soft-multiplier flow: EXACT 259 LUT4 at 130.4 MHz), only TRUNC8 (213) and DRUM3 (258) are smaller in the same flow.
 - **Accelerator N_ARR = 8 (ECP5, `-nodsp`, nextpnr post-route, median of 5 seeds):** EXACT 44,707 LUT4 at 60.6 MHz, DRUM4 37,397 LUT4 (0.84x) at 56.2 MHz, DRUM_RC 50,865 LUT4 (1.14x) at 44.8 MHz; EXACT with DSPs: 13,164 LUT4 + 85 DSP at 67.4 MHz.
-- **DRUM_RC per-layer search (64 configurations, k for conv1/conv2/fc, front on accuracy on training images 55,000-59,999, held out from fine-tuning (seen in base training)):** lowest-cost RTL pick 3/3/3: test 98.28% vs 8/8/8 98.59% (-0.31 points), at 66.3% of 8/8/8's LUT cost proxy; 4/3/8: test 98.52% (-0.07 points, within noise: one standard error is about 0.12 points on 10,000 images) at 69.5% (fixed-multiplier PEs priced per layer; the run-time DRUM_RC PE itself is larger than EXACT).
-- **Bit-exact:** all 9 multipliers exhaustively against their product tables (65,536 pairs each, DRUM_RC at all 4 settings); 2,000/2,000 random GEMMs; 900/900 full-network inferences (100 per multiplier) and 300/300 for the 3 DRUM_RC picks with AXK set per layer, layer by layer against `ml/ax/int_ax.py`; cycle counts equal Project B's.
+- **DRUM_RC per-layer search (64 configurations, k for conv1/conv2/fc, front on accuracy on training images 55,000-59,999, held out from fine-tuning (seen in base training)):** lowest-cost RTL pick 3/3/3: test 98.28% vs 8/8/8 98.59% (-0.31 points), at 66.3% of 8/8/8's LUT cost proxy; 4/3/8: test 98.52% (-0.07 points, within noise: one standard error is about 0.12 points on 10,000 images) at 69.5% (the cost proxy is hypothetical: a fixed-k array per layer). The cost proxy is hypothetical: it prices each layer as a fixed-k array. This design's actual cost: the run-time DRUM_RC PE is 481 LUT4, 1.29x EXACT's -nodsp PE (374) and 1.86x the Booth-mapped exact PE (259), at every k. Accelerator N_ARR = 8: 1.14x EXACT's LUT4 and 0.74x its throughput (-nodsp); 2.05x and 0.67x in the hybrid flow (same cycles, so throughput follows Fmax).
+- **Bit-exact:** all 9 multipliers exhaustively against their product tables (65,536 pairs each, DRUM_RC at all 4 settings); 2,000/2,000 random GEMMs; 900/900 full-network inferences (100 per multiplier) and 500/500 for 5 DRUM_RC configurations with AXK set per layer, layer by layer against `ml/ax/int_ax.py`; cycle counts equal Project B's.
 <!-- END:ax_headline -->
 
 ![accuracy against PE LUTs](docs/ax/pareto.png)
@@ -637,25 +637,28 @@ Known limitation (TRUNC compensation): `C_t` is the expected value of the droppe
 ### Run-time configuration: DRUM_RC per layer
 
 Each of the 64 per-layer settings (k for conv1, conv2 and fc) is fine-tuned for 1 epoch with its own
-tables (cached). It gets a golden accuracy on the held-out images (seen in base training) and the
-test set, and a cost
-proxy: the sum over layers of the layer's MACs times the `-nodsp` LUT4 count of a PE with that
-layer's multiplier (EXACT for k = 8, DRUMk otherwise). The proxy prices each layer as if it ran on
-the fixed multiplier it selects. The DRUM_RC PE itself costs the same at every k. The front is
-computed on held-out accuracy. Three configurations are run on the RTL, with the host writing
-`AXK` before each layer's GEMMs. The picks are the lowest-cost front configurations within 0.5
-points of 8/8/8's held-out accuracy. If the front has fewer than three such points, the
-lowest-cost other configurations within 0.5 points fill the remaining places.
+tables (cached). It gets a golden accuracy on the held-out images (seen in base training) and on the
+test set. The cost proxy is the sum over layers of the layer's MACs times the `-nodsp` LUT4 count of
+a PE with that layer's multiplier (EXACT for k = 8, DRUMk otherwise). It is hypothetical: it prices
+each layer as a fixed-k array. The design built here, one run-time DRUM_RC PE, pays for its whole
+datapath at every k, and its actual cost is given below the table. The front is computed on held-out
+accuracy. Five configurations are run on the RTL, with the host writing `AXK` before each layer's
+GEMMs. The first three are the lowest-cost front configurations within 0.5 points of 8/8/8's
+held-out accuracy. If the front has fewer than three such points, the lowest-cost other
+configurations within 0.5 points fill the remaining places. The last two are the most accurate
+front configurations not yet picked, so the checked points spread along the front.
 
 <!-- BEGIN:ax_rc -->
-| k conv1/conv2/fc | accuracy held out from fine-tuning (seen in base training) | test acc | cost proxy | vs 8/8/8 | RTL check |
+| k conv1/conv2/fc | accuracy held out from fine-tuning (seen in base training) | test acc | cost proxy (hypothetical: a fixed-k array per layer) | vs 8/8/8 (hypothetical) | RTL check |
 | --- | --- | --- | --- | --- | --- |
 | 3/3/3 | 98.84% | 98.28% | 47,631,872 | 66.3% | yes |
 | 3/3/4 | 98.94% | 98.52% | 47,775,872 | 66.5% | yes |
 | 3/3/5 | 99.04% | 98.54% | 47,931,872 | 66.7% | yes |
 | 4/3/5 | 99.12% | 98.50% | 49,684,064 | 69.2% |  |
-| 4/3/8 | 99.16% | 98.52% | 49,888,064 | 69.5% |  |
-| 5/3/8 | 99.22% | 98.52% | 51,786,272 | 72.1% |  |
+| 4/3/8 | 99.16% | 98.52% | 49,888,064 | 69.5% | yes |
+| 5/3/8 | 99.22% | 98.52% | 51,786,272 | 72.1% | yes |
+
+The cost proxy is hypothetical: it prices each layer as a fixed-k array. This design's actual cost: the run-time DRUM_RC PE is 481 LUT4, 1.29x EXACT's -nodsp PE (374) and 1.86x the Booth-mapped exact PE (259), at every k. Accelerator N_ARR = 8: 1.14x EXACT's LUT4 and 0.74x its throughput (-nodsp); 2.05x and 0.67x in the hybrid flow (same cycles, so throughput follows Fmax).
 <!-- END:ax_rc -->
 
 ![DRUM_RC per-layer search](docs/ax/rc_search.png)
@@ -721,7 +724,7 @@ Flows: hybrid = the PPU's multipliers on DSPs and the PE multipliers in LUTs wit
 | Directed | MODE read-back (AXK bits), AXK latched at START, ignored by fixed multipliers | 13/13 pass |
 | Cross-simulator | Icarus vs Verilator, C and PERF | 90/90 identical |
 | Network | 100 test images per multiplier, fine-tuned parameters, A / C / pooled per layer vs int_ax | 900/900 inferences bit-exact |
-| DRUM_RC per layer | the 3 picks, AXK written per layer, 100 images each | 300/300 bit-exact |
+| DRUM_RC per layer | the 5 RTL points (3/3/3, 3/3/4, 3/3/5, 5/3/8, 4/3/8), AXK written per layer, 100 images each | 500/500 bit-exact |
 <!-- END:ax_verification -->
 
 ### Stretch goals (Project 3)

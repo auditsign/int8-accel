@@ -8,7 +8,7 @@ equal Project B's committed results/net_N8.json (the multiplier does not change 
 DRUM_RC runs with AXK = 10 (k = 4) in every layer and DRUM4's fine-tuned parameters (its per-layer
 configurations are AX5's). Writes results/ax_net.json under "multipliers" (other keys are kept).
 
---rc (AX5): the 3 DRUM_RC configurations picked by ml/ax/rc_search.py, each with its own fine-tuned
+--rc (AX5): the 5 DRUM_RC configurations picked by ml/ax/rc_search.py, each with its own fine-tuned
 parameters and the host setting AXK per layer; stored under "rc_points".
 """
 import argparse
