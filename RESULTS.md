@@ -50,7 +50,7 @@ Generated from `git log` by `scripts/revisions.py` (`make results`); the tags ar
 - `52f4f12` ax phase 8: stretch goals S1 (layer sensitivity), S2 (LOA accumulation), S3 (CIFAR-10) — numbers: none changed; some added
 - `3aa31df` ax phase 9: final — numbers: none changed; some added
 
-**After `project-3-final`** (`3aa31df`): 9 commits
+**After `project-3-final`** (`3aa31df`): 10 commits
 
 - `b773148` ax review 1: magnitude bias, signed MRE, TRUNC compensation limitation — numbers: none changed; some added
 - `321eb5a` ax review 2a: exact area controls EXACT_SM and TRUNC0 in pe_mul — numbers: changed, Project 3: 1 results/ value (ax_unit.json)
@@ -61,6 +61,7 @@ Generated from `git log` by `scripts/revisions.py` (`make results`); the tags ar
 - `f92f33a` ax review 6: DRUM_RC cost proxy labelled hypothetical, actual cost, 5 RTL points — numbers: changed, Project 3: 1 results/ value and 10 shown numbers (ax_headline, ax_verification, ax_rc_search.json)
 - `1a99d81` ax review 7: synthesis-noise notes (S2 attribution, cross-project EXACT accelerator) — numbers: none changed; some added
 - `ebc94ff` ax review 8: write-up leads with what the data supports; citations; verification rows — numbers: changed, Project 3: 107 shown numbers (ax_headline, ax_resume)
+- `fa83adf` ax review 9: housekeeping (one repository note, revision sections by tag) — numbers: changed, Project 3: 8 shown numbers (ax_headline, ax_verification)
 <!-- END:revisions -->
 
 ## Project B: INT8 systolic-array CNN accelerator
@@ -424,7 +425,8 @@ seeds). No power numbers. Nothing ran on hardware.
 ### All 27 configurations (b_conv1/b_conv2/b_fc), sorted by cycles at N_ARR = 8
 
 QAT: 3 epochs from the FP32 checkpoint (Adam, lr 1e-4, seed 0); configurations with a 2-bit layer
-get 3 more epochs once if validation accuracy (training images 55,000 to 59,999) is below 95%.
+get 3 more epochs once if accuracy on training images 55,000 to 59,999, held out from QAT (seen in
+base training), is below 95%.
 Cycles per inference come from the cycle model, which is exact against the RTL (below). Weight bytes
 are the B-buffer bytes the driver writes, word padding included.
 
@@ -599,7 +601,7 @@ Where the serial PE has the lower PE LUT4 x cycles: at 8/8/8 against BRICK; at 4
 | 4/4/4 | 5,559 | 19,058 | 3.43x | 4,441,641 | 1,772,394 |
 | 2/2/2 | 4,613 | 11,320 | 2.45x | 3,685,787 | 1,052,760 |
 
-**S3, CIFAR-10 (cfg b1/b2/b3 -> conv1 b1, conv2 = conv3 b2, fc b3).** 8/8/8 69.27%, 4/4/4 66.10%, 2/2/2 47.30% (integer model, 10,000 test images; Project B's INT8 PTQ of the same network: 67.72%). QAT ran 3 epochs per configuration; the MNIST extra-epoch rule, applied unchanged (integer validation accuracy below 95% with a 2-bit layer), gave 19 configurations 6 epochs, every configuration with a 2-bit layer. 2 configurations stay below 50% (2/2/8, 2/2/2). 8/8/8 at N_ARR = 8 takes 32,022 cycles per inference, the same as Project B's INT8 CIFAR-10 run. RTL (N_ARR = 8, BRICK, first 20 test images): 4/4/4: 20/20 logits match, 21,084 cycles (model 21,084); 2/2/2: 20/20 logits match, 15,502 cycles (model 15,502). The host issues conv1 and conv2 as two sub-GEMMs each at every width: at 8 bits they do not fit the default buffers, and host/tiling.py sizes the split on the unpacked K, so the 4- and 2-bit layers are split too although their packed operands would fit (the overhead is in both the RTL and the model cycles). Front at N_ARR = 8:
+**S3, CIFAR-10 (cfg b1/b2/b3 -> conv1 b1, conv2 = conv3 b2, fc b3).** 8/8/8 69.27%, 4/4/4 66.10%, 2/2/2 47.30% (integer model, 10,000 test images; Project B's INT8 PTQ of the same network: 67.72%). QAT ran 3 epochs per configuration; the MNIST extra-epoch rule, applied unchanged (integer accuracy below 95% with a 2-bit layer, on training images 45,000-49,999, held out from QAT (seen in base training): Project B's CIFAR-10 model trained on all 50,000), gave 19 configurations 6 epochs, every configuration with a 2-bit layer. 2 configurations stay below 50% (2/2/8, 2/2/2). 8/8/8 at N_ARR = 8 takes 32,022 cycles per inference, the same as Project B's INT8 CIFAR-10 run. RTL (N_ARR = 8, BRICK, first 20 test images): 4/4/4: 20/20 logits match, 21,084 cycles (model 21,084); 2/2/2: 20/20 logits match, 15,502 cycles (model 15,502). The host issues conv1 and conv2 as two sub-GEMMs each at every width: at 8 bits they do not fit the default buffers, and host/tiling.py sizes the split on the unpacked K, so the 4- and 2-bit layers are split too although their packed operands would fit (the overhead is in both the RTL and the model cycles). Front at N_ARR = 8:
 
 | b1/b2/b3 | Accuracy | QAT epochs | Cycles N8 (model) |
 | --- | --- | --- | --- |
@@ -665,7 +667,7 @@ every RTL run). No power numbers. Nothing ran on hardware.
 - **Accuracy after error-aware fine-tuning (integer model, 10,000 MNIST test images; EXACT fine-tuned the same way: 98.63%):** TRUNC4 98.69%, TRUNC6 98.64%, MITCHELL 98.65%, DRUM4 98.60%, DRUM5 98.61% are within noise of exact (paired McNemar p >= 0.11; one standard error is about 0.12 points, and differences under about 0.3 points are noise). TRUNC8 98.22% (-0.41 points, p = 9.8e-06); DRUM3 98.43% (-0.20 points, p = 0.021, not significant after a Bonferroni correction for the 7 comparisons) stay below it. EXACT itself ranges 98.50%-98.63% over seeds 0-2.
 - **Error-aware fine-tuning helps only where the multiplier is poor:** against the control (EXACT's fine-tuned parameters under the same table, no training), TRUNC8 gains +0.99 points (p = 3.7e-12), +0.91 on average over seeds 0-2 (+0.86 to +0.99). TRUNC4 +0.05, TRUNC6 -0.02, MITCHELL +0.04, DRUM3 +0.05, DRUM4 -0.05, DRUM5 -0.01 (none significant; DRUM3 +0.16 on average over seeds). Their before -> after gains are fine-tuning itself: EXACT gains +0.18 points too.
 - **DRUM_RC per layer (64 settings of k for conv1/conv2/fc):** test accuracy 3/3/3 98.28% (-0.31 points against 8/8/8's 98.59%), 4/3/8 98.52% (-0.07, noise). A hypothetical design with a fixed-k array per layer (the LUT cost proxy; not built) would cost 66.3% and 69.5% of all-exact. The run-time DRUM_RC PE that was built is 481 LUT4 at every k: 1.29x EXACT's -nodsp PE and 1.86x the Booth-mapped exact PE.
-- **Bit-exact:** all 9 multipliers and 2 exact controls exhaustively against their product tables (65,536 pairs each, DRUM_RC at all 4 settings); 2,000/2,000 random GEMMs; 900/900 full-network inferences (100 per multiplier) and 500/500 for 5 DRUM_RC configurations with the host writing AXK before each layer, layer by layer against `ml/ax/int_ax.py`; int_ax with the EXACT table reproduces int_ref's logits on all 10,000 test images; Project B's regression at AXM = EXACT passed 20/20 runs; cycle counts equal Project B's.
+- **Bit-exact:** all 9 multipliers and 2 exact controls exhaustively against their product tables (65,536 pairs each, DRUM_RC at all 4 settings); 2,000/2,000 random GEMMs; 900/900 full-network inferences (100 per multiplier) and 500/500 for 5 DRUM_RC configurations with the host writing AXK before each layer, layer by layer against `ml/ax/int_ax.py`; int_ax with the EXACT table reproduces int_ref's logits on all 10,000 test images; Project B's regression at AXM = EXACT passed 21/21 runs; cycle counts equal Project B's.
 <!-- END:ax_headline -->
 
 ### Accuracy before and after error-aware fine-tuning
@@ -809,7 +811,7 @@ Flows: hybrid = the PPU's multipliers on DSPs and the PE multipliers in LUTs wit
 | Cross-simulator | Icarus vs Verilator, C and PERF | 90/90 identical |
 | Network | 100 test images per multiplier, fine-tuned parameters, A / C / pooled per layer vs int_ax | 900/900 inferences bit-exact |
 | DRUM_RC per layer | the 5 RTL points (3/3/3, 3/3/4, 3/3/5, 5/3/8, 4/3/8), AXK written per layer, 100 images each | 500/500 bit-exact |
-| Project B regression | every `make regress` run at AXM = EXACT since Project 3 began (before its commits): unit, lint, 50 GEMMs at N_ARR = 4, 8, 16, 20 network images, against Project B's committed results (`results/regress_log.jsonl`) | 20/20 runs PASS, results and cycle counts identical |
+| Project B regression | every `make regress` run at AXM = EXACT since Project 3 began (before its commits): unit, lint, 50 GEMMs at N_ARR = 4, 8, 16, 20 network images, against Project B's committed results (`results/regress_log.jsonl`) | 21/21 runs PASS, results and cycle counts identical |
 <!-- END:ax_verification -->
 
 ### Stretch goals

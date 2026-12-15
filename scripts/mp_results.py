@@ -474,7 +474,8 @@ def b_mp_stretch_detail(d):
         out.append(f"**S3, CIFAR-10 ({s3['mapping']}).** 8/8/8 {acc(u['888']['test_acc'])}, 4/4/4 "
                    f"{acc(u['444']['test_acc'])}, 2/2/2 {acc(u['222']['test_acc'])} (integer model, 10,000 test images"
                    f"{pb_txt}). QAT ran {e0} epochs per configuration; the MNIST extra-epoch rule, applied unchanged "
-                   f"(integer validation accuracy below 95% with a 2-bit layer), gave {len(ext)} configurations "
+                   f"(integer accuracy below 95% with a 2-bit layer, on training images 45,000-49,999, held out from QAT "
+                   f"(seen in base training): Project B's CIFAR-10 model trained on all 50,000), gave {len(ext)} configurations "
                    f"{max(v['epochs'] for v in c.values())} epochs"
                    + (", every configuration with a 2-bit layer. " if set(ext) == {k for k in c if "2" in k} else ". ")
                    + (f"{len(low)} configurations stay below 50% ({', '.join(cfgs(k) for k in low)}). " if low else "")
