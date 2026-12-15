@@ -1,6 +1,6 @@
 """Project 3 plots and generated document blocks (APPROX_PLAN.md AX7; `make ax-results`).
 
-Plots: docs/ax/pareto.png (MNIST test accuracy against PE LUT4, -nodsp, one point per multiplier
+Plots: docs/ax/pareto.png (best-flow PE LUT4, MNIST test accuracy against PE LUT4, -nodsp, one point per multiplier
 before and after error-aware fine-tuning, joined by an arrow) and docs/ax/rc_search.png (held-out
 accuracy against the LUT cost proxy for the 64 DRUM_RC per-layer configurations, front highlighted,
 RTL picks marked).
@@ -59,8 +59,16 @@ def plots(d):
     fig, ax = plt.subplots(figsize=(7.5, 4.8), dpi=110)
     cols = {"EXACT": "#333333", "TRUNC4": "#8fb3de", "TRUNC6": "#4f86c6", "TRUNC8": "#1f4f96",
             "MITCHELL": "#c25b56", "DRUM3": "#9ccf8f", "DRUM4": "#5aa64a", "DRUM5": "#2f6f24"}
+    best = d["synth"]["pe_best_flow"]
+    ctrl = d["ablation"]["multipliers"]
+    sm = best["EXACT_SM"]["lut4"]
+    ax.axvline(sm, color="#999", ls=":", lw=1)
+    ax.annotate(f"EXACT_SM {sm}: the wrapper\naround an exact multiply", (sm, 97.3), textcoords="offset points",
+                xytext=(4, 0), fontsize=7, color="#666")
     for n in FIXED:
-        x = lut(d, n)
+        x = best[n]["lut4"]
+        if n in ctrl:
+            ax.scatter([x], [ctrl[n]["control_test_acc"]], s=34, marker="x", color=cols[n], zorder=4)
         b, a = accd[n]["before_test_acc"], accd[n]["after_test_acc"]
         ax.scatter([x], [b], s=30, facecolors="none", edgecolors=cols[n], zorder=3)
         ax.scatter([x], [a], s=34, color=cols[n], zorder=4, label=n)
@@ -68,9 +76,10 @@ def plots(d):
             ax.annotate("", (x, a), (x, b), arrowprops=dict(arrowstyle="->", color=cols[n], lw=1.1), zorder=2)
         off = {"DRUM5": (5, -11), "EXACT": (5, 3)}.get(n, (5, 3))     # DRUM5 sits next to TRUNC4
         ax.annotate(n, (x, a), textcoords="offset points", xytext=off, fontsize=7.5, color=cols[n])
-    ax.set_xlabel("PE LUT4, ECP5 synth_ecp5 -nodsp (nextpnr TRELLIS_COMB)")
+    ax.set_xlabel("PE LUT4 on ECP5, lower of the -nodsp and Booth flows (EXACT: Booth-mapped)", fontsize=9)
     ax.set_ylabel("MNIST test accuracy, integer model (%)")
-    ax.set_title("Multipliers: before (open) and after (filled) error-aware fine-tuning", fontsize=10)
+    ax.set_title("Before (open) and after (filled) error-aware fine-tuning; x = control (EXACT fine-tuned, "
+                 "this table)", fontsize=9.5)
     ax.grid(alpha=0.3)
     fig.tight_layout()
     fig.savefig(os.path.join(ROOT, "docs", "ax", "pareto.png"))
@@ -143,76 +152,154 @@ def _net_tot(d):
     return sum(e["images"] for e in m.values()), sum(e["inferences_bitexact"] for e in m.values())
 
 
-def _pe_phrase(d, n, flow="nodsp"):
-    """'DRUM4 284 (-24.1%) at 62.6 MHz' against EXACT in the same flow."""
-    e, b = d["synth"]["pe"][n][flow], d["synth"]["pe"]["EXACT"][flow]
-    ch = e["lut4"] / b["lut4"] - 1
-    sign = "-" if ch < 0 else "+"
-    return f"{n} {num(e['lut4'])} ({sign}{pct(abs(ch))}) at {rnd(e['fmax_mhz_median'], 1)} MHz"
+def _regress_runs(d):
+    """make regress runs since Project 3 began (results/regress_log.jsonl): those dated on or after the
+    commit time of the parent of 'ax phase 0' (the AX0 pre-commit run is the first)."""
+    import subprocess
+    from datetime import datetime
+    git = lambda *a: subprocess.run(["git", *a], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    ax0 = git("log", "--format=%H", "--grep=^ax phase 0:")
+    start = datetime.fromisoformat(git("log", "-1", "--format=%cI", f"{ax0}^"))
+    runs = [json.loads(ln) for ln in open(os.path.join(ROOT, "results", "regress_log.jsonl")) if ln.strip()]
+    runs = [r for r in runs if datetime.fromisoformat(r["date"]) >= start]
+    ok = [r for r in runs if r["status"] == "PASS" and r.get("identical_to_committed")]
+    return len(ok), len(runs)
 
 
-def _booth_smaller(d):
-    pe = d["synth"]["pe"]
-    base = pe["EXACT"]["booth"]["lut4"]
-    return [n for n in NAMES[1:] if pe[n]["booth"]["lut4"] < base]
+def _smaller_than_best_exact(d):
+    best = d["synth"]["pe_best_flow"]
+    return [n for n in NAMES[1:] if best[n]["lut4"] < best["EXACT"]["lut4"]]
 
 
 def b_ax_headline(d):
-    a, s = d["accuracy"]["multipliers"], d["synth"]
-    pe = s["pe"]
+    a, s, ab = d["accuracy"]["multipliers"], d["synth"], d["ablation"]
+    pe, best, accel = s["pe"], s["pe_best_flow"], s["accelerator"]
     rc = d["rc_search"]
-    best = _best_rc(d)
-    be = rc["entries"][best]
-    ex = rc["entries"]["888"]
+    ent = rc["entries"]
+    ex8 = ent["888"]
     gt, gok, _ = _gemm_tot(d)
     nt, nok = _net_tot(d)
     rcp = d["net"]["rc_points"]
-    rct = sum(e["images"] for e in rcp.values())
-    rok = sum(e["inferences_bitexact"] for e in rcp.values())
-    acc_rows = ", ".join(f"{n} {acc(a[n]['before_test_acc'])} -> {acc(a[n]['after_test_acc'])}" for n in FIXED)
-    ex_n, ex_b = pe["EXACT"]["nodsp"], pe["EXACT"]["booth"]
-    rcn = pe["DRUM_RC"]["nodsp"]
-    smaller = _booth_smaller(d)
-    booth = " and ".join(f"{n} ({num(pe[n]['booth']['lut4'])})" for n in smaller) or "none"
+    rct, rok = sum(e["images"] for e in rcp.values()), sum(e["inferences_bitexact"] for e in rcp.values())
+    eb = best["EXACT"]
+    smaller = _smaller_than_best_exact(d)
+    larger = [n for n in NAMES[1:] if n not in smaller]
+    fm = [pe[n]["nodsp"]["fmax_mhz_median"] for n in NAMES[1:]] + [pe[n]["booth"]["fmax_mhz_median"] for n in NAMES[1:]]
+    sm = pe["EXACT_SM"]["nodsp"]
+    core = sorted(FIXED[1:], key=lambda n: pe[n]["nodsp"]["lut4"])
     lines = [
-        f"- **Accuracy before -> after error-aware fine-tuning (integer model, 10,000 MNIST test images):** {acc_rows}. "
-        f"EXACT, fine-tuned the same way, is the control for the extra training.",
-        f"- **PE area and speed (one PE, ECP5, `synth_ecp5 -nodsp`, nextpnr LUT4, median Fmax of 5 seeds; change vs "
-        f"EXACT {num(ex_n['lut4'])} LUT4 at {rnd(ex_n['fmax_mhz_median'], 1)} MHz):** "
-        + ", ".join(_pe_phrase(d, n) for n in FIXED[1:]) +
-        f". DRUM_RC (k = 8, 5, 4, 3 at run time) is larger than EXACT: {num(rcn['lut4'])} LUT4 "
-        f"({'+' if rcn['lut4'] >= ex_n['lut4'] else '-'}{pct(abs(rcn['lut4'] / ex_n['lut4'] - 1))}) at "
-        f"{rnd(rcn['fmax_mhz_median'], 1)} MHz. Every approximate PE has a lower Fmax estimate than EXACT. "
-        f"Against Yosys's Booth-mapped exact multiplier (Project B's soft-multiplier flow: EXACT "
-        f"{num(ex_b['lut4'])} LUT4 at {rnd(ex_b['fmax_mhz_median'], 1)} MHz), only {booth} are smaller in the same flow.",
+        f"- **PE area on ECP5 (one PE, nextpnr LUT4, the lower of the -nodsp and Booth flows):** against Yosys's "
+        f"Booth-mapped exact PE ({num(eb['lut4'])} LUT4), only "
+        + " and ".join(f"{n} ({num(best[n]['lut4'])}, {_chg(best[n]['lut4'], eb['lut4'])})" for n in smaller)
+        + " are smaller; " + ", ".join(f"{n} ({num(best[n]['lut4'])})" for n in larger) + " are larger. Every "
+        f"approximate PE is slower: {rnd(min(fm), 1)}-{rnd(max(fm), 1)} MHz (median of 5 seeds) against EXACT's "
+        f"{rnd(pe['EXACT']['nodsp']['fmax_mhz_median'], 1)} (-nodsp) and {rnd(pe['EXACT']['booth']['fmax_mhz_median'], 1)} "
+        f"MHz (Booth). Against the wrapper-matched exact control EXACT_SM ({num(sm['lut4'])} LUT4, -nodsp) the cores "
+        f"save " + ", ".join(f"{n} {pct(1 - pe[n]['nodsp']['lut4'] / sm['lut4'])}" for n in core) + ".",
+        f"- **The sign-magnitude wrapper sets the speed:** the same wrapper around an exact multiply (EXACT_SM) runs at "
+        f"{rnd(sm['fmax_mhz_median'], 1)} MHz against EXACT's {rnd(pe['EXACT']['nodsp']['fmax_mhz_median'], 1)}; its "
+        f"seed-1 critical path is {rnd(sm['critical_path_seed1']['delay_ns'], 2)} ns against "
+        f"{rnd(pe['EXACT']['nodsp']['critical_path_seed1']['delay_ns'], 2)} ns.",
     ]
-    accel = s.get("accelerator", {})
-    if accel:
-        e, d4, rcx, ed = accel["EXACT_nodsp"], accel["DRUM4_nodsp"], accel["DRUM_RC_nodsp"], accel["EXACT_dsp"]
-        lines.append(
-            f"- **Accelerator N_ARR = 8 (ECP5, `-nodsp`, nextpnr post-route, median of 5 seeds):** EXACT "
-            f"{num(e['lut4'])} LUT4 at {rnd(e['fmax_mhz_median'], 1)} MHz, DRUM4 {num(d4['lut4'])} LUT4 "
-            f"({rnd(d4['lut4_vs_exact_nodsp'], 2)}x) at {rnd(d4['fmax_mhz_median'], 1)} MHz, DRUM_RC {num(rcx['lut4'])} "
-            f"LUT4 ({rnd(rcx['lut4_vs_exact_nodsp'], 2)}x) at {rnd(rcx['fmax_mhz_median'], 1)} MHz; EXACT with DSPs: "
-            f"{num(ed['lut4'])} LUT4 + {ed['mult18x18d']} DSP at {rnd(ed['fmax_mhz_median'], 1)} MHz.")
-    match = _match_rc(d)
-    mt = rc["entries"][match] if match else None
-    lines += [
-        f"- **DRUM_RC per-layer search (64 configurations, k for conv1/conv2/fc, front on accuracy on training images "
-        f"55,000-59,999, {HO}):** lowest-cost RTL pick {kcfg(best)}: test {acc(be['test_acc'])} vs 8/8/8 "
-        f"{acc(ex['test_acc'])} ({_signed(be['test_acc'] - ex['test_acc'], 2)} points), at {pct(be['cost_vs_exact'])} "
-        f"of 8/8/8's LUT cost proxy"
-        + (f"; {kcfg(match)}: test {acc(mt['test_acc'])} ({_signed(mt['test_acc'] - ex['test_acc'], 2)} points, within "
-           f"noise: one standard error is about {rnd(_se(d), 2)} points on 10,000 images) at {pct(mt['cost_vs_exact'])}"
-           if mt else "")
-        + " (the cost proxy is hypothetical: a fixed-k array per layer). " + rc_actual_cost(d),
-        f"- **Bit-exact:** all 9 multipliers exhaustively against their product tables (65,536 pairs each, DRUM_RC at all "
-        f"4 settings); {num(gok)}/{num(gt)} random GEMMs; {num(nok)}/{num(nt)} full-network inferences "
-        f"(100 per multiplier) and {num(rok)}/{num(rct)} for {len(d['net']['rc_points'])} DRUM_RC configurations with AXK "
-        f"set per layer, layer by layer "
-        f"against `ml/ax/int_ax.py`; cycle counts equal Project B's.",
-    ]
+    eh = accel["EXACT_hybrid"]
+    cyc = _cycles(d)
+    hy = [n for n in NAMES[1:] if f"{n}_hybrid" in accel and accel[f"{n}_hybrid"].get("placed")]
+    lines.append(
+        f"- **Accelerator N_ARR = 8, realistic hybrid flow (PPU multipliers on DSPs, PE multipliers in LUTs with the "
+        f"Booth pass):** EXACT {num(eh['lut4'])} LUT4 at {rnd(eh['fmax_mhz_median'], 1)} MHz "
+        f"({num(round(eh['fmax_mhz_median'] * 1e6 / cyc))} inferences/s, accelerator cycles only). None of the "
+        f"{len(hy)} approximate builds is smaller: " + ", ".join(f"{n} {rnd(accel[n + '_hybrid']['lut4_vs_exact_same_flow'], 2)}x LUT4 and "
+                                     f"{rnd(accel[n + '_hybrid']['fmax_vs_exact_same_flow'], 2)}x throughput" for n in hy)
+        + f". With every multiplier in LUTs (-nodsp), DRUM4 is {rnd(accel['DRUM4_nodsp']['lut4_vs_exact_same_flow'], 2)}x "
+        f"EXACT's LUT4 at {rnd(accel['DRUM4_nodsp']['fmax_vs_exact_same_flow'], 2)}x its throughput.")
+    m = ab["multipliers"]
+    same = [n for n in m if m[n]["vs_exact_finetuned"]["mcnemar_p"] >= 0.05]
+    below = [n for n in m if n not in same]
+    lines.append(
+        f"- **Accuracy after error-aware fine-tuning (integer model, 10,000 MNIST test images; EXACT fine-tuned the same "
+        f"way: {acc(a['EXACT']['after_test_acc'])}):** "
+        + ", ".join(f"{n} {acc(a[n]['after_test_acc'])}" for n in same)
+        + f" are within noise of exact (paired McNemar p >= {rnd(min(m[n]['vs_exact_finetuned']['mcnemar_p'] for n in same), 2)}; "
+        f"one standard error is about {rnd(_se(d), 2)} points, and differences under about 0.3 points are noise). "
+        + "; ".join(f"{n} {acc(a[n]['after_test_acc'])} ({_signed(a[n]['after_test_acc'] - a['EXACT']['after_test_acc'], 2)} "
+                    f"points, p = {_p(m[n]['vs_exact_finetuned']['mcnemar_p'])}"
+                    + (f", not significant after a Bonferroni correction for the {len(m)} comparisons"
+                       if m[n]['vs_exact_finetuned']['mcnemar_p'] >= 0.05 / len(m) else "") + ")" for n in below)
+        + f" stay below it. EXACT itself ranges {acc(ab['seed_summary']['EXACT']['test_acc_min'])}-"
+        f"{acc(ab['seed_summary']['EXACT']['test_acc_max'])} over seeds 0-2.")
+    ss = ab["seed_summary"]
+    gain = [n for n in m if m[n]["vs_control"]["mcnemar_p"] < 0.05]
+    flat = [n for n in m if n not in gain]
+    lines.append(
+        f"- **Error-aware fine-tuning helps only where the multiplier is poor:** against the control (EXACT's fine-tuned "
+        f"parameters under the same table, no training), "
+        + "; ".join(f"{n} gains {_signed(m[n]['after_minus_control'], 2)} points (p = {_p(m[n]['vs_control']['mcnemar_p'])})"
+                    + (f", {_signed(ss[n]['after_minus_control_mean'], 2)} on average over seeds 0-2 "
+                       f"({_signed(ss[n]['after_minus_control_min'], 2)} to {_signed(ss[n]['after_minus_control_max'], 2)})"
+                       if n in ss else "") for n in gain)
+        + ". " + ", ".join(f"{n} {_signed(m[n]['after_minus_control'], 2)}" for n in flat)
+        + f" (none significant"
+        + (f"; DRUM3 {_signed(ss['DRUM3']['after_minus_control_mean'], 2)} on average over seeds" if "DRUM3" in ss and "DRUM3" in flat else "")
+        + f"). Their before -> after gains are fine-tuning itself: EXACT gains "
+        f"{_signed(a['EXACT']['after_test_acc'] - a['EXACT']['before_test_acc'], 2)} points too.")
+    b3 = _best_rc(d)
+    mt = _match_rc(d)
+    rcpe = pe["DRUM_RC"]["nodsp"]
+    lines.append(
+        f"- **DRUM_RC per layer (64 settings of k for conv1/conv2/fc):** test accuracy {kcfg(b3)} {acc(ent[b3]['test_acc'])} "
+        f"({_signed(ent[b3]['test_acc'] - ex8['test_acc'], 2)} points against 8/8/8's {acc(ex8['test_acc'])})"
+        + (f", {kcfg(mt)} {acc(ent[mt]['test_acc'])} ({_signed(ent[mt]['test_acc'] - ex8['test_acc'], 2)}, noise)" if mt else "")
+        + f". A hypothetical design with a fixed-k array per layer (the LUT cost proxy; not built) would cost "
+        f"{pct(ent[b3]['cost_vs_exact'])}" + (f" and {pct(ent[mt]['cost_vs_exact'])}" if mt else "")
+        + f" of all-exact. The run-time DRUM_RC PE that was built is {num(rcpe['lut4'])} LUT4 at every k: "
+        f"{rnd(rcpe['lut4'] / pe['EXACT']['nodsp']['lut4'], 2)}x EXACT's -nodsp PE and "
+        f"{rnd(best['DRUM_RC']['lut4'] / eb['lut4'], 2)}x the Booth-mapped exact PE.")
+    pr, pt = _regress_runs(d)
+    xc = d["accuracy"]["exact_crosscheck"]
+    lines.append(
+        f"- **Bit-exact:** all 9 multipliers and 2 exact controls exhaustively against their product tables (65,536 "
+        f"pairs each, DRUM_RC at all 4 settings); {num(gok)}/{num(gt)} random GEMMs; {num(nok)}/{num(nt)} full-network "
+        f"inferences (100 per multiplier) and {num(rok)}/{num(rct)} for {len(rcp)} DRUM_RC configurations with the host "
+        f"writing AXK before each layer, layer by layer against `ml/ax/int_ax.py`; int_ax with the EXACT table "
+        f"{'reproduces' if xc['int_ax_equals_int_ref_logits'] else 'does not reproduce'} int_ref's logits on all "
+        f"{num(xc['images'])} test images; Project B's regression at AXM = EXACT passed {pr}/{pt} runs; cycle counts "
+        f"equal Project B's.")
     return "\n".join(lines)
+
+
+def b_ax_resume(d):
+    a, ab = d["accuracy"]["multipliers"], d["ablation"]
+    s = d["synth"]
+    pe, best, accel = s["pe"], s["pe_best_flow"], s["accelerator"]
+    gt, gok, _ = _gemm_tot(d)
+    nt, nok = _net_tot(d)
+    rcp = d["net"]["rc_points"]
+    rok = sum(e["inferences_bitexact"] for e in rcp.values())
+    smaller = _smaller_than_best_exact(d)
+    m, ss = ab["multipliers"], ab["seed_summary"]
+    t8 = m["TRUNC8"]
+    flat = [n for n in m if m[n]["vs_control"]["mcnemar_p"] >= 0.05]
+    return "\n".join([
+        f"1. Added 8 approximate multipliers (truncated, Mitchell logarithmic, DRUM with k = 3/4/5, and a run-time "
+        f"configurable DRUM) to an INT8 systolic-array accelerator in Verilog behind one parameter; verified bit-exact "
+        f"against a table-driven golden model on all 65,536 operand pairs, {num(gok)} random GEMMs and "
+        f"{num(nok + rok)} full MNIST inferences, with Project B's cycle counts unchanged.",
+        f"2. Measured the hardware cost on ECP5 against exact controls: against Yosys's Booth-mapped exact PE only "
+        + " and ".join(f"{n} ({_chg(best[n]['lut4'], best['EXACT']['lut4'])} LUT4)" for n in smaller)
+        + f" are smaller and every approximate PE is slower (the sign-magnitude wrapper alone, around an exact multiply, "
+        f"takes the -nodsp PE from "
+        f"{rnd(pe['EXACT']['nodsp']['fmax_mhz_median'], 1)} to {rnd(pe['EXACT_SM']['nodsp']['fmax_mhz_median'], 1)} "
+        f"MHz); in the realistic hybrid flow none of the approximate accelerators built is smaller than exact "
+        f"(" + ", ".join(f"{n} {rnd(accel[n + '_hybrid']['lut4_vs_exact_same_flow'], 2)}x" for n in NAMES[1:]
+                         if accel.get(n + "_hybrid", {}).get("placed")) + " LUT4).",
+        f"3. Error-aware fine-tuning through each multiplier's error table, tested against an exact-fine-tuned control "
+        f"with McNemar tests and 3 seeds: it lifts TRUNC8 from {acc(a['TRUNC8']['before_test_acc'])} to "
+        f"{acc(a['TRUNC8']['after_test_acc'])} ({_signed(ss['TRUNC8']['after_minus_control_mean'], 2)} points beyond the "
+        f"control on average over 3 seeds; McNemar p = {_p(t8['vs_control']['mcnemar_p'])} at seed 0); for the other {len(flat)} multipliers the gain is "
+        f"mostly fine-tuning itself (at seed 0 all within {rnd(max(abs(m[n]['after_minus_control']) for n in flat), 2)} "
+        f"points of the control, none significant; DRUM3 {_signed(ss['DRUM3']['after_minus_control_mean'], 2)} on "
+        f"average over 3 seeds).",
+    ])
 
 
 def b_ax_errors(d):
@@ -446,7 +533,11 @@ def b_ax_verification(d):
         ["Error model", "ml/ax/cores.py tables vs an independent per-pair model, the spec's hand-worked examples",
          f"{d['errors']['self_test']['tables_checked']} tables, {d['errors']['self_test']['table_mismatches']} mismatches; "
          f"{d['errors']['self_test']['doc_examples_pass']}/{d['errors']['self_test']['doc_examples']} examples"],
-        ["Unit", "pe_mul for every AXM on all 65,536 signed pairs (DRUM_RC at 4 AXK), Icarus", u["summary"]],
+        ["Golden model", "ml/ax/int_ax.py with the EXACT table vs ml/int_ref.py, logits on the MNIST test set",
+         f"{'identical' if d['accuracy']['exact_crosscheck']['int_ax_equals_int_ref_logits'] else 'DIFFERENT'} on "
+         f"{num(d['accuracy']['exact_crosscheck']['images'])} images"],
+        ["Unit", "pe_mul for every AXM on all 65,536 signed pairs (DRUM_RC at 4 AXK; EXACT_SM and TRUNC0 against "
+                 "EXACT's table), Icarus", u["summary"]],
         ["Random GEMMs", "C vs int_ax bit for bit, PERF counters vs Project B's cycle model", f"{num(gok)}/{num(gt)} "
          f"bit-exact, {num(gm)}/{num(gt)} cycle-exact ({sets})"],
         ["Directed", "MODE read-back (AXK bits), AXK latched at START, ignored by fixed multipliers",
@@ -459,37 +550,11 @@ def b_ax_verification(d):
                               f"100 images each",
          f"{sum(e['inferences_bitexact'] for e in rcp.values())}/{sum(e['images'] for e in rcp.values())} bit-exact"],
     ]
+    pr, pt = _regress_runs(d)
+    rows.append(["Project B regression", "every `make regress` run at AXM = EXACT since Project 3 began (before its commits): unit, lint, "
+                 "50 GEMMs at N_ARR = 4, 8, 16, 20 network images, against Project B's committed results "
+                 "(`results/regress_log.jsonl`)", f"{pr}/{pt} runs PASS, results and cycle counts identical"])
     return table(["Level", "What", "Result"], rows)
-
-
-def b_ax_resume(d):
-    a = d["accuracy"]["multipliers"]
-    pe = d["synth"]["pe"]
-    rc = d["rc_search"]
-    best = _best_rc(d)
-    be = rc["entries"][best]
-    gt, gok, _ = _gemm_tot(d)
-    nt, nok = _net_tot(d)
-    ex = pe["EXACT"]["nodsp"]
-    t8, d4 = pe["TRUNC8"]["nodsp"], pe["DRUM4"]["nodsp"]
-    smaller = _booth_smaller(d)
-    return "\n".join([
-        f"1. Added 8 approximate multipliers (truncated, Mitchell logarithmic, DRUM with k = 3/4/5, and a run-time "
-        f"configurable DRUM) to an INT8 systolic-array accelerator in Verilog behind one parameter; verified bit-exact "
-        f"on all 65,536 operand pairs, {num(gok)} random GEMMs and {num(nok)} full MNIST inferences against a "
-        f"table-driven golden model, with cycle counts unchanged.",
-        f"2. Error-aware fine-tuning through each multiplier's error table (straight-through gradient): TRUNC8 "
-        f"{acc(a['TRUNC8']['before_test_acc'])} -> {acc(a['TRUNC8']['after_test_acc'])} and DRUM4 "
-        f"{acc(a['DRUM4']['after_test_acc'])} MNIST accuracy vs {acc(a['EXACT']['after_test_acc'])} exact (same "
-        f"fine-tuning); measured the cost on ECP5 with every multiplier in LUTs: TRUNC8 "
-        f"{pct(1 - t8['lut4'] / ex['lut4'])} and DRUM4 {pct(1 - d4['lut4'] / ex['lut4'])} fewer PE LUTs than the exact "
-        f"multiplier, but lower Fmax estimates, and against Yosys's Booth-mapped exact multiplier only "
-        f"{' and '.join(smaller) if smaller else 'none'} {'is' if len(smaller) == 1 else 'are'} smaller.",
-        f"3. Searched 64 per-layer settings of the run-time DRUM unit with per-setting fine-tuning; {kcfg(best)} keeps "
-        f"{acc(be['test_acc'])} test accuracy (all exact: {acc(rc['entries']['888']['test_acc'])}) at "
-        f"{pct(be['cost_vs_exact'])} of the exact LUT cost proxy, confirmed bit-exact in RTL with the precision "
-        f"switched per layer by a register write.",
-    ])
 
 
 def _s1(e):
@@ -532,7 +597,9 @@ def _s3(e):
     rc = c["DRUM_RC"]
     ex = c.pop("EXACT")
     rows = "; ".join(f"{n} {acc(v['before_test_acc'])} -> {acc(v['after_test_acc'])}, PE {num(v['pe_lut4_nodsp'])} "
-                     f"LUT4, cost proxy {pct(v['cost_vs_exact'])}, RTL {v['rtl_inferences_bitexact']}/{v['rtl_images']} "
+                     + ("LUT4 -nodsp (the run-time PE that was built), hypothetical cost proxy of a fixed-k array per "
+                        "layer " if n == "DRUM_RC" else "LUT4 -nodsp, LUT cost proxy ") + f"{pct(v['cost_vs_exact'])}" +
+                     f", RTL {v['rtl_inferences_bitexact']}/{v['rtl_images']} "
                      f"bit-exact" for n, v in c.items())
     return (f"Project B's CIFAR-10 CNN, EXACT {acc(e['exact_test_acc'])} with Project B's parameters and "
             f"{acc(ex['after_test_acc'])} after the same fine-tuning (the control; PE {num(e['exact_pe_lut4_nodsp'])} "

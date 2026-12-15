@@ -3,8 +3,8 @@
 Source of truth for where the work stands. Decisions: `DECISIONS.md`. One section per project.
 
 **Active project:** Project 3, approximate multipliers with error-aware retraining (`APPROX_PLAN.md`)
-**Current phase:** Project 3 post-tag review (9 items from the owner, new commits after project-3-final; the tag is not moved). Items 1-6 committed; item 7 edits in the working tree (session interrupted by power loss before its regression finished)
-**Next step:** make regress, commit item 7; item 8 (rewrite Project 3 headline, README section, Limitations, 3 resume bullets from the data; citations; verification rows); item 9 (housekeeping: one GitHub note in RESULTS.md, make results); final report (changed numbers old -> new, McNemar, EXACT_SM / TRUNC0, hybrid accelerator, contradictions, push commands)
+**Current phase:** Project 3 post-tag review (9 items from the owner, new commits after project-3-final; the tag is not moved). Items 1-8 committed (item 7 finished after a power-loss interruption)
+**Next step:** item 9 (housekeeping: one GitHub note in RESULTS.md, make results); final report (changed numbers old -> new, McNemar, EXACT_SM / TRUNC0, hybrid accelerator, contradictions, push commands)
 **Open issues:** none
 
 ## Project 3: approximate multipliers (APPROX_PLAN.md)
@@ -70,7 +70,7 @@ Regression before every commit from AX2 on: `make regress` (Project B unit, lint
 - [x] 5 held-out split relabelled (seen in base training), limitations in Projects 1 and 3, match claim removed - 6487b35
 - [x] 6 DRUM_RC proxy labelled hypothetical, actual cost, RTL checks for 4/3/8 and 5/3/8 (500/500) - f92f33a
 - [x] 7 noise notes: S2 attributes only EXACT's 374 -> 367 to the LOA; generated cross-project EXACT DSP accelerator line (13,328 / 13,249 / 13,164 LUT4, 65.8 / 68.0 / 67.4 MHz)
-- [ ] 8 write-up rewrite (headline, README section, Limitations, resume bullets, citations, verification rows)
+- [x] 8 write-up rewrite: headline, README intro (Ullah et al. DAC 2018 x2), Limitations, resume bullets, S3 proxy label, pareto plot (best flow + control), verification rows (int_ax EXACT == int_ref; Project B regression runs)
 - [ ] 9 housekeeping (revisions block already bounded by tags; one GitHub note replacing the 3 push sections; make results)
 
 ## Project 1: mixed-precision PE (MIXPREC_PLAN.md)

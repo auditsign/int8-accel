@@ -50,7 +50,7 @@ Generated from `git log` by `scripts/revisions.py` (`make results`); the tags ar
 - `52f4f12` ax phase 8: stretch goals S1 (layer sensitivity), S2 (LOA accumulation), S3 (CIFAR-10) — numbers: none changed; some added
 - `3aa31df` ax phase 9: final — numbers: none changed; some added
 
-**After `project-3-final`** (`3aa31df`): 7 commits
+**After `project-3-final`** (`3aa31df`): 8 commits
 
 - `b773148` ax review 1: magnitude bias, signed MRE, TRUNC compensation limitation — numbers: none changed; some added
 - `321eb5a` ax review 2a: exact area controls EXACT_SM and TRUNC0 in pe_mul — numbers: changed, Project 3: 1 results/ value (ax_unit.json)
@@ -59,6 +59,7 @@ Generated from `git log` by `scripts/revisions.py` (`make results`); the tags ar
 - `186e7c9` ax review 4: fine-tuning ablation (control, McNemar, seeds) — numbers: none changed; some added
 - `6487b35` ax review 5: held-out split relabelled (seen in base training), match claim removed — numbers: changed, Project 3: 12 shown numbers (ax_headline)
 - `f92f33a` ax review 6: DRUM_RC cost proxy labelled hypothetical, actual cost, 5 RTL points — numbers: changed, Project 3: 1 results/ value and 10 shown numbers (ax_headline, ax_verification, ax_rc_search.json)
+- `1a99d81` ax review 7: synthesis-noise notes (S2 attribution, cross-project EXACT accelerator) — numbers: none changed; some added
 <!-- END:revisions -->
 
 ## Project B: INT8 systolic-array CNN accelerator
@@ -673,19 +674,22 @@ the tag `project-1-final` (and `project-b-final`, if it was not pushed before).
 
 Same rules as Projects B and 1: every number is generated from `results/ax_*.json` by `make results`.
 Accuracy is the integer golden model (`ml/ax/int_ax.py`, the multiplier's 256 x 256 product table)
-on the 10,000 MNIST test images. RTL bit-exactness covers the stated samples. LUT counts come from
-`synth_ecp5 -nodsp` (every multiplier in LUTs). Fmax is a nextpnr post-route estimate (median of 5
-seeds). Cycle counts do not depend on the multiplier (checked against Project B's cycle model on
+on the 10,000 MNIST test images. RTL bit-exactness covers the stated samples. PE LUT counts come
+from `synth_ecp5 -nodsp` (every multiplier in LUTs) and from Project B's Booth soft-multiplier flow;
+the accelerator also from the hybrid flow (PE multipliers in LUTs, PPU multipliers on DSPs). Fmax is
+a nextpnr post-route estimate (median of 5 seeds). Cycle counts do not depend on the multiplier (checked against Project B's cycle model on
 every RTL run). No power numbers. Nothing ran on hardware.
 
 ### Headline
 
 <!-- BEGIN:ax_headline -->
-- **Accuracy before -> after error-aware fine-tuning (integer model, 10,000 MNIST test images):** EXACT 98.45% -> 98.63%, TRUNC4 98.43% -> 98.69%, TRUNC6 98.40% -> 98.64%, TRUNC8 97.24% -> 98.22%, MITCHELL 98.40% -> 98.65%, DRUM3 98.16% -> 98.43%, DRUM4 98.43% -> 98.60%, DRUM5 98.45% -> 98.61%. EXACT, fine-tuned the same way, is the control for the extra training.
-- **PE area and speed (one PE, ECP5, `synth_ecp5 -nodsp`, nextpnr LUT4, median Fmax of 5 seeds; change vs EXACT 374 LUT4 at 118.1 MHz):** TRUNC4 321 (-14.2%) at 72.2 MHz, TRUNC6 302 (-19.3%) at 70.1 MHz, TRUNC8 212 (-43.3%) at 84.3 MHz, MITCHELL 335 (-10.4%) at 62.8 MHz, DRUM3 248 (-33.7%) at 64.1 MHz, DRUM4 284 (-24.1%) at 62.6 MHz, DRUM5 323 (-13.6%) at 61.3 MHz. DRUM_RC (k = 8, 5, 4, 3 at run time) is larger than EXACT: 481 LUT4 (+28.6%) at 48.9 MHz. Every approximate PE has a lower Fmax estimate than EXACT. Against Yosys's Booth-mapped exact multiplier (Project B's soft-multiplier flow: EXACT 259 LUT4 at 130.4 MHz), only TRUNC8 (213) and DRUM3 (258) are smaller in the same flow.
-- **Accelerator N_ARR = 8 (ECP5, `-nodsp`, nextpnr post-route, median of 5 seeds):** EXACT 44,707 LUT4 at 60.6 MHz, DRUM4 37,397 LUT4 (0.84x) at 56.2 MHz, DRUM_RC 50,865 LUT4 (1.14x) at 44.8 MHz; EXACT with DSPs: 13,164 LUT4 + 85 DSP at 67.4 MHz.
-- **DRUM_RC per-layer search (64 configurations, k for conv1/conv2/fc, front on accuracy on training images 55,000-59,999, held out from fine-tuning (seen in base training)):** lowest-cost RTL pick 3/3/3: test 98.28% vs 8/8/8 98.59% (-0.31 points), at 66.3% of 8/8/8's LUT cost proxy; 4/3/8: test 98.52% (-0.07 points, within noise: one standard error is about 0.12 points on 10,000 images) at 69.5% (the cost proxy is hypothetical: a fixed-k array per layer). The cost proxy is hypothetical: it prices each layer as a fixed-k array. This design's actual cost: the run-time DRUM_RC PE is 481 LUT4, 1.29x EXACT's -nodsp PE (374) and 1.86x the Booth-mapped exact PE (259), at every k. Accelerator N_ARR = 8: 1.14x EXACT's LUT4 and 0.74x its throughput (-nodsp); 2.05x and 0.67x in the hybrid flow (same cycles, so throughput follows Fmax).
-- **Bit-exact:** all 9 multipliers exhaustively against their product tables (65,536 pairs each, DRUM_RC at all 4 settings); 2,000/2,000 random GEMMs; 900/900 full-network inferences (100 per multiplier) and 500/500 for 5 DRUM_RC configurations with AXK set per layer, layer by layer against `ml/ax/int_ax.py`; cycle counts equal Project B's.
+- **PE area on ECP5 (one PE, nextpnr LUT4, the lower of the -nodsp and Booth flows):** against Yosys's Booth-mapped exact PE (259 LUT4), only TRUNC8 (212, -18.1%) and DRUM3 (248, -4.2%) are smaller; TRUNC4 (321), TRUNC6 (302), MITCHELL (335), DRUM4 (284), DRUM5 (323), DRUM_RC (481) are larger. Every approximate PE is slower: 48.9-84.3 MHz (median of 5 seeds) against EXACT's 118.1 (-nodsp) and 130.4 MHz (Booth). Against the wrapper-matched exact control EXACT_SM (348 LUT4, -nodsp) the cores save TRUNC8 39.1%, DRUM3 28.7%, DRUM4 18.4%, TRUNC6 13.2%, TRUNC4 7.8%, DRUM5 7.2%, MITCHELL 3.7%.
+- **The sign-magnitude wrapper sets the speed:** the same wrapper around an exact multiply (EXACT_SM) runs at 67.5 MHz against EXACT's 118.1; its seed-1 critical path is 14.65 ns against 8.50 ns.
+- **Accelerator N_ARR = 8, realistic hybrid flow (PPU multipliers on DSPs, PE multipliers in LUTs with the Booth pass):** EXACT 21,919 LUT4 at 66.8 MHz (8,959 inferences/s, accelerator cycles only). None of the 3 approximate builds is smaller: TRUNC8 1.04x LUT4 and 0.99x throughput, DRUM4 1.28x LUT4 and 0.84x throughput, DRUM_RC 2.05x LUT4 and 0.67x throughput. With every multiplier in LUTs (-nodsp), DRUM4 is 0.84x EXACT's LUT4 at 0.93x its throughput.
+- **Accuracy after error-aware fine-tuning (integer model, 10,000 MNIST test images; EXACT fine-tuned the same way: 98.63%):** TRUNC4 98.69%, TRUNC6 98.64%, MITCHELL 98.65%, DRUM4 98.60%, DRUM5 98.61% are within noise of exact (paired McNemar p >= 0.11; one standard error is about 0.12 points, and differences under about 0.3 points are noise). TRUNC8 98.22% (-0.41 points, p = 9.8e-06); DRUM3 98.43% (-0.20 points, p = 0.021, not significant after a Bonferroni correction for the 7 comparisons) stay below it. EXACT itself ranges 98.50%-98.63% over seeds 0-2.
+- **Error-aware fine-tuning helps only where the multiplier is poor:** against the control (EXACT's fine-tuned parameters under the same table, no training), TRUNC8 gains +0.99 points (p = 3.7e-12), +0.91 on average over seeds 0-2 (+0.86 to +0.99). TRUNC4 +0.05, TRUNC6 -0.02, MITCHELL +0.04, DRUM3 +0.05, DRUM4 -0.05, DRUM5 -0.01 (none significant; DRUM3 +0.16 on average over seeds). Their before -> after gains are fine-tuning itself: EXACT gains +0.18 points too.
+- **DRUM_RC per layer (64 settings of k for conv1/conv2/fc):** test accuracy 3/3/3 98.28% (-0.31 points against 8/8/8's 98.59%), 4/3/8 98.52% (-0.07, noise). A hypothetical design with a fixed-k array per layer (the LUT cost proxy; not built) would cost 66.3% and 69.5% of all-exact. The run-time DRUM_RC PE that was built is 481 LUT4 at every k: 1.29x EXACT's -nodsp PE and 1.86x the Booth-mapped exact PE.
+- **Bit-exact:** all 9 multipliers and 2 exact controls exhaustively against their product tables (65,536 pairs each, DRUM_RC at all 4 settings); 2,000/2,000 random GEMMs; 900/900 full-network inferences (100 per multiplier) and 500/500 for 5 DRUM_RC configurations with the host writing AXK before each layer, layer by layer against `ml/ax/int_ax.py`; int_ax with the EXACT table reproduces int_ref's logits on all 10,000 test images; Project B's regression at AXM = EXACT passed 19/19 runs; cycle counts equal Project B's.
 <!-- END:ax_headline -->
 
 ### Accuracy before and after error-aware fine-tuning
@@ -822,12 +826,14 @@ Flows: hybrid = the PPU's multipliers on DSPs and the PE multipliers in LUTs wit
 | Level | What | Result |
 | --- | --- | --- |
 | Error model | ml/ax/cores.py tables vs an independent per-pair model, the spec's hand-worked examples | 12 tables, 0 mismatches; 16/16 examples |
-| Unit | pe_mul for every AXM on all 65,536 signed pairs (DRUM_RC at 4 AXK), Icarus | 14/14 exhaustive runs with 0 mismatches (65,536 pairs each), 57/57 lint runs clean, 3/3 guards stop elaboration |
+| Golden model | ml/ax/int_ax.py with the EXACT table vs ml/int_ref.py, logits on the MNIST test set | identical on 10,000 images |
+| Unit | pe_mul for every AXM on all 65,536 signed pairs (DRUM_RC at 4 AXK; EXACT_SM and TRUNC0 against EXACT's table), Icarus | 14/14 exhaustive runs with 0 mismatches (65,536 pairs each), 57/57 lint runs clean, 3/3 guards stop elaboration |
 | Random GEMMs | C vs int_ax bit for bit, PERF counters vs Project B's cycle model | 2,000/2,000 bit-exact, 2,000/2,000 cycle-exact (N_ARR = 8: 9 multipliers x 200; DRUM4 N_ARR = 4: 50, DRUM4 N_ARR = 16: 50, DRUM_RC N_ARR = 4: 50, DRUM_RC N_ARR = 16: 50) |
 | Directed | MODE read-back (AXK bits), AXK latched at START, ignored by fixed multipliers | 13/13 pass |
 | Cross-simulator | Icarus vs Verilator, C and PERF | 90/90 identical |
 | Network | 100 test images per multiplier, fine-tuned parameters, A / C / pooled per layer vs int_ax | 900/900 inferences bit-exact |
 | DRUM_RC per layer | the 5 RTL points (3/3/3, 3/3/4, 3/3/5, 5/3/8, 4/3/8), AXK written per layer, 100 images each | 500/500 bit-exact |
+| Project B regression | every `make regress` run at AXM = EXACT since Project 3 began (before its commits): unit, lint, 50 GEMMs at N_ARR = 4, 8, 16, 20 network images, against Project B's committed results (`results/regress_log.jsonl`) | 19/19 runs PASS, results and cycle counts identical |
 <!-- END:ax_verification -->
 
 ### Stretch goals
@@ -837,7 +843,7 @@ Flows: hybrid = the PPU's multipliers on DSPs and the PE multipliers in LUTs wit
 | --- | --- | --- |
 | S1 layer sensitivity map | done | DRUM3 in one place (Project B parameters, no fine-tuning), change vs EXACT 98.45%: largest drop conv1 first half -0.17 points, largest gain conv1 last half +0.05; DRUM3 in every layer 98.16%. The largest single-place change is 17 of 10,000 test images (`docs/ax/sensitivity.png`) |
 | S2 approximate accumulation (LOA) | done | Test accuracy by AX_LOA (low accumulator bits ORed), EXACT: 0 98.63%, 2 98.64%, 4 98.64%, 6 98.58%, 8 98.57%, 10 97.97%, 12 84.01%; DRUM4: 0 98.60%, 2 98.61%, 4 98.57%, 6 98.55%, 8 98.52%, 10 97.97%, 12 87.43%. RTL at AX_LOA = 8 (the largest within 0.5 points of exact for EXACT): EXACT 50/50 GEMMs and 20/20 inferences bit-exact, DRUM4 50/50 GEMMs and 20/20 inferences bit-exact. PE alone, -nodsp, AX_LOA = 0 -> 8: EXACT 374 -> 367 LUT4, 118.1 -> 119.1 MHz; DRUM4 284 -> 253 LUT4, 62.6 -> 63.7 MHz. Only EXACT's 7-LUT saving is attributed to the LOA; DRUM4's 31 LUTs, with the same accumulator, include synthesis variation |
-| S3 CIFAR-10 | done | Project B's CIFAR-10 CNN, EXACT 67.72% with Project B's parameters and 69.14% after the same fine-tuning (the control; PE 374 LUT4, RTL 20/20 bit-exact); before -> after fine-tuning: DRUM4 63.35% -> 68.38%, PE 284 LUT4, cost proxy 75.9%, RTL 20/20 bit-exact; DRUM_RC 46.92% -> 65.00%, PE 481 LUT4, cost proxy 66.3%, RTL 20/20 bit-exact (DRUM_RC k = 3/3/3/3, the MNIST pick 3/3/3 mapped by layer role). The float training proxy agrees with the integer model on 89.3% of EXACT predictions (1,000 test images) |
+| S3 CIFAR-10 | done | Project B's CIFAR-10 CNN, EXACT 67.72% with Project B's parameters and 69.14% after the same fine-tuning (the control; PE 374 LUT4, RTL 20/20 bit-exact); before -> after fine-tuning: DRUM4 63.35% -> 68.38%, PE 284 LUT4 -nodsp, LUT cost proxy 75.9%, RTL 20/20 bit-exact; DRUM_RC 46.92% -> 65.00%, PE 481 LUT4 -nodsp (the run-time PE that was built), hypothetical cost proxy of a fixed-k array per layer 66.3%, RTL 20/20 bit-exact (DRUM_RC k = 3/3/3/3, the MNIST pick 3/3/3 mapped by layer role). The float training proxy agrees with the integer model on 89.3% of EXACT predictions (1,000 test images) |
 <!-- END:ax_stretch -->
 
 ### Resume bullet options
@@ -845,9 +851,9 @@ Flows: hybrid = the PPU's multipliers on DSPs and the PE multipliers in LUTs wit
 Measured numbers only, generated from `results/ax_*.json`:
 
 <!-- BEGIN:ax_resume -->
-1. Added 8 approximate multipliers (truncated, Mitchell logarithmic, DRUM with k = 3/4/5, and a run-time configurable DRUM) to an INT8 systolic-array accelerator in Verilog behind one parameter; verified bit-exact on all 65,536 operand pairs, 2,000 random GEMMs and 900 full MNIST inferences against a table-driven golden model, with cycle counts unchanged.
-2. Error-aware fine-tuning through each multiplier's error table (straight-through gradient): TRUNC8 97.24% -> 98.22% and DRUM4 98.60% MNIST accuracy vs 98.63% exact (same fine-tuning); measured the cost on ECP5 with every multiplier in LUTs: TRUNC8 43.3% and DRUM4 24.1% fewer PE LUTs than the exact multiplier, but lower Fmax estimates, and against Yosys's Booth-mapped exact multiplier only TRUNC8 and DRUM3 are smaller.
-3. Searched 64 per-layer settings of the run-time DRUM unit with per-setting fine-tuning; 3/3/3 keeps 98.28% test accuracy (all exact: 98.59%) at 66.3% of the exact LUT cost proxy, confirmed bit-exact in RTL with the precision switched per layer by a register write.
+1. Added 8 approximate multipliers (truncated, Mitchell logarithmic, DRUM with k = 3/4/5, and a run-time configurable DRUM) to an INT8 systolic-array accelerator in Verilog behind one parameter; verified bit-exact against a table-driven golden model on all 65,536 operand pairs, 2,000 random GEMMs and 1,400 full MNIST inferences, with Project B's cycle counts unchanged.
+2. Measured the hardware cost on ECP5 against exact controls: against Yosys's Booth-mapped exact PE only TRUNC8 (-18.1% LUT4) and DRUM3 (-4.2% LUT4) are smaller and every approximate PE is slower (the sign-magnitude wrapper alone, around an exact multiply, takes the -nodsp PE from 118.1 to 67.5 MHz); in the realistic hybrid flow none of the approximate accelerators built is smaller than exact (TRUNC8 1.04x, DRUM4 1.28x, DRUM_RC 2.05x LUT4).
+3. Error-aware fine-tuning through each multiplier's error table, tested against an exact-fine-tuned control with McNemar tests and 3 seeds: it lifts TRUNC8 from 97.24% to 98.22% (+0.91 points beyond the control on average over 3 seeds; McNemar p = 3.7e-12 at seed 0); for the other 6 multipliers the gain is mostly fine-tuning itself (at seed 0 all within 0.05 points of the control, none significant; DRUM3 +0.16 on average over 3 seeds).
 <!-- END:ax_resume -->
 
 ### Push to GitHub (Project 3)
