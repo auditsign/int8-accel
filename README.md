@@ -486,6 +486,10 @@ that row is the like-for-like logic comparison with BRICK.
 - Project B's published synthesis numbers are built from the `project-b-final` sources; Project 1's
   NONE rows are a separate build of the current RTL, because Yosys/ABC mapping changes with
   incidental source naming (DECISIONS.md, MP2).
+- There is no unseen validation set. QAT (`ml/mp/qat_mp.py`, `N_TRAIN = 55000`) trains on MNIST
+  training images 0-54,999 and uses 55,000-59,999 for its extra-epoch rule. The base model is
+  Project B's, which `ml/train.py` trained on all 60,000, so those images were seen in base training.
+  Nothing was retrained.
 
 ## Project 3: approximate multipliers with error-aware retraining
 
@@ -504,7 +508,7 @@ and nothing ran on hardware.
 - **Accuracy before -> after error-aware fine-tuning (integer model, 10,000 MNIST test images):** EXACT 98.45% -> 98.63%, TRUNC4 98.43% -> 98.69%, TRUNC6 98.40% -> 98.64%, TRUNC8 97.24% -> 98.22%, MITCHELL 98.40% -> 98.65%, DRUM3 98.16% -> 98.43%, DRUM4 98.43% -> 98.60%, DRUM5 98.45% -> 98.61%. EXACT, fine-tuned the same way, is the control for the extra training.
 - **PE area and speed (one PE, ECP5, `synth_ecp5 -nodsp`, nextpnr LUT4, median Fmax of 5 seeds; change vs EXACT 374 LUT4 at 118.1 MHz):** TRUNC4 321 (-14.2%) at 72.2 MHz, TRUNC6 302 (-19.3%) at 70.1 MHz, TRUNC8 212 (-43.3%) at 84.3 MHz, MITCHELL 335 (-10.4%) at 62.8 MHz, DRUM3 248 (-33.7%) at 64.1 MHz, DRUM4 284 (-24.1%) at 62.6 MHz, DRUM5 323 (-13.6%) at 61.3 MHz. DRUM_RC (k = 8, 5, 4, 3 at run time) is larger than EXACT: 481 LUT4 (+28.6%) at 48.9 MHz. Every approximate PE has a lower Fmax estimate than EXACT. Against Yosys's Booth-mapped exact multiplier (Project B's soft-multiplier flow: EXACT 259 LUT4 at 130.4 MHz), only TRUNC8 (213) and DRUM3 (258) are smaller in the same flow.
 - **Accelerator N_ARR = 8 (ECP5, `-nodsp`, nextpnr post-route, median of 5 seeds):** EXACT 44,707 LUT4 at 60.6 MHz, DRUM4 37,397 LUT4 (0.84x) at 56.2 MHz, DRUM_RC 50,865 LUT4 (1.14x) at 44.8 MHz; EXACT with DSPs: 13,164 LUT4 + 85 DSP at 67.4 MHz.
-- **DRUM_RC per-layer search (64 configurations, k for conv1/conv2/fc, front on validation accuracy):** lowest-cost RTL pick 3/3/3: validation 98.84% vs 8/8/8 99.16%, test 98.28% vs 98.59%, at 66.3% of 8/8/8's LUT cost proxy; lowest-cost configuration with 8/8/8's validation accuracy or better: 4/3/8 (validation 99.16%, test 98.52%) at 69.5% (fixed-multiplier PEs priced per layer; the run-time DRUM_RC PE itself is larger than EXACT).
+- **DRUM_RC per-layer search (64 configurations, k for conv1/conv2/fc, front on accuracy on training images 55,000-59,999, held out from fine-tuning (seen in base training)):** lowest-cost RTL pick 3/3/3: test 98.28% vs 8/8/8 98.59% (-0.31 points), at 66.3% of 8/8/8's LUT cost proxy; 4/3/8: test 98.52% (-0.07 points, within noise: one standard error is about 0.12 points on 10,000 images) at 69.5% (fixed-multiplier PEs priced per layer; the run-time DRUM_RC PE itself is larger than EXACT).
 - **Bit-exact:** all 9 multipliers exhaustively against their product tables (65,536 pairs each, DRUM_RC at all 4 settings); 2,000/2,000 random GEMMs; 900/900 full-network inferences (100 per multiplier) and 300/300 for the 3 DRUM_RC picks with AXK set per layer, layer by layer against `ml/ax/int_ax.py`; cycle counts equal Project B's.
 <!-- END:ax_headline -->
 
@@ -557,13 +561,14 @@ computes the exact integer product sum of the fake-quantised operands plus an er
 `sum_k e(a_k, w_k)`, where `e = T - a * w`. The term is gathered through im2col and the error table on
 integer tensors, then cast to float. The backward pass uses the exact product's gradient
 (straight-through): the error term is detached. Each multiplier gets 2 epochs at learning rate 1e-4,
-seed 0. If its validation accuracy is still more than 1 point below EXACT's, it gets 2 more epochs,
+seed 0. If its held-out accuracy is still more than 1 point below EXACT's, it gets 2 more epochs,
 once. EXACT is fine-tuned the same way, as the control for the extra training. The integer
 parameters are then re-exported. Weights stay INT8, and biases and requantisation constants follow
-the fine-tuned weights. Decisions use a 5,000-image validation split. The test set is only measured.
+the fine-tuned weights. Decisions use training images 55,000-59,999, held out from fine-tuning but
+seen in base training (`ml/train.py` trains Project B's model on all 60,000). The test set is only measured.
 
 <!-- BEGIN:ax_accuracy -->
-| Multiplier | test before | test after | change (points) | control (EXACT fine-tuned, this table) | after minus control (points) | val before | val after | epochs |
+| Multiplier | test before | test after | change (points) | control (EXACT fine-tuned, this table) | after minus control (points) | before, held out from fine-tuning (seen in base training) | after, held out from fine-tuning (seen in base training) | epochs |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | EXACT | 98.45% | 98.63% | +0.18 | - | - | 99.18% | 99.14% | 2 |
 | TRUNC4 | 98.43% | 98.69% | +0.26 | 98.64% | +0.05 | 99.20% | 99.16% | 2 |
@@ -632,17 +637,18 @@ Known limitation (TRUNC compensation): `C_t` is the expected value of the droppe
 ### Run-time configuration: DRUM_RC per layer
 
 Each of the 64 per-layer settings (k for conv1, conv2 and fc) is fine-tuned for 1 epoch with its own
-tables (cached). It gets a golden accuracy on the validation split and the test set, and a cost
+tables (cached). It gets a golden accuracy on the held-out images (seen in base training) and the
+test set, and a cost
 proxy: the sum over layers of the layer's MACs times the `-nodsp` LUT4 count of a PE with that
 layer's multiplier (EXACT for k = 8, DRUMk otherwise). The proxy prices each layer as if it ran on
 the fixed multiplier it selects. The DRUM_RC PE itself costs the same at every k. The front is
-computed on validation accuracy. Three configurations are run on the RTL, with the host writing
+computed on held-out accuracy. Three configurations are run on the RTL, with the host writing
 `AXK` before each layer's GEMMs. The picks are the lowest-cost front configurations within 0.5
-points of 8/8/8's validation accuracy. If the front has fewer than three such points, the
+points of 8/8/8's held-out accuracy. If the front has fewer than three such points, the
 lowest-cost other configurations within 0.5 points fill the remaining places.
 
 <!-- BEGIN:ax_rc -->
-| k conv1/conv2/fc | val acc | test acc | cost proxy | vs 8/8/8 | RTL check |
+| k conv1/conv2/fc | accuracy held out from fine-tuning (seen in base training) | test acc | cost proxy | vs 8/8/8 | RTL check |
 | --- | --- | --- | --- | --- | --- |
 | 3/3/3 | 98.84% | 98.28% | 47,631,872 | 66.3% | yes |
 | 3/3/4 | 98.94% | 98.52% | 47,775,872 | 66.5% | yes |
@@ -764,6 +770,11 @@ Flows: hybrid = the PPU's multipliers on DSPs and the PE multipliers in LUTs wit
   those samples.
 - The DRUM_RC cost proxy prices each layer at the fixed multiplier it selects. A real
   run-time-configurable PE pays for its largest mode everywhere (see its synthesis row).
+- There is no unseen validation set. Fine-tuning trains on MNIST training images 0-54,999 and decides
+  on 55,000-59,999, but Project B's base model was trained on all 60,000, so those 5,000 images are
+  held out from fine-tuning only. Nothing was retrained to fix this. Selections made on them (the
+  extra-epoch rule, the DRUM_RC front and picks) may be optimistic. Test accuracy is reported for
+  every comparison.
 - Fine-tuning ran on the Apple MPS backend, which is not bit-reproducible. The fine-tuned
   checkpoints are committed in `ml/checkpoints/ax/`, and `make all` re-exports from them.
 

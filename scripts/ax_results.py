@@ -1,7 +1,7 @@
 """Project 3 plots and generated document blocks (APPROX_PLAN.md AX7; `make ax-results`).
 
 Plots: docs/ax/pareto.png (MNIST test accuracy against PE LUT4, -nodsp, one point per multiplier
-before and after error-aware fine-tuning, joined by an arrow) and docs/ax/rc_search.png (validation
+before and after error-aware fine-tuning, joined by an arrow) and docs/ax/rc_search.png (held-out
 accuracy against the LUT cost proxy for the 64 DRUM_RC per-layer configurations, front highlighted,
 RTL picks marked).
 Blocks: every `<!-- BEGIN:ax_* -->` block of README.md and RESULTS.md (BLOCKS below) is filled by
@@ -93,7 +93,7 @@ def plots(d):
     ax.scatter([ent[k]["cost_vs_exact"] for k in pk], [ent[k]["val_acc"] for k in pk], s=90, facecolors="none",
                edgecolors="#c2410c", lw=1.5, label="RTL check (100 images)", zorder=4)
     ax.set_xlabel("cost proxy: sum over layers of MACs x PE LUT4 at that layer's k, relative to 8/8/8")
-    ax.set_ylabel("validation accuracy, integer model (%)")
+    ax.set_ylabel("held-out accuracy (seen in base training), %")
     ax.set_title("DRUM_RC per-layer k (conv1/conv2/fc), 1 epoch error-aware fine-tuning each", fontsize=10)
     ax.grid(alpha=0.3)
     ax.legend(loc="lower right", fontsize=8)
@@ -114,10 +114,18 @@ def _best_rc(d):
 
 
 def _match_rc(d):
-    """Lowest-cost configuration (8/8/8 excluded) whose validation accuracy is at least 8/8/8's."""
+    """Lowest-cost configuration (8/8/8 excluded) whose held-out accuracy (training images 55,000..59,999:
+    held out from fine-tuning, seen in base training) is at least 8/8/8's."""
     ent = d["rc_search"]["entries"]
     ok = [k for k, e in ent.items() if k != "888" and e["val_acc"] >= ent["888"]["val_acc"]]
     return min(ok, key=lambda k: (ent[k]["cost_proxy"], k)) if ok else None
+
+
+HO = "held out from fine-tuning (seen in base training)"
+
+
+def _se(d):
+    return d["ablation"]["standard_error_points_at_98_5"]
 
 
 def _gemm_tot(d):
@@ -186,11 +194,13 @@ def b_ax_headline(d):
     match = _match_rc(d)
     mt = rc["entries"][match] if match else None
     lines += [
-        f"- **DRUM_RC per-layer search (64 configurations, k for conv1/conv2/fc, front on validation accuracy):** "
-        f"lowest-cost RTL pick {kcfg(best)}: validation {acc(be['val_acc'])} vs 8/8/8 {acc(ex['val_acc'])}, test "
-        f"{acc(be['test_acc'])} vs {acc(ex['test_acc'])}, at {pct(be['cost_vs_exact'])} of 8/8/8's LUT cost proxy"
-        + (f"; lowest-cost configuration with 8/8/8's validation accuracy or better: {kcfg(match)} (validation "
-           f"{acc(mt['val_acc'])}, test {acc(mt['test_acc'])}) at {pct(mt['cost_vs_exact'])}" if mt else "")
+        f"- **DRUM_RC per-layer search (64 configurations, k for conv1/conv2/fc, front on accuracy on training images "
+        f"55,000-59,999, {HO}):** lowest-cost RTL pick {kcfg(best)}: test {acc(be['test_acc'])} vs 8/8/8 "
+        f"{acc(ex['test_acc'])} ({_signed(be['test_acc'] - ex['test_acc'], 2)} points), at {pct(be['cost_vs_exact'])} "
+        f"of 8/8/8's LUT cost proxy"
+        + (f"; {kcfg(match)}: test {acc(mt['test_acc'])} ({_signed(mt['test_acc'] - ex['test_acc'], 2)} points, within "
+           f"noise: one standard error is about {rnd(_se(d), 2)} points on 10,000 images) at {pct(mt['cost_vs_exact'])}"
+           if mt else "")
         + " (fixed-multiplier PEs priced per layer; the run-time DRUM_RC PE itself is larger than EXACT).",
         f"- **Bit-exact:** all 9 multipliers exhaustively against their product tables (65,536 pairs each, DRUM_RC at all "
         f"4 settings); {num(gok)}/{num(gt)} random GEMMs; {num(nok)}/{num(nt)} full-network inferences "
@@ -238,7 +248,7 @@ def b_ax_accuracy(d):
              _signed(ab[n]["after_minus_control"], 2) if n in ab else "-", acc(m[n]["before_val_acc"]),
              acc(m[n]["after_val_acc"]), m[n]["epochs"]] for n in FIXED]
     return table(["Multiplier", "test before", "test after", "change (points)",
-                  "control (EXACT fine-tuned, this table)", "after minus control (points)", "val before", "val after",
+                  "control (EXACT fine-tuned, this table)", "after minus control (points)", f"before, {HO}", f"after, {HO}",
                   "epochs"], rows)
 
 
@@ -376,7 +386,7 @@ def b_ax_rc(d):
             e = ent[k]
             rows.append([kcfg(k) + " (not on front)", acc(e["val_acc"]), acc(e["test_acc"]), num(e["cost_proxy"]),
                          pct(e["cost_vs_exact"]), "yes"])
-    return table(["k conv1/conv2/fc", "val acc", "test acc", "cost proxy", "vs 8/8/8", "RTL check"], rows)
+    return table(["k conv1/conv2/fc", f"accuracy {HO}", "test acc", "cost proxy", "vs 8/8/8", "RTL check"], rows)
 
 
 def b_ax_verification(d):

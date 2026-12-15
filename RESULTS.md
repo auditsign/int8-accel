@@ -50,12 +50,13 @@ Generated from `git log` by `scripts/revisions.py` (`make results`); the tags ar
 - `52f4f12` ax phase 8: stretch goals S1 (layer sensitivity), S2 (LOA accumulation), S3 (CIFAR-10) — numbers: none changed; some added
 - `3aa31df` ax phase 9: final — numbers: none changed; some added
 
-**After `project-3-final`** (`3aa31df`): 4 commits
+**After `project-3-final`** (`3aa31df`): 5 commits
 
 - `b773148` ax review 1: magnitude bias, signed MRE, TRUNC compensation limitation — numbers: none changed; some added
 - `321eb5a` ax review 2a: exact area controls EXACT_SM and TRUNC0 in pe_mul — numbers: changed, Project 3: 1 results/ value (ax_unit.json)
 - `7dbf41f` ax review 2b: PE synthesis of the exact area controls, best flow, critical paths — numbers: changed, Project 3: 40 results/ values and 18 shown numbers (ax_headline, ax_synth, ax_verification, ax_synth.json)
 - `727e8e2` ax review 3: accelerator in the hybrid flow, inferences/s per row — numbers: changed, Project 3: 42 results/ values and 16 shown numbers (ax_headline, ax_synth, ax_synth.json)
+- `186e7c9` ax review 4: fine-tuning ablation (control, McNemar, seeds) — numbers: none changed; some added
 <!-- END:revisions -->
 
 ## Project B: INT8 systolic-array CNN accelerator
@@ -681,19 +682,20 @@ every RTL run). No power numbers. Nothing ran on hardware.
 - **Accuracy before -> after error-aware fine-tuning (integer model, 10,000 MNIST test images):** EXACT 98.45% -> 98.63%, TRUNC4 98.43% -> 98.69%, TRUNC6 98.40% -> 98.64%, TRUNC8 97.24% -> 98.22%, MITCHELL 98.40% -> 98.65%, DRUM3 98.16% -> 98.43%, DRUM4 98.43% -> 98.60%, DRUM5 98.45% -> 98.61%. EXACT, fine-tuned the same way, is the control for the extra training.
 - **PE area and speed (one PE, ECP5, `synth_ecp5 -nodsp`, nextpnr LUT4, median Fmax of 5 seeds; change vs EXACT 374 LUT4 at 118.1 MHz):** TRUNC4 321 (-14.2%) at 72.2 MHz, TRUNC6 302 (-19.3%) at 70.1 MHz, TRUNC8 212 (-43.3%) at 84.3 MHz, MITCHELL 335 (-10.4%) at 62.8 MHz, DRUM3 248 (-33.7%) at 64.1 MHz, DRUM4 284 (-24.1%) at 62.6 MHz, DRUM5 323 (-13.6%) at 61.3 MHz. DRUM_RC (k = 8, 5, 4, 3 at run time) is larger than EXACT: 481 LUT4 (+28.6%) at 48.9 MHz. Every approximate PE has a lower Fmax estimate than EXACT. Against Yosys's Booth-mapped exact multiplier (Project B's soft-multiplier flow: EXACT 259 LUT4 at 130.4 MHz), only TRUNC8 (213) and DRUM3 (258) are smaller in the same flow.
 - **Accelerator N_ARR = 8 (ECP5, `-nodsp`, nextpnr post-route, median of 5 seeds):** EXACT 44,707 LUT4 at 60.6 MHz, DRUM4 37,397 LUT4 (0.84x) at 56.2 MHz, DRUM_RC 50,865 LUT4 (1.14x) at 44.8 MHz; EXACT with DSPs: 13,164 LUT4 + 85 DSP at 67.4 MHz.
-- **DRUM_RC per-layer search (64 configurations, k for conv1/conv2/fc, front on validation accuracy):** lowest-cost RTL pick 3/3/3: validation 98.84% vs 8/8/8 99.16%, test 98.28% vs 98.59%, at 66.3% of 8/8/8's LUT cost proxy; lowest-cost configuration with 8/8/8's validation accuracy or better: 4/3/8 (validation 99.16%, test 98.52%) at 69.5% (fixed-multiplier PEs priced per layer; the run-time DRUM_RC PE itself is larger than EXACT).
+- **DRUM_RC per-layer search (64 configurations, k for conv1/conv2/fc, front on accuracy on training images 55,000-59,999, held out from fine-tuning (seen in base training)):** lowest-cost RTL pick 3/3/3: test 98.28% vs 8/8/8 98.59% (-0.31 points), at 66.3% of 8/8/8's LUT cost proxy; 4/3/8: test 98.52% (-0.07 points, within noise: one standard error is about 0.12 points on 10,000 images) at 69.5% (fixed-multiplier PEs priced per layer; the run-time DRUM_RC PE itself is larger than EXACT).
 - **Bit-exact:** all 9 multipliers exhaustively against their product tables (65,536 pairs each, DRUM_RC at all 4 settings); 2,000/2,000 random GEMMs; 900/900 full-network inferences (100 per multiplier) and 300/300 for the 3 DRUM_RC picks with AXK set per layer, layer by layer against `ml/ax/int_ax.py`; cycle counts equal Project B's.
 <!-- END:ax_headline -->
 
 ### Accuracy before and after error-aware fine-tuning
 
 Project B's integer parameters (before), then 2 epochs of error-aware fine-tuning from Project B's
-model (Adam, lr 1e-4, seed 0, 2 more epochs once if validation accuracy is more than 1 point below
-EXACT's). Validation: training images 55,000 to 59,999. EXACT, fine-tuned the same way, is the
-control for the extra training.
+model (Adam, lr 1e-4, seed 0, 2 more epochs once if held-out accuracy is more than 1 point below
+EXACT's). Held-out: training images 55,000 to 59,999, held out from fine-tuning but seen in base
+training (`ml/train.py` trains on all 60,000). EXACT, fine-tuned the same way, is the control for the
+extra training.
 
 <!-- BEGIN:ax_accuracy -->
-| Multiplier | test before | test after | change (points) | control (EXACT fine-tuned, this table) | after minus control (points) | val before | val after | epochs |
+| Multiplier | test before | test after | change (points) | control (EXACT fine-tuned, this table) | after minus control (points) | before, held out from fine-tuning (seen in base training) | after, held out from fine-tuning (seen in base training) | epochs |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | EXACT | 98.45% | 98.63% | +0.18 | - | - | 99.18% | 99.14% | 2 |
 | TRUNC4 | 98.43% | 98.69% | +0.26 | 98.64% | +0.05 | 99.20% | 99.16% | 2 |
@@ -756,7 +758,7 @@ Known limitation (TRUNC compensation): `C_t` is the expected value of the droppe
 ### DRUM_RC per-layer search (front and RTL picks)
 
 <!-- BEGIN:ax_rc -->
-| k conv1/conv2/fc | val acc | test acc | cost proxy | vs 8/8/8 | RTL check |
+| k conv1/conv2/fc | accuracy held out from fine-tuning (seen in base training) | test acc | cost proxy | vs 8/8/8 | RTL check |
 | --- | --- | --- | --- | --- | --- |
 | 3/3/3 | 98.84% | 98.28% | 47,631,872 | 66.3% | yes |
 | 3/3/4 | 98.94% | 98.52% | 47,775,872 | 66.5% | yes |
