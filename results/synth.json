@@ -232,7 +232,7 @@
      "TRELLIS_FF": 22235
     },
     "multipliers": "PE multipliers in LUTs (Booth), PPU multipliers on MULT18X18D (syn/ecp5_hybrid.ys)",
-    "dsp_fallback": "default mapping needs 300 MULT18X18D, more than the 156 of the LFE5U-85F: resynthesised with syn/ecp5_hybrid.ys (PPU multipliers on DSPs, the 8x8 PE multipliers in LUTs, Yosys 'booth' pass)",
+    "dsp_fallback": "default mapping needs 300 MULT18X18D, more than the 156 of the LFE5U-85F: resynthesised with syn/ecp5_hybrid.ys (PPU multipliers on DSPs, the PE's 8-bit x 8-bit multipliers in LUTs, Yosys 'booth' pass)",
     "fmax_mhz_per_seed": {
      "1": 60.39741897583008,
      "2": 53.09546661376953,

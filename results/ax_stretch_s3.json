@@ -43,7 +43,7 @@
      "val_int_acc": 70.92
     }
    ],
-   "trained_this_run": true,
+   "trained_this_run": false,
    "clamp_notes": [],
    "rtl_images": 20,
    "rtl_inferences_bitexact": 20,

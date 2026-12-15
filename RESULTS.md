@@ -29,7 +29,7 @@ Generated from `git log` by `scripts/revisions.py` (`make results`); the tags ar
 - `5245e17` mp phase 9: final — numbers: changed, Project B: 2 results/ values (stretch_s4.json, stretch_s5.json)
 - `ac62c0e` mp phase 9: wall-clock headline, limitations for S1-S3 — numbers: none changed; some added
 
-**After `project-1-final`** (`ac62c0e`): 16 commits
+**After `project-1-final`** (`ac62c0e`): 17 commits
 
 - `1f8646a` mp: record final regression run — numbers: none changed; some added
 - `2264d0a` results: fix four Project B text errors — numbers: none changed; some added
@@ -47,6 +47,7 @@ Generated from `git log` by `scripts/revisions.py` (`make results`); the tags ar
 - `d4e8730` ax phase 5: runtime-configurable approximation, per-layer search — numbers: none changed; some added
 - `a684b4f` ax phase 6: synthesis of approximate PEs and accelerator — numbers: none changed; some added
 - `51c3211` ax phase 7: approximate computing results, plots and README — numbers: none changed; some added
+- `52f4f12` ax phase 8: stretch goals S1 (layer sensitivity), S2 (LOA accumulation), S3 (CIFAR-10) — numbers: none changed; some added
 <!-- END:revisions -->
 
 ## Project B: INT8 systolic-array CNN accelerator

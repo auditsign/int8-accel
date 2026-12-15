@@ -3,8 +3,8 @@
 Source of truth for where the work stands. Decisions: `DECISIONS.md`. One section per project.
 
 **Active project:** Project 3, approximate multipliers with error-aware retraining (`APPROX_PLAN.md`)
-**Current phase:** AX9 final (AX0..AX8 committed)
-**Next step:** make clean && make all from scratch (long: includes every project's targets; Project 3's ax-all reruns the RTL checks, S2 and S3 from cached checkpoints), confirm results unchanged, PROGRESS complete, commit `ax phase 9: final`, tag project-3-final
+**Current phase:** Project 3 complete (AX0..AX9, tag project-3-final); next: Project 4 (VIT_PLAN.md) in a new session
+**Next step:** start Project 4 at TF0 per its kickoff prompt
 **Open issues:** none
 
 ## Project 3: approximate multipliers (APPROX_PLAN.md)
@@ -59,7 +59,8 @@ Regression before every commit from AX2 on: `make regress` (Project B unit, lint
 - [x] regress PASS, mp-unit PASS, ax-unit PASS (results unchanged) with the AX_LOA RTL
 
 ### AX9: Final
-- [ ] make clean && make all; PROGRESS complete; commit `ax phase 9: final`; tag project-3-final
+- [x] make clean && make all from scratch (every project's targets, 3 h 3 min): all PASS; every results/*.json number identical. Two non-numeric fields regenerated and committed: results/synth.json's dsp_fallback wording (script text changed in 598e5b7, after the last full build) and results/ax_stretch_s3.json trained_this_run (checkpoints cached); synthesis logs differed only in run times (restored)
+- [x] make regress PASS, make mp-unit PASS; commit `ax phase 9: final`; tag project-3-final
 
 ## Project 1: mixed-precision PE (MIXPREC_PLAN.md)
 
