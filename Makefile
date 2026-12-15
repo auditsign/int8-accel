@@ -376,9 +376,10 @@ ax-rc-search: $(BUILD)/export/mnist_int8.npz
 	@[ -f results/ax_synth.json ] || $(PY) scripts/ax_synth.py --part pe
 	@$(PY) ml/ax/rc_search.py $(if $(filter 1,$(FORCE)),--force 1)
 	@$(PY) scripts/ax_net.py --rc --images $(if $(filter command line,$(origin IMAGES)),$(IMAGES),100)
-# AX6: ECP5-85F synthesis: the PE alone for all 9 multipliers (-nodsp, the headline; the Booth soft-
-# multiplier flow and EXACT with DSPs as references), the accelerator at N_ARR = 8 for EXACT, DRUM4,
-# DRUM_RC (-nodsp) and EXACT with DSPs; nextpnr seeds 1-5 -> results/ax_synth.json. PART=pe|acc|all.
+# AX6: ECP5-85F synthesis: the PE alone for all 9 multipliers and the exact controls EXACT_SM, TRUNC0
+# (-nodsp and the Booth soft-multiplier flow; EXACT with DSPs as a reference), the accelerator at
+# N_ARR = 8 for EXACT, DRUM4, DRUM_RC (-nodsp), EXACT with DSPs, and EXACT, DRUM4, TRUNC8, DRUM_RC in
+# the hybrid flow; nextpnr seeds 1-5, sources run_synth.AX_SRC -> results/ax_synth.json. PART=pe|acc|all.
 ax-synth:
 	@$(PY) scripts/ax_synth.py --part $(if $(PART),$(PART),all)
 # AX8 stretch goals: S1 layer sensitivity map (golden model), S2 approximate accumulation (LOA),

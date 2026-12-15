@@ -503,7 +503,7 @@ and nothing ran on hardware.
 <!-- BEGIN:ax_headline -->
 - **Accuracy before -> after error-aware fine-tuning (integer model, 10,000 MNIST test images):** EXACT 98.45% -> 98.63%, TRUNC4 98.43% -> 98.69%, TRUNC6 98.40% -> 98.64%, TRUNC8 97.24% -> 98.22%, MITCHELL 98.40% -> 98.65%, DRUM3 98.16% -> 98.43%, DRUM4 98.43% -> 98.60%, DRUM5 98.45% -> 98.61%. EXACT, fine-tuned the same way, is the control for the extra training.
 - **PE area and speed (one PE, ECP5, `synth_ecp5 -nodsp`, nextpnr LUT4, median Fmax of 5 seeds; change vs EXACT 374 LUT4 at 118.1 MHz):** TRUNC4 321 (-14.2%) at 72.2 MHz, TRUNC6 302 (-19.3%) at 70.1 MHz, TRUNC8 212 (-43.3%) at 84.3 MHz, MITCHELL 335 (-10.4%) at 62.8 MHz, DRUM3 248 (-33.7%) at 64.1 MHz, DRUM4 284 (-24.1%) at 62.6 MHz, DRUM5 323 (-13.6%) at 61.3 MHz. DRUM_RC (k = 8, 5, 4, 3 at run time) is larger than EXACT: 481 LUT4 (+28.6%) at 48.9 MHz. Every approximate PE has a lower Fmax estimate than EXACT. Against Yosys's Booth-mapped exact multiplier (Project B's soft-multiplier flow: EXACT 259 LUT4 at 130.4 MHz), only TRUNC8 (213) and DRUM3 (258) are smaller in the same flow.
-- **Accelerator N_ARR = 8 (ECP5, `-nodsp`, nextpnr post-route, median of 5 seeds):** EXACT 44,707 LUT4 at 59.6 MHz, DRUM4 37,397 LUT4 (0.84x) at 57.9 MHz, DRUM_RC 50,865 LUT4 (1.14x) at 43.9 MHz; EXACT with DSPs: 13,164 LUT4 + 85 DSP at 65.7 MHz.
+- **Accelerator N_ARR = 8 (ECP5, `-nodsp`, nextpnr post-route, median of 5 seeds):** EXACT 44,707 LUT4 at 60.6 MHz, DRUM4 37,397 LUT4 (0.84x) at 56.2 MHz, DRUM_RC 50,865 LUT4 (1.14x) at 44.8 MHz; EXACT with DSPs: 13,164 LUT4 + 85 DSP at 67.4 MHz.
 - **DRUM_RC per-layer search (64 configurations, k for conv1/conv2/fc, front on validation accuracy):** lowest-cost RTL pick 3/3/3: validation 98.84% vs 8/8/8 99.16%, test 98.28% vs 98.59%, at 66.3% of 8/8/8's LUT cost proxy; lowest-cost configuration with 8/8/8's validation accuracy or better: 4/3/8 (validation 99.16%, test 98.52%) at 69.5% (fixed-multiplier PEs priced per layer; the run-time DRUM_RC PE itself is larger than EXACT).
 - **Bit-exact:** all 9 multipliers exhaustively against their product tables (65,536 pairs each, DRUM_RC at all 4 settings); 2,000/2,000 random GEMMs; 900/900 full-network inferences (100 per multiplier) and 300/300 for the 3 DRUM_RC picks with AXK set per layer, layer by layer against `ml/ax/int_ax.py`; cycle counts equal Project B's.
 <!-- END:ax_headline -->
@@ -655,12 +655,18 @@ EXACT PE with DSPs allowed: 69 LUT4 + 1 MULT18X18D, 144.8 MHz.
 
 The sign-magnitude wrapper limits the approximate PEs' Fmax: the same wrapper around an exact multiply (EXACT_SM) already drops the PE from 118.1 to 67.5 MHz, its seed-1 critical path growing from 8.50 ns (7 carry cells) to 14.65 ns (17), within the approximate PEs' range (TRUNC8 11.47 ns to MITCHELL 16.12 ns). EXACT_SM differs from EXACT only by the wrapper, whose operand negations and product negation put carry chains in series with the multiplier.
 
-| Accelerator N_ARR = 8 | flow | LUT4 | FF | DSP | EBR | Fmax MHz |
-| --- | --- | --- | --- | --- | --- | --- |
-| EXACT | nodsp | 44,707 | 7,104 | 0 | 25 | 59.6 |
-| DRUM4 | nodsp | 37,397 | 7,104 | 0 | 25 | 57.9 |
-| DRUM_RC | nodsp | 50,865 | 7,108 | 0 | 25 | 43.9 |
-| EXACT | dsp | 13,164 | 7,104 | 85 | 25 | 65.7 |
+| Accelerator N_ARR = 8 | flow | LUT4 | LUT4 vs EXACT (same flow) | FF | DSP | EBR | Fmax MHz | inferences/s at median Fmax | throughput vs EXACT (same flow) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| EXACT | hybrid | 21,919 | - | 7,104 | 16 | 25 | 66.8 | 8,959 | - |
+| TRUNC8 | hybrid | 22,714 | 1.04x | 7,104 | 16 | 25 | 65.9 | 8,848 | 0.99x |
+| DRUM4 | hybrid | 28,037 | 1.28x | 7,104 | 16 | 25 | 56.2 | 7,548 | 0.84x |
+| DRUM_RC | hybrid | 44,828 | 2.05x | 7,108 | 16 | 25 | 44.8 | 6,007 | 0.67x |
+| EXACT | -nodsp | 44,707 | - | 7,104 | 0 | 25 | 60.6 | 8,136 | - |
+| DRUM4 | -nodsp | 37,397 | 0.84x | 7,104 | 0 | 25 | 56.2 | 7,542 | 0.93x |
+| DRUM_RC | -nodsp | 50,865 | 1.14x | 7,108 | 0 | 25 | 44.8 | 6,013 | 0.74x |
+| EXACT | DSPs | 13,164 | - | 7,104 | 85 | 25 | 67.4 | 9,047 | - |
+
+Flows: hybrid = the PPU's multipliers on DSPs and the PE multipliers in LUTs with the Yosys Booth pass (`syn/ecp5_hybrid.ys`, Project 1's realistic flow); -nodsp = every multiplier in LUTs; DSPs = `synth_ecp5` with DSPs allowed (the PE multipliers on DSPs too). Every row: commit 321eb5a (run_synth.AX_SRC). Inferences/s = median Fmax / 7,451 cycles per MNIST inference (N_ARR = 8, the same for every multiplier, `results/ax_net.json`): accelerator cycles only, host im2col, pooling, repacking and bus transfers not included.
 <!-- END:ax_synth -->
 
 ### Verification ladder (Project 3)

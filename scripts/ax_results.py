@@ -292,10 +292,34 @@ def b_ax_synth(d):
     out.append("\n" + fmax_limit_line(s))
     acc_ = s.get("accelerator")
     if acc_:
-        rows = [[v["axm"], v["flow"], num(v["lut4"]), num(v["flip_flops"]), v["mult18x18d"], v["ebr"],
-                 rnd(v["fmax_mhz_median"], 1)] for v in acc_.values() if v.get("placed")]
-        out.append("\n" + table(["Accelerator N_ARR = 8", "flow", "LUT4", "FF", "DSP", "EBR", "Fmax MHz"], rows))
+        cyc = _cycles(d)
+        flows = {"nodsp": "-nodsp", "dsp": "DSPs", "hybrid": "hybrid"}
+        order = sorted((v for v in acc_.values() if v.get("placed")),
+                       key=lambda v: (("hybrid", "nodsp", "dsp").index(v["flow"]), NAMES.index(v["axm"])))
+        rows = []
+        for v in order:
+            b = acc_.get(f"EXACT_{v['flow']}", {})
+            rel = v["axm"] != "EXACT" and b.get("placed")
+            rows.append([v["axm"], flows[v["flow"]], num(v["lut4"]), rnd(v["lut4"] / b["lut4"], 2) + "x" if rel else "-",
+                         num(v["flip_flops"]), v["mult18x18d"], v["ebr"], rnd(v["fmax_mhz_median"], 1),
+                         num(round(v["fmax_mhz_median"] * 1e6 / cyc)),
+                         rnd(v["fmax_mhz_median"] / b["fmax_mhz_median"], 2) + "x" if rel else "-"])
+        out.append("\n" + table(["Accelerator N_ARR = 8", "flow", "LUT4", "LUT4 vs EXACT (same flow)", "FF", "DSP",
+                                  "EBR", "Fmax MHz", "inferences/s at median Fmax", "throughput vs EXACT (same flow)"],
+                                 rows))
+        out.append(f"\nFlows: hybrid = the PPU's multipliers on DSPs and the PE multipliers in LUTs with the Yosys Booth "
+                   f"pass (`syn/ecp5_hybrid.ys`, Project 1's realistic flow); -nodsp = every multiplier in LUTs; DSPs = "
+                   f"`synth_ecp5` with DSPs allowed (the PE multipliers on DSPs too). Every row: {s['accelerator_source']}. "
+                   f"Inferences/s = median Fmax / {num(cyc)} cycles per MNIST inference (N_ARR = 8, the same for every "
+                   f"multiplier, `results/ax_net.json`): accelerator cycles only, host im2col, pooling, repacking and "
+                   f"bus transfers not included.")
     return "\n".join(out)
+
+
+def _cycles(d):
+    c = {v["cycles_per_inference"] for v in d["net"]["multipliers"].values()}
+    assert len(c) == 1, "cycles differ between multipliers"
+    return c.pop()
 
 
 def b_ax_rc(d):

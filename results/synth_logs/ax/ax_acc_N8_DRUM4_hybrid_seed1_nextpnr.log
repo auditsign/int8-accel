@@ -1,0 +1,474 @@
+
+
+Info: Logic utilisation before packing:
+Info:     Total LUT4s:     26353/83640    31%
+Info:         logic LUTs:  19847/83640    23%
+Info:         carry LUTs:   6506/83640     7%
+Info:           RAM LUTs:      0/10455     0%
+Info:          RAMW LUTs:      0/20910     0%
+
+Info:      Total DFFs:      7104/83640     8%
+
+Info: Packing IOs..
+Info: Packing constants..
+Info: Packing carries...
+Info: Packing LUTs...
+Info: Packing LUT5-7s...
+Info: Packing FFs...
+Info:     4529 FFs paired with LUTs.
+Info: Generating derived timing constraints...
+Info: Promoting globals...
+Info:     promoting clock net clk$TRELLIS_IO_IN to global network
+Info: Checksum: 0x9ac152df
+
+Info: Device utilisation:
+Info: 	          TRELLIS_IO:      88/    205    42%
+Info: 	                DCCA:       1/     56     1%
+Info: 	              DP16KD:      25/    208    12%
+Info: 	          MULT18X18D:      16/    156    10%
+Info: 	              ALU54B:       0/     78     0%
+Info: 	             EHXPLLL:       0/      4     0%
+Info: 	             EXTREFB:       0/      2     0%
+Info: 	           PCSCLKDIV:       0/      2     0%
+Info: 	             IOLOGIC:       0/    224     0%
+Info: 	            SIOLOGIC:       0/    141     0%
+Info: 	                 GSR:       0/      1     0%
+Info: 	               JTAGG:       0/      1     0%
+Info: 	                OSCG:       0/      1     0%
+Info: 	               SEDGA:       0/      1     0%
+Info: 	                 DTR:       0/      1     0%
+Info: 	             USRMCLK:       0/      1     0%
+Info: 	             CLKDIVF:       0/      4     0%
+Info: 	           ECLKSYNCB:       0/     10     0%
+Info: 	             DLLDELD:       0/      8     0%
+Info: 	              DDRDLL:       0/      4     0%
+Info: 	             DQSBUFM:       0/     14     0%
+Info: 	     TRELLIS_ECLKBUF:       0/      8     0%
+Info: 	        ECLKBRIDGECS:       0/      2     0%
+Info: 	                DCSC:       0/      2     0%
+Info: 	                 GND:       1/      1   100%
+Info: 	          TRELLIS_FF:    7104/  83640     8%
+Info: 	                 VCC:       1/      1   100%
+Info: 	        TRELLIS_COMB:   28037/  83640    33%
+Info: 	        TRELLIS_RAMW:       0/  10455     0%
+
+Info: Placed 2 cells based on constraints.
+Info: Creating initial analytic placement for 17738 cells, random placement wirelen = 2368588.
+Info:     at initial placer iter 0, wirelen = 14683
+Info:     at initial placer iter 1, wirelen = 14228
+Info:     at initial placer iter 2, wirelen = 13969
+Info:     at initial placer iter 3, wirelen = 14758
+Info: Running main analytical placer, max placement attempts per cell = 155523066.
+Info:     at iteration #1, type ALL: wirelen solved = 14987, spread = 661247, legal = 666139; time = 3.43s
+Info:     at iteration #2, type ALL: wirelen solved = 48556, spread = 226436, legal = 230583; time = 3.20s
+Info:     at iteration #3, type ALL: wirelen solved = 68146, spread = 194223, legal = 202143; time = 2.75s
+Info:     at iteration #4, type ALL: wirelen solved = 70472, spread = 184656, legal = 194834; time = 2.81s
+Info:     at iteration #5, type ALL: wirelen solved = 73684, spread = 156057, legal = 178671; time = 2.65s
+Info:     at iteration #6, type ALL: wirelen solved = 77509, spread = 165196, legal = 176288; time = 2.77s
+Info:     at iteration #7, type ALL: wirelen solved = 79381, spread = 154811, legal = 167301; time = 2.37s
+Info:     at iteration #8, type ALL: wirelen solved = 79481, spread = 157762, legal = 169292; time = 2.49s
+Info:     at iteration #9, type ALL: wirelen solved = 81095, spread = 151940, legal = 160574; time = 2.26s
+Info:     at iteration #10, type ALL: wirelen solved = 82453, spread = 150457, legal = 157935; time = 1.99s
+Info:     at iteration #11, type ALL: wirelen solved = 83628, spread = 153978, legal = 163453; time = 2.08s
+Info:     at iteration #12, type ALL: wirelen solved = 85791, spread = 151886, legal = 161575; time = 2.09s
+Info:     at iteration #13, type ALL: wirelen solved = 86681, spread = 150856, legal = 161551; time = 2.09s
+Info:     at iteration #14, type ALL: wirelen solved = 87888, spread = 156103, legal = 163370; time = 1.98s
+Info:     at iteration #15, type ALL: wirelen solved = 89068, spread = 148327, legal = 157007; time = 1.95s
+Info:     at iteration #16, type ALL: wirelen solved = 89546, spread = 152001, legal = 163531; time = 1.91s
+Info:     at iteration #17, type ALL: wirelen solved = 90598, spread = 149546, legal = 158292; time = 1.95s
+Info:     at iteration #18, type ALL: wirelen solved = 91661, spread = 146736, legal = 155278; time = 1.81s
+Info:     at iteration #19, type ALL: wirelen solved = 91926, spread = 145791, legal = 157132; time = 1.85s
+Info:     at iteration #20, type ALL: wirelen solved = 91630, spread = 144704, legal = 153024; time = 1.89s
+Info:     at iteration #21, type ALL: wirelen solved = 93238, spread = 144003, legal = 154621; time = 2.42s
+Info:     at iteration #22, type ALL: wirelen solved = 93278, spread = 141938, legal = 153953; time = 2.16s
+Info:     at iteration #23, type ALL: wirelen solved = 94321, spread = 142663, legal = 151710; time = 1.95s
+Info:     at iteration #24, type ALL: wirelen solved = 95417, spread = 139662, legal = 150603; time = 1.92s
+Info:     at iteration #25, type ALL: wirelen solved = 95860, spread = 139652, legal = 153727; time = 1.90s
+Info:     at iteration #26, type ALL: wirelen solved = 96695, spread = 138011, legal = 152817; time = 1.96s
+Info:     at iteration #27, type ALL: wirelen solved = 97262, spread = 138509, legal = 147492; time = 1.92s
+Info:     at iteration #28, type ALL: wirelen solved = 98879, spread = 137930, legal = 151998; time = 1.83s
+Info:     at iteration #29, type ALL: wirelen solved = 98751, spread = 136269, legal = 147952; time = 1.86s
+Info:     at iteration #30, type ALL: wirelen solved = 100355, spread = 136326, legal = 147290; time = 1.81s
+Info:     at iteration #31, type ALL: wirelen solved = 101089, spread = 135625, legal = 150594; time = 1.78s
+Info:     at iteration #32, type ALL: wirelen solved = 100308, spread = 135521, legal = 147167; time = 1.78s
+Info:     at iteration #33, type ALL: wirelen solved = 101586, spread = 140685, legal = 151276; time = 1.73s
+Info:     at iteration #34, type ALL: wirelen solved = 104466, spread = 136134, legal = 148536; time = 1.77s
+Info:     at iteration #35, type ALL: wirelen solved = 103331, spread = 136784, legal = 149637; time = 1.74s
+Info:     at iteration #36, type ALL: wirelen solved = 104513, spread = 136144, legal = 148270; time = 1.89s
+Info:     at iteration #37, type ALL: wirelen solved = 105085, spread = 130828, legal = 147983; time = 1.91s
+Info: HeAP Placer Time: 116.50s
+Info:   of which solving equations: 66.43s
+Info:   of which spreading cells: 13.03s
+Info:   of which strict legalisation: 7.15s
+
+Info: Running simulated annealing placer for refinement.
+Info:   at iteration #1: temp = 0.000000, timing cost = 7686, wirelen = 147167
+Info:   at iteration #5: temp = 0.000000, timing cost = 9579, wirelen = 131154
+Info:   at iteration #10: temp = 0.000000, timing cost = 9561, wirelen = 127319
+Info:   at iteration #15: temp = 0.000000, timing cost = 8258, wirelen = 125234
+Info:   at iteration #20: temp = 0.000000, timing cost = 8248, wirelen = 124699
+Info:   at iteration #24: temp = 0.000000, timing cost = 7942, wirelen = 124599 
+Info: SA placement time 293.62s
+
+Info: Max frequency for clock '$glbnet$clk$TRELLIS_IO_IN': 53.61 MHz (FAIL at 100.00 MHz)
+
+Info: Max delay <async>                           -> posedge $glbnet$clk$TRELLIS_IO_IN: 9.44 ns
+Info: Max delay posedge $glbnet$clk$TRELLIS_IO_IN -> <async>                          : 11.65 ns
+
+Info: Slack histogram:
+Info:  legend: times are in ps
+Info:          * represents 28 endpoint(s)
+Info:          + represents [1,28) endpoint(s)
+Info: [ -8653,  -7758) |***+
+Info: [ -7758,  -6863) |****+
+Info: [ -6863,  -5968) |*********+
+Info: [ -5968,  -5073) |**************+
+Info: [ -5073,  -4178) |**********************+
+Info: [ -4178,  -3283) |*******************************+
+Info: [ -3283,  -2388) |*******************************************+
+Info: [ -2388,  -1493) |************************************************************ 
+Info: [ -1493,   -598) |****************************************************+
+Info: [  -598,    297) |*********************************************+
+Info: [   297,   1192) |********************************+
+Info: [  1192,   2087) |**************************+
+Info: [  2087,   2982) |*********************************+
+Info: [  2982,   3877) |**************************************+
+Info: [  3877,   4772) |***************************************+
+Info: [  4772,   5667) |*************************+
+Info: [  5667,   6562) |*****************************+
+Info: [  6562,   7457) |*******************************+
+Info: [  7457,   8352) |***************************+
+Info: [  8352,   9247) |*********************+
+Info: Checksum: 0x64709d06
+Info: Routing globals...
+Info:     routing clock net $glbnet$clk$TRELLIS_IO_IN using global 8
+
+Info: Routing..
+Info: Setting up routing queue.
+Info: Routing 104387 arcs.
+Info:            |   (re-)routed arcs  |   delta    | remaining|       time spent     |
+Info:    IterCnt |  w/ripup   wo/ripup |  w/r  wo/r |      arcs| batch(sec) total(sec)|
+Info:       1000 |        8        991 |    8   991 |    103400|       4.28       4.28|
+Info:       2000 |       15       1984 |    7   993 |    102437|       0.58       4.86|
+Info:       3000 |      140       2859 |  125   875 |    101609|       1.71       6.57|
+Info:       4000 |      261       3738 |  121   879 |    100772|       1.59       8.16|
+Info:       5000 |      527       4472 |  266   734 |    100207|       1.71       9.87|
+Info:       6000 |      679       5320 |  152   848 |     99530|       2.05      11.92|
+Info:       7000 |      886       6113 |  207   793 |     98787|       1.87      13.79|
+Info:       8000 |     1037       6962 |  151   849 |     98094|       1.63      15.42|
+Info:       9000 |     1132       7867 |   95   905 |     97291|       2.24      17.66|
+Info:      10000 |     1289       8710 |  157   843 |     96562|       1.49      19.16|
+Info:      11000 |     1487       9512 |  198   802 |     96044|       2.44      21.60|
+Info:      12000 |     1643      10356 |  156   844 |     95296|       1.35      22.95|
+Info:      13000 |     1812      11187 |  169   831 |     94520|       1.05      24.01|
+Info:      14000 |     2018      11981 |  206   794 |     93811|       1.59      25.60|
+Info:      15000 |     2235      12764 |  217   783 |     93095|       1.55      27.15|
+Info:      16000 |     2454      13545 |  219   781 |     92395|       1.62      28.76|
+Info:      17000 |     2675      14324 |  221   779 |     91700|       1.21      29.97|
+Info:      18000 |     2923      15076 |  248   752 |     91002|       1.46      31.43|
+Info:      19000 |     3138      15861 |  215   785 |     90271|       1.31      32.74|
+Info:      20000 |     3322      16677 |  184   816 |     89492|       1.13      33.87|
+Info:      21000 |     3521      17478 |  199   801 |     88729|       1.28      35.15|
+Info:      22000 |     3705      18294 |  184   816 |     87944|       1.29      36.44|
+Info:      23000 |     3965      19034 |  260   740 |     87241|       1.21      37.65|
+Info:      24000 |     4204      19795 |  239   761 |     87134|       1.25      38.90|
+Info:      25000 |     4376      20623 |  172   828 |     86399|       1.11      40.00|
+Info:      26000 |     4640      21359 |  264   736 |     85759|       1.09      41.09|
+Info:      27000 |     4902      22097 |  262   738 |     85107|       1.58      42.67|
+Info:      28000 |     5122      22877 |  220   780 |     84357|       1.03      43.70|
+Info:      29000 |     5326      23673 |  204   796 |     83629|       1.24      44.95|
+Info:      30000 |     5593      24406 |  267   733 |     82921|       1.29      46.24|
+Info:      31000 |     5845      25154 |  252   748 |     82282|       1.45      47.69|
+Info:      32000 |     6101      25898 |  256   744 |     81579|       1.15      48.84|
+Info:      33000 |     6357      26642 |  256   744 |     80884|       1.15      49.99|
+Info:      34000 |     6603      27396 |  246   754 |     80172|       1.20      51.19|
+Info:      35000 |     6919      28080 |  316   684 |     79543|       1.22      52.41|
+Info:      36000 |     7242      28757 |  323   677 |     78892|       1.26      53.66|
+Info:      37000 |     7545      29454 |  303   697 |     78248|       1.39      55.06|
+Info:      38000 |     7813      30186 |  268   732 |     77577|       1.16      56.22|
+Info:      39000 |     8152      30847 |  339   661 |     76992|       1.31      57.53|
+Info:      40000 |     8425      31574 |  273   727 |     76307|       1.04      58.56|
+Info:      41000 |     8763      32236 |  338   662 |     75725|       1.49      60.06|
+Info:      42000 |     9051      32948 |  288   712 |     75078|       1.07      61.13|
+Info:      43000 |     9361      33638 |  310   690 |     74441|       1.15      62.28|
+Info:      44000 |     9670      34329 |  309   691 |     73803|       0.98      63.25|
+Info:      45000 |    10008      34991 |  338   662 |     73201|       1.14      64.39|
+Info:      46000 |    10330      35669 |  322   678 |     72663|       1.07      65.46|
+Info:      47000 |    10619      36380 |  289   711 |     72043|       1.01      66.47|
+Info:      48000 |    10917      37082 |  298   702 |     71410|       1.07      67.54|
+Info:      49000 |    11212      37787 |  295   705 |     70759|       1.01      68.55|
+Info:      50000 |    11545      38454 |  333   667 |     70140|       1.02      69.57|
+Info:      51000 |    11832      39167 |  287   713 |     69742|       1.62      71.19|
+Info:      52000 |    12120      39879 |  288   712 |     69105|       1.25      72.44|
+Info:      53000 |    12427      40572 |  307   693 |     68495|       1.13      73.57|
+Info:      54000 |    12716      41283 |  289   711 |     67854|       1.02      74.59|
+Info:      55000 |    13041      41958 |  325   675 |     67231|       1.12      75.71|
+Info:      56000 |    13374      42625 |  333   667 |     66637|       1.31      77.02|
+Info:      57000 |    13715      43284 |  341   659 |     66058|       1.18      78.21|
+Info:      58000 |    14036      43963 |  321   679 |     65460|       1.13      79.34|
+Info:      59000 |    14406      44593 |  370   630 |     64932|       1.09      80.43|
+Info:      60000 |    14786      45213 |  380   620 |     64368|       1.27      81.70|
+Info:      61000 |    15174      45825 |  388   612 |     63831|       1.37      83.07|
+Info:      62000 |    15594      46405 |  420   580 |     63335|       1.17      84.24|
+Info:      63000 |    16041      46958 |  447   553 |     62888|       1.24      85.48|
+Info:      64000 |    16403      47596 |  362   638 |     62345|       1.09      86.57|
+Info:      65000 |    16837      48162 |  434   566 |     61866|       1.20      87.77|
+Info:      66000 |    17222      48777 |  385   615 |     61348|       1.14      88.91|
+Info:      67000 |    17725      49274 |  503   497 |     60938|       1.11      90.02|
+Info:      68000 |    18110      49889 |  385   615 |     60402|       0.99      91.01|
+Info:      69000 |    18478      50521 |  368   632 |     59974|       1.09      92.11|
+Info:      70000 |    18896      51103 |  418   582 |     59513|       1.06      93.17|
+Info:      71000 |    19305      51694 |  409   591 |     59019|       1.05      94.22|
+Info:      72000 |    19656      52343 |  351   649 |     58626|       1.11      95.33|
+Info:      73000 |    20108      52891 |  452   548 |     58205|       1.05      96.38|
+Info:      74000 |    20438      53561 |  330   670 |     57739|       1.03      97.41|
+Info:      75000 |    20828      54171 |  390   610 |     57235|       1.09      98.50|
+Info:      76000 |    21196      54803 |  368   632 |     56759|       1.04      99.53|
+Info:      77000 |    21630      55369 |  434   566 |     56273|       1.10     100.63|
+Info:      78000 |    22049      55950 |  419   581 |     55882|       1.14     101.77|
+Info:      79000 |    22468      56531 |  419   581 |     55372|       1.08     102.85|
+Info:      80000 |    22901      57098 |  433   567 |     54872|       1.10     103.95|
+Info:      81000 |    23361      57638 |  460   540 |     54467|       1.14     105.09|
+Info:      82000 |    23788      58211 |  427   573 |     53995|       1.06     106.15|
+Info:      83000 |    24161      58838 |  373   627 |     53459|       1.11     107.27|
+Info:      84000 |    24550      59449 |  389   611 |     52971|       1.23     108.50|
+Info:      85000 |    24955      60044 |  405   595 |     52444|       1.18     109.68|
+Info:      86000 |    25397      60602 |  442   558 |     51981|       1.10     110.78|
+Info:      87000 |    25813      61186 |  416   584 |     51557|       1.21     111.99|
+Info:      88000 |    26214      61785 |  401   599 |     51079|       1.19     113.18|
+Info:      89000 |    26612      62358 |  398   573 |     50570|       1.18     114.36|
+Info:      90000 |    27017      62953 |  405   595 |     50071|       1.08     115.43|
+Info:      91000 |    27352      63618 |  335   665 |     49500|       1.20     116.63|
+Info:      92000 |    27748      64215 |  396   597 |     48974|       1.46     118.10|
+Info:      93000 |    28139      64813 |  391   598 |     48438|       1.20     119.30|
+Info:      94000 |    28449      65434 |  310   621 |     47819|       1.08     120.38|
+Info:      95000 |    28836      66019 |  387   585 |     47291|       1.12     121.50|
+Info:      96000 |    29115      66675 |  279   656 |     46832|       1.27     122.77|
+Info:      97000 |    29427      67288 |  312   613 |     46204|       1.33     124.09|
+Info:      98000 |    29702      67839 |  275   551 |     45518|       0.95     125.04|
+Info:      99000 |    29955      68412 |  253   573 |     44833|       0.93     125.97|
+Info:     100000 |    30253      68952 |  298   540 |     44154|       1.00     126.97|
+Info:     101000 |    30518      69517 |  265   565 |     43445|       1.05     128.03|
+Info:     102000 |    30812      70069 |  294   552 |     42764|       1.02     129.05|
+Info:     103000 |    31102      70580 |  290   511 |     42096|       0.92     129.97|
+Info:     104000 |    31408      71109 |  306   529 |     41428|       1.01     130.98|
+Info:     105000 |    31733      71600 |  325   491 |     40789|       0.95     131.93|
+Info:     106000 |    32043      72111 |  310   511 |     40132|       0.98     132.92|
+Info:     107000 |    32323      72638 |  280   527 |     39444|       0.89     133.80|
+Info:     108000 |    32642      73154 |  319   516 |     38771|       0.91     134.71|
+Info:     109000 |    32954      73721 |  312   567 |     38121|       1.47     136.19|
+Info:     110000 |    33266      74255 |  312   534 |     37456|       1.04     137.23|
+Info:     111000 |    33597      74790 |  331   535 |     36803|       1.02     138.25|
+Info:     112000 |    33895      75335 |  298   545 |     36146|       0.92     139.17|
+Info:     113000 |    34207      75899 |  312   564 |     35507|       1.03     140.20|
+Info:     114000 |    34524      76461 |  317   562 |     34872|       1.15     141.35|
+Info:     115000 |    34877      76983 |  353   522 |     34232|       1.04     142.40|
+Info:     116000 |    35207      77536 |  330   553 |     33606|       1.17     143.57|
+Info:     117000 |    35542      78092 |  335   556 |     32970|       1.03     144.60|
+Info:     118000 |    35907      78638 |  365   546 |     32393|       1.49     146.08|
+Info:     119000 |    36286      79172 |  379   534 |     31828|       1.34     147.42|
+Info:     120000 |    36667      79707 |  381   535 |     31264|       1.11     148.53|
+Info:     121000 |    37036      80272 |  369   565 |     30743|       1.47     150.00|
+Info:     122000 |    37414      80811 |  378   539 |     30168|       1.27     151.27|
+Info:     123000 |    37822      81308 |  408   497 |     29621|       1.36     152.62|
+Info:     124000 |    38164      81879 |  342   571 |     28986|       0.96     153.59|
+Info:     125000 |    38566      82418 |  402   539 |     28444|       1.28     154.87|
+Info:     126000 |    38969      82956 |  403   538 |     27878|       1.40     156.26|
+Info:     127000 |    39335      83459 |  366   503 |     27281|       1.21     157.47|
+Info:     128000 |    39704      84029 |  369   570 |     26670|       1.58     159.05|
+Info:     129000 |    40087      84598 |  383   569 |     26099|       2.64     161.69|
+Info:     130000 |    40381      85191 |  294   593 |     25420|       1.40     163.09|
+Info:     131000 |    40674      85773 |  293   582 |     24762|       1.06     164.15|
+Info:     132000 |    40941      86435 |  267   662 |     24074|       1.05     165.20|
+Info:     133000 |    41172      87141 |  231   706 |     23324|       1.08     166.29|
+Info:     134000 |    41428      87837 |  256   696 |     22631|       1.35     167.63|
+Info:     135000 |    41661      88534 |  233   697 |     21905|       1.18     168.81|
+Info:     136000 |    41851      89284 |  190   750 |     21191|       1.34     170.15|
+Info:     137000 |    42083      90018 |  232   734 |     20538|       1.62     171.78|
+Info:     138000 |    42265      90788 |  182   770 |     19759|       1.40     173.18|
+Info:     139000 |    42421      91603 |  156   815 |     18956|       1.34     174.52|
+Info:     140000 |    42576      92417 |  155   814 |     18130|       1.26     175.79|
+Info:     141000 |    42723      93256 |  147   839 |     17333|       1.44     177.22|
+Info:     142000 |    42879      94085 |  156   829 |     16515|       1.40     178.62|
+Info:     143000 |    43006      94946 |  127   861 |     15661|       1.28     179.90|
+Info:     144000 |    43126      95789 |  120   843 |     14804|       1.35     181.25|
+Info:     145000 |    43229      96644 |  103   855 |     13929|       1.35     182.60|
+Info:     146000 |    43308      97526 |   79   882 |     13016|       1.39     183.99|
+Info:     147000 |    43407      98368 |   99   842 |     12135|       1.35     185.35|
+Info:     148000 |    43486      99197 |   79   829 |     11230|       1.18     186.53|
+Info:     149000 |    43565      99880 |   79   683 |     10319|       1.30     187.83|
+Info:     150000 |    43679     100500 |  114   620 |      9456|       1.38     189.21|
+Info:     151000 |    43754     101108 |   75   608 |      8542|       1.08     190.28|
+Info:     152000 |    43850     101823 |   96   715 |      7655|       1.48     191.77|
+Info:     153000 |    43997     102562 |  147   739 |      6919|       1.51     193.28|
+Info:     154000 |    44235     103301 |  238   739 |      6268|       2.19     195.47|
+Info:     155000 |    44439     104097 |  204   796 |      5607|       1.88     197.35|
+Info:     156000 |    44713     104823 |  274   726 |      5014|       2.15     199.50|
+Info:     157000 |    44895     105479 |  182   656 |      4305|       1.74     201.24|
+Info:     158000 |    44917     106171 |   22   692 |      3376|       0.88     202.11|
+Info:     159000 |    44917     106886 |    0   715 |      2376|       0.71     202.83|
+Info:     160000 |    44918     107613 |    1   727 |      1377|       0.82     203.64|
+Info:     161000 |    44918     108341 |    0   728 |       377|       0.80     204.45|
+Info:     161377 |    44919     108604 |    1   263 |         0|       0.64     205.08|
+Info: Routing complete.
+Info: Router1 time 205.08s
+Info: Checksum: 0x774c345d
+
+Info: Critical path report for clock '$glbnet$clk$TRELLIS_IO_IN' (posedge -> posedge):
+Info:       type curr  total name
+Info:   clk-to-q  0.52  0.52 Source u_top.g_os.u_arr.g_row[3].g_col[2].u_pe.b_in_TRELLIS_FF_Q_2.Q
+Info:    routing  1.13  1.66 Net u_top.g_os.u_arr.g_row[3].g_col[2].u_pe.b_in[1] (62,13) -> (58,13)
+Info:                          Sink u_top.g_os.u_arr.g_row[3].g_col[2].u_pe.prod_TRELLIS_FF_Q_10_DI_LUT4_Z_D_LUT4_Z_C_LUT4_D_Z_CCU2C_S1_S0_LUT4_Z_D_LUT4_C_Z_LUT4_Z_C_LUT4_D_Z_LUT4_Z_B_LUT4_Z_D_CCU2C_S0_CIN_CCU2C_COUT_CIN_CCU2C_COUT$CCU2_COMB1.B
+Info:                          Defined in:
+Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/cells_map_trellis.v:108.23-108.24
+Info:      logic  0.45  2.11 Source u_top.g_os.u_arr.g_row[3].g_col[2].u_pe.prod_TRELLIS_FF_Q_10_DI_LUT4_Z_D_LUT4_Z_C_LUT4_D_Z_CCU2C_S1_S0_LUT4_Z_D_LUT4_C_Z_LUT4_Z_C_LUT4_D_Z_LUT4_Z_B_LUT4_Z_D_CCU2C_S0_CIN_CCU2C_COUT_CIN_CCU2C_COUT$CCU2_COMB1.FCO
+Info:    routing  0.00  2.11 Net u_top.g_os.u_arr.g_row[3].g_col[2].u_pe.prod_TRELLIS_FF_Q_10_DI_LUT4_Z_D_LUT4_Z_C_LUT4_D_Z_CCU2C_S1_S0_LUT4_Z_D_LUT4_C_Z_LUT4_Z_C_LUT4_D_Z_LUT4_Z_B_LUT4_Z_D_CCU2C_S0_CIN_CCU2C_COUT_CIN (58,13) -> (58,13)
+Info:                          Sink u_top.g_os.u_arr.g_row[3].g_col[2].u_pe.prod_TRELLIS_FF_Q_10_DI_LUT4_Z_D_LUT4_Z_C_LUT4_D_Z_CCU2C_S1_S0_LUT4_Z_D_LUT4_C_Z_LUT4_Z_C_LUT4_D_Z_LUT4_Z_B_LUT4_Z_D_CCU2C_S0_CIN_CCU2C_COUT$CCU2_COMB0.FCI
+Info:                          Defined in:
+Info:                               rtl/ax/mul_sm.v:27.30-27.39
+Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/arith_map_ccu2c.v:74.7-80.4
+Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/ccu2c_sim.vh:9.9-9.13
+Info:      logic  0.07  2.18 Source u_top.g_os.u_arr.g_row[3].g_col[2].u_pe.prod_TRELLIS_FF_Q_10_DI_LUT4_Z_D_LUT4_Z_C_LUT4_D_Z_CCU2C_S1_S0_LUT4_Z_D_LUT4_C_Z_LUT4_Z_C_LUT4_D_Z_LUT4_Z_B_LUT4_Z_D_CCU2C_S0_CIN_CCU2C_COUT$CCU2_COMB0.FCO
+Info:    routing  0.00  2.18 Net u_top.g_os.u_arr.g_row[3].g_col[2].u_pe.prod_TRELLIS_FF_Q_10_DI_LUT4_Z_D_LUT4_Z_C_LUT4_D_Z_CCU2C_S1_S0_LUT4_Z_D_LUT4_C_Z_LUT4_Z_C_LUT4_D_Z_LUT4_Z_B_LUT4_Z_D_CCU2C_S0_CIN_CCU2C_COUT$CCU2_FCI_INT (58,13) -> (58,13)
+Info:                          Sink u_top.g_os.u_arr.g_row[3].g_col[2].u_pe.prod_TRELLIS_FF_Q_10_DI_LUT4_Z_D_LUT4_Z_C_LUT4_D_Z_CCU2C_S1_S0_LUT4_Z_D_LUT4_C_Z_LUT4_Z_C_LUT4_D_Z_LUT4_Z_B_LUT4_Z_D_CCU2C_S0_CIN_CCU2C_COUT$CCU2_COMB1.FCI
+Info:      logic  0.40  2.58 Source u_top.g_os.u_arr.g_row[3].g_col[2].u_pe.prod_TRELLIS_FF_Q_10_DI_LUT4_Z_D_LUT4_Z_C_LUT4_D_Z_CCU2C_S1_S0_LUT4_Z_D_LUT4_C_Z_LUT4_Z_C_LUT4_D_Z_LUT4_Z_B_LUT4_Z_D_CCU2C_S0_CIN_CCU2C_COUT$CCU2_COMB1.F
+Info:    routing  0.63  3.21 Net u_top.g_os.u_arr.g_row[3].g_col[2].u_pe.prod_TRELLIS_FF_Q_10_DI_LUT4_Z_D_LUT4_Z_C_LUT4_D_Z_CCU2C_S1_S0_LUT4_Z_D_LUT4_C_Z_LUT4_Z_C_LUT4_D_Z_LUT4_Z_B_LUT4_Z_D_CCU2C_S0_CIN_CCU2C_COUT_S1[2] (58,13) -> (57,13)
+Info:                          Sink u_top.g_os.u_arr.g_row[3].g_col[2].u_pe.prod_TRELLIS_FF_Q_10_DI_LUT4_Z_D_LUT4_Z_C_LUT4_D_Z_CCU2C_S1_S0_LUT4_Z_D_LUT4_C_Z_LUT4_Z_C_LUT4_D_Z_LUT4_Z_B_LUT4_Z_D_CCU2C_S0_CIN_CCU2C_COUT_S0_LUT4_D_Z_LUT4_Z_2.D
+Info:                          Defined in:
+Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/cells_map_trellis.v:108.23-108.24
+Info:      logic  0.24  3.44 Source u_top.g_os.u_arr.g_row[3].g_col[2].u_pe.prod_TRELLIS_FF_Q_10_DI_LUT4_Z_D_LUT4_Z_C_LUT4_D_Z_CCU2C_S1_S0_LUT4_Z_D_LUT4_C_Z_LUT4_Z_C_LUT4_D_Z_LUT4_Z_B_LUT4_Z_D_CCU2C_S0_CIN_CCU2C_COUT_S0_LUT4_D_Z_LUT4_Z_2.F
+Info:    routing  0.85  4.30 Net u_top.g_os.u_arr.g_row[3].g_col[2].u_pe.prod_TRELLIS_FF_Q_10_DI_LUT4_Z_D_LUT4_Z_C_LUT4_D_Z_CCU2C_S1_S0_LUT4_Z_D_LUT4_C_Z_LUT4_Z_C_LUT4_D_Z_LUT4_Z_B[0] (57,13) -> (57,13)
+Info:                          Sink u_top.g_os.u_arr.g_row[3].g_col[2].u_pe.prod_TRELLIS_FF_Q_10_DI_LUT4_Z_D_LUT4_Z_C_LUT4_D_Z_CCU2C_S1_S0_LUT4_Z_D_LUT4_C_Z_LUT4_Z_C_LUT4_D_Z_LUT4_Z_B_LUT4_Z_D_CCU2C_S0_COUT_CCU2C_CIN_S1_LUT4_D_Z_LUT4_Z_1.D
+Info:                          Defined in:
+Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/cells_map_trellis.v:108.23-108.24
+Info:      logic  0.24  4.53 Source u_top.g_os.u_arr.g_row[3].g_col[2].u_pe.prod_TRELLIS_FF_Q_10_DI_LUT4_Z_D_LUT4_Z_C_LUT4_D_Z_CCU2C_S1_S0_LUT4_Z_D_LUT4_C_Z_LUT4_Z_C_LUT4_D_Z_LUT4_Z_B_LUT4_Z_D_CCU2C_S0_COUT_CCU2C_CIN_S1_LUT4_D_Z_LUT4_Z_1.F
+Info:    routing  0.43  4.96 Net u_top.g_os.u_arr.g_row[3].g_col[2].u_pe.prod_TRELLIS_FF_Q_10_DI_LUT4_Z_D_LUT4_Z_C_LUT4_D_Z_CCU2C_S1_S0_LUT4_Z_D_LUT4_C_Z_LUT4_Z_C_LUT4_D_Z_LUT4_Z_B_LUT4_Z_D_CCU2C_S0_COUT_CCU2C_CIN_S1_LUT4_D_Z[2] (57,13) -> (57,13)
+Info:                          Sink u_top.g_os.u_arr.g_row[3].g_col[2].u_pe.prod_TRELLIS_FF_Q_10_DI_LUT4_Z_D_LUT4_Z_C_LUT4_D_Z_CCU2C_S1_S0_LUT4_Z_D_LUT4_C_Z_LUT4_Z_C_LUT4_D_Z_LUT4_Z_B_LUT4_Z_D_CCU2C_S0_CIN_CCU2C_COUT_S0_LUT4_D_Z_LUT4_Z.D
+Info:                          Defined in:
+Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/cells_map_trellis.v:108.23-108.24
+Info:      logic  0.24  5.19 Source u_top.g_os.u_arr.g_row[3].g_col[2].u_pe.prod_TRELLIS_FF_Q_10_DI_LUT4_Z_D_LUT4_Z_C_LUT4_D_Z_CCU2C_S1_S0_LUT4_Z_D_LUT4_C_Z_LUT4_Z_C_LUT4_D_Z_LUT4_Z_B_LUT4_Z_D_CCU2C_S0_CIN_CCU2C_COUT_S0_LUT4_D_Z_LUT4_Z.F
+Info:    routing  0.78  5.97 Net u_top.g_os.u_arr.g_row[3].g_col[2].u_pe.prod_TRELLIS_FF_Q_10_DI_LUT4_Z_D_LUT4_Z_C_LUT4_D_Z_CCU2C_S1_S0_LUT4_Z_D_LUT4_C_Z_LUT4_Z_C_LUT4_D_Z[0] (57,13) -> (56,12)
+Info:                          Sink u_top.g_os.u_arr.g_row[3].g_col[2].u_pe.prod_TRELLIS_FF_Q_10_DI_LUT4_Z_D_LUT4_Z_C_LUT4_D_Z_CCU2C_S1_S0_LUT4_Z_D_LUT4_C_Z_LUT4_Z_C_LUT4_D_Z_LUT4_Z_B_LUT4_Z_D_CCU2C_S0_CIN_CCU2C_COUT_CIN_CCU2C_COUT_S1_LUT4_D_Z_LUT4_B.D
+Info:                          Defined in:
+Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/cells_map_trellis.v:108.23-108.24
+Info:      logic  0.24  6.21 Source u_top.g_os.u_arr.g_row[3].g_col[2].u_pe.prod_TRELLIS_FF_Q_10_DI_LUT4_Z_D_LUT4_Z_C_LUT4_D_Z_CCU2C_S1_S0_LUT4_Z_D_LUT4_C_Z_LUT4_Z_C_LUT4_D_Z_LUT4_Z_B_LUT4_Z_D_CCU2C_S0_CIN_CCU2C_COUT_CIN_CCU2C_COUT_S1_LUT4_D_Z_LUT4_B.F
+Info:    routing  1.14  7.35 Net u_top.g_os.u_arr.g_row[3].g_col[2].u_pe.prod_TRELLIS_FF_Q_10_DI_LUT4_Z_D_LUT4_Z_C_LUT4_D_Z_CCU2C_S1_S0_LUT4_Z_D_LUT4_C_Z_LUT4_Z_C_LUT4_D_Z[2] (56,12) -> (55,13)
+Info:                          Sink u_top.g_os.u_arr.g_row[3].g_col[2].u_pe.prod_TRELLIS_FF_Q_10_DI_LUT4_Z_D_LUT4_Z_C_LUT4_D_Z_CCU2C_S1_S0_LUT4_Z_D_LUT4_C_Z_LUT4_Z_D_LUT4_Z_D_LUT4_D_Z_L6MUX21_SD_Z_L6MUX21_Z_SD_L6MUX21_Z_1_D0_L6MUX21_Z_D0_PFUMX_Z_ALUT_LUT4_Z.C
+Info:                          Defined in:
+Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/cells_map_trellis.v:108.23-108.24
+Info:      logic  0.24  7.58 Source u_top.g_os.u_arr.g_row[3].g_col[2].u_pe.prod_TRELLIS_FF_Q_10_DI_LUT4_Z_D_LUT4_Z_C_LUT4_D_Z_CCU2C_S1_S0_LUT4_Z_D_LUT4_C_Z_LUT4_Z_D_LUT4_Z_D_LUT4_D_Z_L6MUX21_SD_Z_L6MUX21_Z_SD_L6MUX21_Z_1_D0_L6MUX21_Z_D0_PFUMX_Z_ALUT_LUT4_Z.F
+Info:    routing  0.00  7.58 Net u_top.g_os.u_arr.g_row[3].g_col[2].u_pe.prod_TRELLIS_FF_Q_10_DI_LUT4_Z_D_LUT4_Z_C_LUT4_D_Z_CCU2C_S1_S0_LUT4_Z_D_LUT4_C_Z_LUT4_Z_D_LUT4_Z_D_LUT4_D_Z_L6MUX21_SD_Z_L6MUX21_Z_SD_L6MUX21_Z_1_D0_L6MUX21_Z_D0_PFUMX_Z_ALUT (55,13) -> (55,13)
+Info:                          Sink u_top.g_os.u_arr.g_row[3].g_col[2].u_pe.prod_TRELLIS_FF_Q_10_DI_LUT4_Z_D_LUT4_Z_C_LUT4_D_Z_CCU2C_S1_S0_LUT4_Z_D_LUT4_C_Z_LUT4_Z_D_LUT4_Z_D_LUT4_D_Z_L6MUX21_SD_Z_L6MUX21_Z_SD_L6MUX21_Z_1_D0_L6MUX21_Z_D0_PFUMX_Z_BLUT_LUT4_Z.F1
+Info:                          Defined in:
+Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/cells_map_trellis.v:157.22-157.24
+Info:      logic  0.17  7.75 Source u_top.g_os.u_arr.g_row[3].g_col[2].u_pe.prod_TRELLIS_FF_Q_10_DI_LUT4_Z_D_LUT4_Z_C_LUT4_D_Z_CCU2C_S1_S0_LUT4_Z_D_LUT4_C_Z_LUT4_Z_D_LUT4_Z_D_LUT4_D_Z_L6MUX21_SD_Z_L6MUX21_Z_SD_L6MUX21_Z_1_D0_L6MUX21_Z_D0_PFUMX_Z_BLUT_LUT4_Z.OFX
+Info:    routing  0.00  7.75 Net u_top.g_os.u_arr.g_row[3].g_col[2].u_pe.prod_TRELLIS_FF_Q_10_DI_LUT4_Z_D_LUT4_Z_C_LUT4_D_Z_CCU2C_S1_S0_LUT4_Z_D_LUT4_C_Z_LUT4_Z_D_LUT4_Z_D_LUT4_D_Z_L6MUX21_SD_Z_L6MUX21_Z_SD_L6MUX21_Z_1_D0_L6MUX21_Z_D0 (55,13) -> (55,13)
+Info:                          Sink u_top.g_os.u_arr.g_row[3].g_col[2].u_pe.prod_TRELLIS_FF_Q_10_DI_LUT4_Z_D_LUT4_Z_C_LUT4_D_Z_CCU2C_S1_S0_LUT4_Z_D_LUT4_C_Z_LUT4_Z_D_LUT4_Z_D_LUT4_D_Z_L6MUX21_SD_Z_L6MUX21_Z_SD_L6MUX21_Z_1_D0_L6MUX21_Z_D1_PFUMX_Z_ALUT_LUT4_Z.FXA
+Info:                          Defined in:
+Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/cells_map_trellis.v:157.50-157.52
+Info:      logic  0.24  7.99 Source u_top.g_os.u_arr.g_row[3].g_col[2].u_pe.prod_TRELLIS_FF_Q_10_DI_LUT4_Z_D_LUT4_Z_C_LUT4_D_Z_CCU2C_S1_S0_LUT4_Z_D_LUT4_C_Z_LUT4_Z_D_LUT4_Z_D_LUT4_D_Z_L6MUX21_SD_Z_L6MUX21_Z_SD_L6MUX21_Z_1_D0_L6MUX21_Z_D1_PFUMX_Z_ALUT_LUT4_Z.OFX
+Info:    routing  0.00  7.99 Net u_top.g_os.u_arr.g_row[3].g_col[2].u_pe.prod_TRELLIS_FF_Q_10_DI_LUT4_Z_D_LUT4_Z_C_LUT4_D_Z_CCU2C_S1_S0_LUT4_Z_D_LUT4_C_Z_LUT4_Z_D_LUT4_Z_D_LUT4_D_Z_L6MUX21_SD_Z_L6MUX21_Z_SD_L6MUX21_Z_1_D0 (55,13) -> (55,13)
+Info:                          Sink u_top.g_os.u_arr.g_row[3].g_col[2].u_pe.prod_TRELLIS_FF_Q_10_DI_LUT4_Z_D_LUT4_Z_C_LUT4_D_Z_CCU2C_S1_S0_LUT4_Z_D_LUT4_C_Z_LUT4_Z_D_LUT4_Z_D_LUT4_D_Z_L6MUX21_SD_Z_L6MUX21_Z_SD_L6MUX21_Z_1_D1_L6MUX21_Z_D0_PFUMX_Z_ALUT_LUT4_Z.FXA
+Info:                          Defined in:
+Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/cells_map_trellis.v:157.66-157.68
+Info:      logic  0.24  8.23 Source u_top.g_os.u_arr.g_row[3].g_col[2].u_pe.prod_TRELLIS_FF_Q_10_DI_LUT4_Z_D_LUT4_Z_C_LUT4_D_Z_CCU2C_S1_S0_LUT4_Z_D_LUT4_C_Z_LUT4_Z_D_LUT4_Z_D_LUT4_D_Z_L6MUX21_SD_Z_L6MUX21_Z_SD_L6MUX21_Z_1_D1_L6MUX21_Z_D0_PFUMX_Z_ALUT_LUT4_Z.OFX
+Info:    routing  0.68  8.91 Net u_top.g_os.u_arr.g_row[3].g_col[2].u_pe.prod_TRELLIS_FF_Q_10_DI_LUT4_Z_D_LUT4_Z_C_LUT4_D_Z_CCU2C_S1_S0_LUT4_Z_D_LUT4_C_Z_LUT4_Z_D_LUT4_Z_D_LUT4_D_Z_L6MUX21_SD_Z_L6MUX21_Z_SD[4] (55,13) -> (55,11)
+Info:                          Sink u_top.g_os.u_arr.g_row[3].g_col[2].u_pe.prod_TRELLIS_FF_Q_10_DI_LUT4_Z_D_LUT4_Z_C_LUT4_D_Z_CCU2C_S1_S0_LUT4_Z_D_LUT4_C_Z_LUT4_Z_C_LUT4_D_Z_LUT4_Z_B_LUT4_Z_D_CCU2C_S0_COUT_CCU2C_CIN_S1_LUT4_D_Z_PFUMX_Z_BLUT_LUT4_Z.M
+Info:                          Defined in:
+Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/cells_map_trellis.v:108.23-108.24
+Info:      logic  0.26  9.16 Source u_top.g_os.u_arr.g_row[3].g_col[2].u_pe.prod_TRELLIS_FF_Q_10_DI_LUT4_Z_D_LUT4_Z_C_LUT4_D_Z_CCU2C_S1_S0_LUT4_Z_D_LUT4_C_Z_LUT4_Z_C_LUT4_D_Z_LUT4_Z_B_LUT4_Z_D_CCU2C_S0_COUT_CCU2C_CIN_S1_LUT4_D_Z_PFUMX_Z_BLUT_LUT4_Z.OFX
+Info:    routing  0.69  9.85 Net u_top.g_os.u_arr.g_row[3].g_col[2].u_pe.prod_TRELLIS_FF_Q_10_DI_LUT4_Z_D_LUT4_Z_C_LUT4_D_Z_CCU2C_S1_S0_LUT4_Z_D_LUT4_C_Z_LUT4_Z_C_LUT4_D_Z_LUT4_Z_B_LUT4_Z_D_CCU2C_S0_COUT_CCU2C_CIN_S1_LUT4_D_Z[6] (55,11) -> (54,12)
+Info:                          Sink u_top.g_os.u_arr.g_row[3].g_col[2].u_pe.prod_TRELLIS_FF_Q_10_DI_LUT4_Z_D_LUT4_Z_C_LUT4_D_Z_CCU2C_S1_S0_LUT4_Z_D_LUT4_C_Z_LUT4_Z_D_LUT4_Z_D_LUT4_D_1_Z_LUT4_D_Z_CCU2C_S0_B1_L6MUX21_Z_D1_L6MUX21_Z_D0_PFUMX_Z_ALUT_LUT4_Z.M
+Info:                          Defined in:
+Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/cells_map_trellis.v:108.23-108.24
+Info:      logic  0.26  10.11 Source u_top.g_os.u_arr.g_row[3].g_col[2].u_pe.prod_TRELLIS_FF_Q_10_DI_LUT4_Z_D_LUT4_Z_C_LUT4_D_Z_CCU2C_S1_S0_LUT4_Z_D_LUT4_C_Z_LUT4_Z_D_LUT4_Z_D_LUT4_D_1_Z_LUT4_D_Z_CCU2C_S0_B1_L6MUX21_Z_D1_L6MUX21_Z_D0_PFUMX_Z_ALUT_LUT4_Z.OFX
+Info:    routing  0.47  10.58 Net u_top.g_os.u_arr.g_row[3].g_col[2].u_pe.prod_TRELLIS_FF_Q_10_DI_LUT4_Z_D_LUT4_Z_C_LUT4_D_Z_CCU2C_S1_S0_LUT4_Z_D_LUT4_C_Z_LUT4_Z_D_LUT4_Z_D_LUT4_D_1_Z_LUT4_D_Z_CCU2C_S0_B1[0] (54,12) -> (55,11)
+Info:                          Sink u_top.g_os.u_arr.g_row[3].g_col[2].u_pe.prod_TRELLIS_FF_Q_10_DI_LUT4_Z_D_LUT4_Z_C_LUT4_D_Z_CCU2C_S1_S0_LUT4_Z_D_LUT4_C_Z_LUT4_Z_D_LUT4_Z_D_LUT4_D_1_Z_LUT4_D_Z_CCU2C_S0_COUT_CCU2C_CIN_A0_LUT4_Z.A
+Info:                          Defined in:
+Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/cells_map_trellis.v:108.23-108.24
+Info:      logic  0.24  10.81 Source u_top.g_os.u_arr.g_row[3].g_col[2].u_pe.prod_TRELLIS_FF_Q_10_DI_LUT4_Z_D_LUT4_Z_C_LUT4_D_Z_CCU2C_S1_S0_LUT4_Z_D_LUT4_C_Z_LUT4_Z_D_LUT4_Z_D_LUT4_D_1_Z_LUT4_D_Z_CCU2C_S0_COUT_CCU2C_CIN_A0_LUT4_Z.F
+Info:    routing  1.18  11.99 Net u_top.g_os.u_arr.g_row[3].g_col[2].u_pe.prod_TRELLIS_FF_Q_10_DI_LUT4_Z_D_LUT4_Z_C_LUT4_D_Z_CCU2C_S1_S0_LUT4_Z_D_LUT4_C_Z_LUT4_Z_D_LUT4_Z_D_LUT4_D_1_Z_LUT4_D_Z_CCU2C_S0_COUT_CCU2C_CIN_A0 (55,11) -> (55,8)
+Info:                          Sink u_top.g_os.u_arr.g_row[3].g_col[2].u_pe.prod_TRELLIS_FF_Q_10_DI_LUT4_Z_D_LUT4_Z_C_LUT4_D_Z_CCU2C_S1_S0_LUT4_Z_D_LUT4_C_Z_LUT4_Z_D_LUT4_Z_D_LUT4_D_1_Z_LUT4_D_Z_CCU2C_S0_COUT_CCU2C_CIN$CCU2_COMB0.A
+Info:      logic  0.45  12.44 Source u_top.g_os.u_arr.g_row[3].g_col[2].u_pe.prod_TRELLIS_FF_Q_10_DI_LUT4_Z_D_LUT4_Z_C_LUT4_D_Z_CCU2C_S1_S0_LUT4_Z_D_LUT4_C_Z_LUT4_Z_D_LUT4_Z_D_LUT4_D_1_Z_LUT4_D_Z_CCU2C_S0_COUT_CCU2C_CIN$CCU2_COMB0.FCO
+Info:    routing  0.00  12.44 Net u_top.g_os.u_arr.g_row[3].g_col[2].u_pe.prod_TRELLIS_FF_Q_10_DI_LUT4_Z_D_LUT4_Z_C_LUT4_D_Z_CCU2C_S1_S0_LUT4_Z_D_LUT4_C_Z_LUT4_Z_D_LUT4_Z_D_LUT4_D_1_Z_LUT4_D_Z_CCU2C_S0_COUT_CCU2C_CIN$CCU2_FCI_INT (55,8) -> (55,8)
+Info:                          Sink u_top.g_os.u_arr.g_row[3].g_col[2].u_pe.prod_TRELLIS_FF_Q_10_DI_LUT4_Z_D_LUT4_Z_C_LUT4_D_Z_CCU2C_S1_S0_LUT4_Z_D_LUT4_C_Z_LUT4_Z_D_LUT4_Z_D_LUT4_D_1_Z_LUT4_D_Z_CCU2C_S0_COUT_CCU2C_CIN$CCU2_COMB1.FCI
+Info:      logic  0.40  12.84 Source u_top.g_os.u_arr.g_row[3].g_col[2].u_pe.prod_TRELLIS_FF_Q_10_DI_LUT4_Z_D_LUT4_Z_C_LUT4_D_Z_CCU2C_S1_S0_LUT4_Z_D_LUT4_C_Z_LUT4_Z_D_LUT4_Z_D_LUT4_D_1_Z_LUT4_D_Z_CCU2C_S0_COUT_CCU2C_CIN$CCU2_COMB1.F
+Info:    routing  0.73  13.57 Net u_top.g_os.u_arr.g_row[3].g_col[2].u_pe.prod_TRELLIS_FF_Q_10_DI_LUT4_Z_D_LUT4_Z_C_LUT4_D_Z_CCU2C_S1_S0_LUT4_Z_D_LUT4_C_Z_LUT4_Z_D_LUT4_Z_D_LUT4_D_1_Z_LUT4_D_Z_CCU2C_S0_COUT_CCU2C_CIN_S1[4] (55,8) -> (54,9)
+Info:                          Sink u_top.g_os.u_arr.g_row[3].g_col[2].u_pe.prod_TRELLIS_FF_Q_10_DI_LUT4_Z_D_LUT4_Z_C_LUT4_D_C_LUT4_D_Z_LUT4_Z_D_LUT4_D_Z_LUT4_Z.D
+Info:                          Defined in:
+Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/cells_map_trellis.v:108.23-108.24
+Info:      logic  0.24  13.81 Source u_top.g_os.u_arr.g_row[3].g_col[2].u_pe.prod_TRELLIS_FF_Q_10_DI_LUT4_Z_D_LUT4_Z_C_LUT4_D_C_LUT4_D_Z_LUT4_Z_D_LUT4_D_Z_LUT4_Z.F
+Info:    routing  0.77  14.58 Net u_top.g_os.u_arr.g_row[3].g_col[2].u_pe.prod_TRELLIS_FF_Q_10_DI_LUT4_Z_D_LUT4_Z_C_LUT4_D_C_LUT4_D_Z_LUT4_Z_D_LUT4_D_Z[4] (54,9) -> (54,8)
+Info:                          Sink u_top.g_os.u_arr.g_row[3].g_col[2].u_pe.prod_TRELLIS_FF_Q_10_DI_LUT4_Z_D_LUT4_Z_C_LUT4_D_Z_CCU2C_S1_COUT_CCU2C_CIN_S0_PFUMX_Z_BLUT_LUT4_Z.M
+Info:                          Defined in:
+Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/cells_map_trellis.v:108.23-108.24
+Info:      logic  0.26  14.83 Source u_top.g_os.u_arr.g_row[3].g_col[2].u_pe.prod_TRELLIS_FF_Q_10_DI_LUT4_Z_D_LUT4_Z_C_LUT4_D_Z_CCU2C_S1_COUT_CCU2C_CIN_S0_PFUMX_Z_BLUT_LUT4_Z.OFX
+Info:    routing  1.14  15.97 Net u_top.g_os.u_arr.g_row[3].g_col[2].u_pe.prod_TRELLIS_FF_Q_10_DI_LUT4_Z_D_LUT4_Z_C_LUT4_D_Z_CCU2C_S1_COUT_CCU2C_CIN_S0[1] (54,8) -> (58,8)
+Info:                          Sink u_top.g_os.u_arr.g_row[3].g_col[2].u_pe.prod_TRELLIS_FF_Q_10_DI_LUT4_Z_D_LUT4_Z_C_LUT4_D_Z_CCU2C_S1_COUT_CCU2C_CIN$CCU2_COMB0.B
+Info:                          Defined in:
+Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/cells_map_trellis.v:108.23-108.24
+Info:      logic  0.45  16.42 Source u_top.g_os.u_arr.g_row[3].g_col[2].u_pe.prod_TRELLIS_FF_Q_10_DI_LUT4_Z_D_LUT4_Z_C_LUT4_D_Z_CCU2C_S1_COUT_CCU2C_CIN$CCU2_COMB0.FCO
+Info:    routing  0.00  16.42 Net u_top.g_os.u_arr.g_row[3].g_col[2].u_pe.prod_TRELLIS_FF_Q_10_DI_LUT4_Z_D_LUT4_Z_C_LUT4_D_Z_CCU2C_S1_COUT_CCU2C_CIN$CCU2_FCI_INT (58,8) -> (58,8)
+Info:                          Sink u_top.g_os.u_arr.g_row[3].g_col[2].u_pe.prod_TRELLIS_FF_Q_10_DI_LUT4_Z_D_LUT4_Z_C_LUT4_D_Z_CCU2C_S1_COUT_CCU2C_CIN$CCU2_COMB1.FCI
+Info:      logic  0.40  16.82 Source u_top.g_os.u_arr.g_row[3].g_col[2].u_pe.prod_TRELLIS_FF_Q_10_DI_LUT4_Z_D_LUT4_Z_C_LUT4_D_Z_CCU2C_S1_COUT_CCU2C_CIN$CCU2_COMB1.F
+Info:    routing  0.59  17.42 Net u_top.g_os.u_arr.g_row[3].g_col[2].u_pe.prod_TRELLIS_FF_Q_10_DI_LUT4_Z_D_LUT4_Z_C_LUT4_D_Z_CCU2C_S1_COUT_CCU2C_CIN_S1[2] (58,8) -> (58,8)
+Info:                          Sink u_top.g_os.u_arr.g_row[3].g_col[2].u_pe.prod_TRELLIS_FF_Q_8_DI_LUT4_Z.D
+Info:                          Defined in:
+Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/cells_map_trellis.v:108.23-108.24
+Info:      logic  0.24  17.65 Source u_top.g_os.u_arr.g_row[3].g_col[2].u_pe.prod_TRELLIS_FF_Q_8_DI_LUT4_Z.F
+Info:    routing  0.13  17.78 Net u_top.g_os.u_arr.g_row[3].g_col[2].u_pe.prod_TRELLIS_FF_Q_8_DI (58,8) -> (58,8)
+Info:                          Sink u_top.g_os.u_arr.g_row[3].g_col[2].u_pe.prod_TRELLIS_FF_Q_8.DI
+Info:      setup  0.00  17.78 Source u_top.g_os.u_arr.g_row[3].g_col[2].u_pe.prod_TRELLIS_FF_Q_8.DI
+Info: 6.45 ns logic, 11.34 ns routing
+
+Info: Critical path report for cross-domain path '<async>' -> 'posedge $glbnet$clk$TRELLIS_IO_IN':
+Info:       type curr  total name
+Info:     source  0.00  0.00 Source bus_wdata[5]$tr_io.O
+Info:    routing  5.96  5.96 Net bus_wdata[5]$TRELLIS_IO_IN (13,95) -> (73,53)
+Info:                          Sink u_top.u_buf.h_wdata_TRELLIS_FF_Q_6.M
+Info:                          Defined in:
+Info:                               syn/accel_wrap.v:22.24-22.33
+Info:      setup  0.00  5.96 Source u_top.u_buf.h_wdata_TRELLIS_FF_Q_6.M
+Info: 0.00 ns logic, 5.96 ns routing
+
+Info: Critical path report for cross-domain path 'posedge $glbnet$clk$TRELLIS_IO_IN' -> '<async>':
+Info:       type curr  total name
+Info:   clk-to-q  0.52  0.52 Source bus_rdata_TRELLIS_FF_Q_22.Q
+Info:    routing  7.22  7.75 Net bus_rdata[20]$TRELLIS_IO_OUT (93,47) -> (18,95)
+Info:                          Sink bus_rdata[20]$tr_io.I
+Info:                          Defined in:
+Info:                               syn/accel_wrap.v:25.24-25.33
+Info: 0.52 ns logic, 7.22 ns routing
+
+Warning: Max frequency for clock '$glbnet$clk$TRELLIS_IO_IN': 56.24 MHz (FAIL at 100.00 MHz)
+
+Info: Max delay <async>                           -> posedge $glbnet$clk$TRELLIS_IO_IN: 5.96 ns
+Info: Max delay posedge $glbnet$clk$TRELLIS_IO_IN -> <async>                          : 7.75 ns
+
+Info: Slack histogram:
+Info:  legend: times are in ps
+Info:          * represents 44 endpoint(s)
+Info:          + represents [1,44) endpoint(s)
+Info: [ -7782,  -6940) |+
+Info: [ -6940,  -6098) |**+
+Info: [ -6098,  -5256) |****+
+Info: [ -5256,  -4414) |***********+
+Info: [ -4414,  -3572) |******+
+Info: [ -3572,  -2730) |******+
+Info: [ -2730,  -1888) |******+
+Info: [ -1888,  -1046) |******* 
+Info: [ -1046,   -204) |******+
+Info: [  -204,    638) |********************+
+Info: [   638,   1480) |***********************************************+
+Info: [  1480,   2322) |************************************************************ 
+Info: [  2322,   3164) |***************************************+
+Info: [  3164,   4006) |**************+
+Info: [  4006,   4848) |***************+
+Info: [  4848,   5690) |*************************************+
+Info: [  5690,   6532) |*********************************+
+Info: [  6532,   7374) |*******************+
+Info: [  7374,   8216) |***************************+
+Info: [  8216,   9058) |*******************+
+1 warning, 0 errors
+
+Info: Program finished normally.

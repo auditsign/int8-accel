@@ -10,8 +10,11 @@
    plus EXACT with DSPs allowed (synth_ecp5, the multiplier in one MULT18X18D).
 2. Full accelerator (syn/accel_wrap.v) at N_ARR = 8 for EXACT, DRUM4 and DRUM_RC with -nodsp
    (syn/ecp5.ys, @OPTS@ = -nodsp: the PE multipliers and the PPU's multipliers in LUTs), and EXACT
-   with DSPs allowed (the flow Project B reports; built here from the working-tree RTL, so it is
-   not Project B's published figure, which comes from project-b-final).
+   with DSPs allowed (the flow Project B reports; built here from Project 3's sources, so it is
+   not Project B's published figure, which comes from project-b-final); and EXACT, DRUM4, TRUNC8
+   and DRUM_RC in the hybrid flow (syn/ecp5_hybrid.ys, Project 1's realistic flow: the PPU's
+   multipliers on DSPs, the PE multipliers in LUTs with the Yosys Booth pass). All accelerator
+   rows from one source (run_synth.AX_SRC).
 LUT4 = nextpnr TRELLIS_COMB used (including the LUTs of CCU2C carry cells), Fmax = nextpnr
 post-route estimate, median of the seeds. No power figures.
 --part pe | acc | all (default all). AX5's cost proxy reads the PE part. Writes results/ax_synth.json
@@ -35,7 +38,10 @@ OUT = "results/ax_synth.json"
 LOGS = os.path.join(rs.ROOT, "results", "synth_logs", "ax")
 N_ACC = 8
 PE_FLOWS = {"nodsp": ("ax_pe.ys", "-nodsp"), "booth": ("ax_pe_booth.ys", rs.SOFT_MUL_PASS), "dsp": ("ax_pe.ys", "")}
-ACC_BUILDS = (("EXACT", "nodsp"), ("DRUM4", "nodsp"), ("DRUM_RC", "nodsp"), ("EXACT", "dsp"))
+# hybrid: Project 1's / Project B's N_ARR = 16 flow (syn/ecp5_hybrid.ys): the PPU's multipliers on DSPs,
+# the PE multipliers in LUTs with the Yosys Booth pass (review item 3, the realistic flow)
+ACC_BUILDS = (("EXACT", "nodsp"), ("DRUM4", "nodsp"), ("DRUM_RC", "nodsp"), ("EXACT", "dsp"),
+              ("EXACT", "hybrid"), ("DRUM4", "hybrid"), ("TRUNC8", "hybrid"), ("DRUM_RC", "hybrid"))
 
 
 PE_NAMES = cores.NAMES + cores.CONTROLS       # the controls: exact, through the wrapper / TRUNC's array
@@ -75,7 +81,11 @@ def pe_synth(name, flow):
 
 def acc_synth(name, flow):
     out = os.path.join(rs.BUILD, f"ax_acc_N{N_ACC}_{name}_{flow}")
-    cells = rs.yosys("ecp5.ys", N_ACC, out, "-nodsp" if flow == "nodsp" else "", f"-set AXM {cores.AXM_CODE[name]}")
+    ch = f"-set AXM {cores.AXM_CODE[name]}"
+    if flow == "hybrid":
+        cells = rs.yosys("ecp5_hybrid.ys", N_ACC, out, rs.SOFT_MUL_PASS, ch)
+    else:
+        cells = rs.yosys("ecp5.ys", N_ACC, out, "-nodsp" if flow == "nodsp" else "", ch)
     return ("acc", name, flow), out, cells
 
 
@@ -173,7 +183,7 @@ def main():
             f"{n} {pe[n]['nodsp'].get('lut4')} / {pe[n]['booth'].get('lut4')}, "
             f"{pe[n]['nodsp'].get('fmax_mhz_median', 0):.1f} MHz" for n in PE_NAMES), flush=True)
     if args.part in ("acc", "all"):
-        with ThreadPoolExecutor(4) as ex:
+        with ThreadPoolExecutor(len(ACC_BUILDS)) as ex:
             builds = list(ex.map(lambda a: acc_synth(*a), ACC_BUILDS))
         done = run_builds(builds)
         acc = {f"{name}_{flow}": {"axm": name, "flow": flow, "n_arr": N_ACC, **e}
@@ -183,7 +193,13 @@ def main():
             if acc[k].get("placed") and base.get("placed"):
                 acc[k]["lut4_vs_exact_nodsp"] = acc[k]["lut4"] / base["lut4"]
                 acc[k]["fmax_vs_exact_nodsp"] = acc[k]["fmax_mhz_median"] / base["fmax_mhz_median"]
+        for v in acc.values():                 # against EXACT in the same flow
+            b = acc.get(f"EXACT_{v['flow']}", {})
+            if v.get("placed") and b.get("placed"):
+                v["lut4_vs_exact_same_flow"] = v["lut4"] / b["lut4"]
+                v["fmax_vs_exact_same_flow"] = v["fmax_mhz_median"] / b["fmax_mhz_median"]
         res["accelerator"] = acc
+        res["accelerator_source"] = f"commit {rs.AX_SRC} (run_synth.AX_SRC)"
         print("ax-synth accelerator N8: " + "; ".join(
             f"{k} {v.get('lut4')} LUT4 {v.get('mult18x18d')} DSP {v.get('fmax_mhz_median', 0):.2f} MHz"
             if v.get("placed") else f"{k} not placed ({v.get('reason')})" for k, v in acc.items()), flush=True)
