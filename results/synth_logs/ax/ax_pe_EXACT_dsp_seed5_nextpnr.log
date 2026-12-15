@@ -19,7 +19,7 @@ Info:     32 FFs paired with LUTs.
 Info: Generating derived timing constraints...
 Info: Promoting globals...
 Info:     promoting clock net clk$TRELLIS_IO_IN to global network
-Info: Checksum: 0x07953312
+Info: Checksum: 0xf764cddd
 
 Info: Device utilisation:
 Info: 	          TRELLIS_IO:     104/    205    50%
@@ -59,9 +59,9 @@ Info:     at initial placer iter 1, wirelen = 8317
 Info:     at initial placer iter 2, wirelen = 8297
 Info:     at initial placer iter 3, wirelen = 8289
 Info: Running main analytical placer, max placement attempts per cell = 10658.
-Info:     at iteration #1, type ALL: wirelen solved = 8278, spread = 8392, legal = 8450; time = 0.06s
-Info: HeAP Placer Time: 0.43s
-Info:   of which solving equations: 0.02s
+Info:     at iteration #1, type ALL: wirelen solved = 8278, spread = 8392, legal = 8450; time = 0.04s
+Info: HeAP Placer Time: 0.26s
+Info:   of which solving equations: 0.01s
 Info:   of which spreading cells: 0.01s
 Info:   of which strict legalisation: 0.00s
 
@@ -70,7 +70,7 @@ Info:   at iteration #1: temp = 0.000000, timing cost = 168, wirelen = 8450
 Info:   at iteration #5: temp = 0.000000, timing cost = 47, wirelen = 6770
 Info:   at iteration #10: temp = 0.000000, timing cost = 35, wirelen = 6804
 Info:   at iteration #10: temp = 0.000000, timing cost = 33, wirelen = 6788 
-Info: SA placement time 0.20s
+Info: SA placement time 0.11s
 
 Info: Max frequency for clock '$glbnet$clk$TRELLIS_IO_IN': 160.98 MHz (PASS at 100.00 MHz)
 
@@ -101,7 +101,7 @@ Info: [  7836,   8089) |*
 Info: [  8089,   8342) |*** 
 Info: [  8342,   8595) |******* 
 Info: [  8595,   8848) |***** 
-Info: Checksum: 0x7f845600
+Info: Checksum: 0x0c9f51ff
 Info: Routing globals...
 Info:     routing clock net $glbnet$clk$TRELLIS_IO_IN using global 8
 
@@ -110,10 +110,10 @@ Info: Setting up routing queue.
 Info: Routing 450 arcs.
 Info:            |   (re-)routed arcs  |   delta    | remaining|       time spent     |
 Info:    IterCnt |  w/ripup   wo/ripup |  w/r  wo/r |      arcs| batch(sec) total(sec)|
-Info:        603 |      105        480 |  105   480 |         0|       1.32       1.32|
+Info:        603 |      105        480 |  105   480 |         0|       0.59       0.59|
 Info: Routing complete.
-Info: Router1 time 1.32s
-Info: Checksum: 0x9f08c026
+Info: Router1 time 0.59s
+Info: Checksum: 0xc26b6751
 
 Info: Critical path report for clock '$glbnet$clk$TRELLIS_IO_IN' (posedge -> posedge):
 Info:       type curr  total name
@@ -121,12 +121,12 @@ Info:   clk-to-q  0.52  0.52 Source u_pe.g_mul8.u_mul.a_TRELLIS_FF_Q.Q
 Info:    routing  1.34  1.87 Net u_pe.g_mul8.u_mul.a[6] (74,37) -> (74,34)
 Info:                          Sink u_pe.p_MULT18X18D_P9.A6
 Info:                          Defined in:
-Info:                               rtl/pe_mul.v:16.31-16.32
+Info:                               rtl/pe_mul.v:17.31-17.32
 Info:      logic  3.93  5.79 Source u_pe.p_MULT18X18D_P9.P2
 Info:    routing  1.10  6.90 Net u_pe.p[2] (74,34) -> (74,35)
 Info:                          Sink u_pe.prod_TRELLIS_FF_Q_3.M
 Info:                          Defined in:
-Info:                               rtl/pe.v:58.24-58.25
+Info:                               rtl/pe.v:64.24-64.25
 Info:      setup  0.00  6.90 Source u_pe.prod_TRELLIS_FF_Q_3.M
 Info: 4.45 ns logic, 2.44 ns routing
 
@@ -136,7 +136,7 @@ Info:     source  0.00  0.00 Source b_in[5]$tr_io.O
 Info:    routing  7.14  7.14 Net b_in[5]$TRELLIS_IO_IN (13,95) -> (73,35)
 Info:                          Sink u_pe.g_mul8.u_mul.b_TRELLIS_FF_Q_6.M
 Info:                          Defined in:
-Info:                               syn/pe_wrap.v:19.24-19.28
+Info:                               syn/pe_wrap.v:20.24-20.28
 Info:      setup  0.00  7.14 Source u_pe.g_mul8.u_mul.b_TRELLIS_FF_Q_6.M
 Info: 0.00 ns logic, 7.14 ns routing
 
@@ -146,7 +146,7 @@ Info:   clk-to-q  0.52  0.52 Source acc_TRELLIS_FF_Q_8.Q
 Info:    routing  6.82  7.35 Net acc[7]$TRELLIS_IO_OUT (75,32) -> (18,95)
 Info:                          Sink acc[7]$tr_io.I
 Info:                          Defined in:
-Info:                               rtl/pe.v:48.24-48.27
+Info:                               rtl/pe.v:54.24-54.27
 Info: 0.52 ns logic, 6.82 ns routing
 
 Info: Max frequency for clock '$glbnet$clk$TRELLIS_IO_IN': 145.01 MHz (PASS at 100.00 MHz)

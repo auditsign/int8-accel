@@ -45,9 +45,10 @@ PB_TAG = "project-b-final"
 # Project 1's synthesis sources: the last commit before Project 3 (its rtl/ and syn/ differ from
 # 598e5b7, which produced results/mp_synth.json and mp_stretch_s2.json, only in comments).
 P1_SRC = "4670de7"
-# Project 3's synthesis sources (scripts/ax_synth.py): the AX6 commit, so later RTL edits (stretch
-# goal S2's AX_LOA in pe.v) cannot move results/ax_synth.json, which AX5's cost proxy also reads.
-AX_SRC = "a684b4f"
+# Project 3's synthesis sources (scripts/ax_synth.py), so later RTL edits cannot move results/ax_synth.json,
+# which AX5's cost proxy also reads. First the AX6 commit (a684b4f); since review item 2 the commit that
+# added the exact area controls EXACT_SM and TRUNC0 (321eb5a), which reproduces every AX6 PE number.
+AX_SRC = "321eb5a"
 SIZES = (4, 8, 16)
 SEEDS = (1, 2, 3, 4, 5)
 ECP5_DSP = 156          # MULT18X18D on the LFE5U-85F

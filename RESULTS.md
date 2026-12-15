@@ -50,9 +50,10 @@ Generated from `git log` by `scripts/revisions.py` (`make results`); the tags ar
 - `52f4f12` ax phase 8: stretch goals S1 (layer sensitivity), S2 (LOA accumulation), S3 (CIFAR-10) — numbers: none changed; some added
 - `3aa31df` ax phase 9: final — numbers: none changed; some added
 
-**After `project-3-final`** (`3aa31df`): 0 commits
+**After `project-3-final`** (`3aa31df`): 2 commits
 
-- none
+- `b773148` ax review 1: magnitude bias, signed MRE, TRUNC compensation limitation — numbers: none changed; some added
+- `321eb5a` ax review 2a: exact area controls EXACT_SM and TRUNC0 in pe_mul — numbers: changed, Project 3: 1 results/ value (ax_unit.json)
 <!-- END:revisions -->
 
 ## Project B: INT8 systolic-array CNN accelerator
@@ -676,7 +677,7 @@ every RTL run). No power numbers. Nothing ran on hardware.
 
 <!-- BEGIN:ax_headline -->
 - **Accuracy before -> after error-aware fine-tuning (integer model, 10,000 MNIST test images):** EXACT 98.45% -> 98.63%, TRUNC4 98.43% -> 98.69%, TRUNC6 98.40% -> 98.64%, TRUNC8 97.24% -> 98.22%, MITCHELL 98.40% -> 98.65%, DRUM3 98.16% -> 98.43%, DRUM4 98.43% -> 98.60%, DRUM5 98.45% -> 98.61%. EXACT, fine-tuned the same way, is the control for the extra training.
-- **PE area and speed (one PE, ECP5, `synth_ecp5 -nodsp`, nextpnr LUT4, median Fmax of 5 seeds; change vs EXACT 374 LUT4 at 118.1 MHz):** TRUNC4 321 (-14.2%) at 72.2 MHz, TRUNC6 302 (-19.3%) at 70.1 MHz, TRUNC8 212 (-43.3%) at 84.3 MHz, MITCHELL 335 (-10.4%) at 60.7 MHz, DRUM3 248 (-33.7%) at 64.1 MHz, DRUM4 284 (-24.1%) at 62.6 MHz, DRUM5 323 (-13.6%) at 61.3 MHz. DRUM_RC (k = 8, 5, 4, 3 at run time) is larger than EXACT: 481 LUT4 (+28.6%) at 48.9 MHz. Every approximate PE has a lower Fmax estimate than EXACT. Against Yosys's Booth-mapped exact multiplier (Project B's soft-multiplier flow: EXACT 259 LUT4 at 130.4 MHz), only TRUNC8 (213) and DRUM3 (258) are smaller in the same flow.
+- **PE area and speed (one PE, ECP5, `synth_ecp5 -nodsp`, nextpnr LUT4, median Fmax of 5 seeds; change vs EXACT 374 LUT4 at 118.1 MHz):** TRUNC4 321 (-14.2%) at 72.2 MHz, TRUNC6 302 (-19.3%) at 70.1 MHz, TRUNC8 212 (-43.3%) at 84.3 MHz, MITCHELL 335 (-10.4%) at 62.8 MHz, DRUM3 248 (-33.7%) at 64.1 MHz, DRUM4 284 (-24.1%) at 62.6 MHz, DRUM5 323 (-13.6%) at 61.3 MHz. DRUM_RC (k = 8, 5, 4, 3 at run time) is larger than EXACT: 481 LUT4 (+28.6%) at 48.9 MHz. Every approximate PE has a lower Fmax estimate than EXACT. Against Yosys's Booth-mapped exact multiplier (Project B's soft-multiplier flow: EXACT 259 LUT4 at 130.4 MHz), only TRUNC8 (213) and DRUM3 (258) are smaller in the same flow.
 - **Accelerator N_ARR = 8 (ECP5, `-nodsp`, nextpnr post-route, median of 5 seeds):** EXACT 44,707 LUT4 at 59.6 MHz, DRUM4 37,397 LUT4 (0.84x) at 57.9 MHz, DRUM_RC 50,865 LUT4 (1.14x) at 43.9 MHz; EXACT with DSPs: 13,164 LUT4 + 85 DSP at 65.7 MHz.
 - **DRUM_RC per-layer search (64 configurations, k for conv1/conv2/fc, front on validation accuracy):** lowest-cost RTL pick 3/3/3: validation 98.84% vs 8/8/8 99.16%, test 98.28% vs 98.59%, at 66.3% of 8/8/8's LUT cost proxy; lowest-cost configuration with 8/8/8's validation accuracy or better: 4/3/8 (validation 99.16%, test 98.52%) at 69.5% (fixed-multiplier PEs priced per layer; the run-time DRUM_RC PE itself is larger than EXACT).
 - **Bit-exact:** all 9 multipliers exhaustively against their product tables (65,536 pairs each, DRUM_RC at all 4 settings); 2,000/2,000 random GEMMs; 900/900 full-network inferences (100 per multiplier) and 300/300 for the 3 DRUM_RC picks with AXK set per layer, layer by layer against `ml/ax/int_ax.py`; cycle counts equal Project B's.
@@ -737,19 +738,32 @@ Known limitation (TRUNC compensation): `C_t` is the expected value of the droppe
 ### Synthesis
 
 <!-- BEGIN:ax_synth -->
-| Multiplier | PE LUT4 -nodsp | change vs EXACT | FF | Fmax MHz | LUT4 Booth flow | Fmax MHz Booth flow |
-| --- | --- | --- | --- | --- | --- | --- |
-| EXACT | 374 | - | 115 | 118.1 | 259 | 130.4 |
-| TRUNC4 | 321 | -14.2% | 115 | 72.2 | 321 | 73.5 |
-| TRUNC6 | 302 | -19.3% | 115 | 70.1 | 302 | 70.8 |
-| TRUNC8 | 212 | -43.3% | 115 | 84.3 | 213 | 83.9 |
-| MITCHELL | 335 | -10.4% | 115 | 60.7 | 335 | 63.5 |
-| DRUM3 | 248 | -33.7% | 115 | 64.1 | 258 | 60.5 |
-| DRUM4 | 284 | -24.1% | 115 | 62.6 | 332 | 55.3 |
-| DRUM5 | 323 | -13.6% | 115 | 61.3 | 332 | 55.7 |
-| DRUM_RC | 481 | +28.6% | 117 | 48.9 | 593 | 49.9 |
+| Multiplier | PE LUT4 -nodsp | change vs EXACT | change vs EXACT_SM (wrapper-matched) | change vs TRUNC0 | FF | Fmax MHz | LUT4 Booth flow | Fmax MHz Booth flow | best flow LUT4 | best flow vs EXACT's best (259) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| EXACT | 374 | - | - | - | 115 | 118.1 | 259 | 130.4 | 259 (Booth) | - |
+| TRUNC4 | 321 | -14.2% | -7.8% | -3.9% | 115 | 72.2 | 321 | 73.5 | 321 (Booth) | +23.9% |
+| TRUNC6 | 302 | -19.3% | -13.2% | -9.6% | 115 | 70.1 | 302 | 70.8 | 302 (Booth) | +16.6% |
+| TRUNC8 | 212 | -43.3% | -39.1% | -36.5% | 115 | 84.3 | 213 | 83.9 | 212 (-nodsp) | -18.1% |
+| MITCHELL | 335 | -10.4% | -3.7% | - | 115 | 62.8 | 335 | 63.7 | 335 (Booth) | +29.3% |
+| DRUM3 | 248 | -33.7% | -28.7% | - | 115 | 64.1 | 258 | 60.5 | 248 (-nodsp) | -4.2% |
+| DRUM4 | 284 | -24.1% | -18.4% | - | 115 | 62.6 | 332 | 54.9 | 284 (-nodsp) | +9.7% |
+| DRUM5 | 323 | -13.6% | -7.2% | - | 115 | 61.3 | 332 | 56.0 | 323 (-nodsp) | +24.7% |
+| DRUM_RC | 481 | +28.6% | +38.2% | - | 117 | 48.9 | 593 | 49.9 | 481 (-nodsp) | +85.7% |
+| EXACT_SM | 348 | -7.0% | - | - | 115 | 67.5 | 370 | 71.4 | 348 (-nodsp) | +34.4% |
+| TRUNC0 | 334 | -10.7% | -4.0% | - | 115 | 72.2 | 334 | 71.4 | 334 (Booth) | +29.0% |
+
+EXACT_SM and TRUNC0 are exact area controls (equal to EXACT on all 65,536 pairs): the approximate cores' sign-magnitude wrapper around an exact unsigned multiply, and TRUNC's partial-product array with nothing dropped. Best flow: the lower LUT4 of the two flows for each design.
 
 EXACT PE with DSPs allowed: 69 LUT4 + 1 MULT18X18D, 144.8 MHz.
+
+| Seed-1 critical path, -nodsp | delay ns | logic ns | routing ns | logic cells | carry cells | Fmax MHz (median) |
+| --- | --- | --- | --- | --- | --- | --- |
+| EXACT | 8.50 | 2.58 | 5.93 | 7 | 7 | 118.1 |
+| EXACT_SM | 14.65 | 6.16 | 8.49 | 18 | 17 | 67.5 |
+| TRUNC4 | 13.84 | 5.32 | 8.52 | 17 | 12 | 72.2 |
+| DRUM4 | 14.51 | 5.80 | 8.70 | 17 | 16 | 62.6 |
+
+The sign-magnitude wrapper limits the approximate PEs' Fmax: the same wrapper around an exact multiply (EXACT_SM) already drops the PE from 118.1 to 67.5 MHz, its seed-1 critical path growing from 8.50 ns (7 carry cells) to 14.65 ns (17), within the approximate PEs' range (TRUNC8 11.47 ns to MITCHELL 16.12 ns). EXACT_SM differs from EXACT only by the wrapper, whose operand negations and product negation put carry chains in series with the multiplier.
 
 | Accelerator N_ARR = 8 | flow | LUT4 | FF | DSP | EBR | Fmax MHz |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -765,7 +779,7 @@ EXACT PE with DSPs allowed: 69 LUT4 + 1 MULT18X18D, 144.8 MHz.
 | Level | What | Result |
 | --- | --- | --- |
 | Error model | ml/ax/cores.py tables vs an independent per-pair model, the spec's hand-worked examples | 12 tables, 0 mismatches; 16/16 examples |
-| Unit | pe_mul for every AXM on all 65,536 signed pairs (DRUM_RC at 4 AXK), Icarus | 12/12 exhaustive runs with 0 mismatches (65,536 pairs each), 53/53 lint runs clean, 3/3 guards stop elaboration |
+| Unit | pe_mul for every AXM on all 65,536 signed pairs (DRUM_RC at 4 AXK), Icarus | 14/14 exhaustive runs with 0 mismatches (65,536 pairs each), 57/57 lint runs clean, 3/3 guards stop elaboration |
 | Random GEMMs | C vs int_ax bit for bit, PERF counters vs Project B's cycle model | 2,000/2,000 bit-exact, 2,000/2,000 cycle-exact (N_ARR = 8: 9 multipliers x 200; DRUM4 N_ARR = 4: 50, DRUM4 N_ARR = 16: 50, DRUM_RC N_ARR = 4: 50, DRUM_RC N_ARR = 16: 50) |
 | Directed | MODE read-back (AXK bits), AXK latched at START, ignored by fixed multipliers | 13/13 pass |
 | Cross-simulator | Icarus vs Verilator, C and PERF | 90/90 identical |

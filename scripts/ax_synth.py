@@ -15,12 +15,15 @@
 LUT4 = nextpnr TRELLIS_COMB used (including the LUTs of CCU2C carry cells), Fmax = nextpnr
 post-route estimate, median of the seeds. No power figures.
 --part pe | acc | all (default all). AX5's cost proxy reads the PE part. Writes results/ax_synth.json
-(the parts not run are kept) and copies the logs to results/synth_logs/ax/. Sources: the AX6 commit
-(run_synth.AX_SRC, extracted to build/ax_src), not the working tree.
+(the parts not run are kept) and copies the logs to results/synth_logs/ax/. Sources: the commit
+run_synth.AX_SRC (extracted to build/ax_src), not the working tree. PE part: the 9 multipliers plus
+the exact area controls EXACT_SM and TRUNC0 (review item 2), with each design's best flow and a
+summary of its seed-1 critical path.
 """
 import argparse
 import json
 import os
+import re
 import shutil
 import statistics
 from concurrent.futures import ThreadPoolExecutor
@@ -35,9 +38,32 @@ PE_FLOWS = {"nodsp": ("ax_pe.ys", "-nodsp"), "booth": ("ax_pe_booth.ys", rs.SOFT
 ACC_BUILDS = (("EXACT", "nodsp"), ("DRUM4", "nodsp"), ("DRUM_RC", "nodsp"), ("EXACT", "dsp"))
 
 
+PE_NAMES = cores.NAMES + cores.CONTROLS       # the controls: exact, through the wrapper / TRUNC's array
+
+
 def pe_builds():
-    out = [(name, flow) for name in cores.NAMES for flow in ("nodsp", "booth")]
+    out = [(name, flow) for name in PE_NAMES for flow in ("nodsp", "booth")]
     return out + [("EXACT", "dsp")]
+
+
+def path_summary(log):
+    """Seed-1 critical path of a nextpnr log (the first, clock-to-clock report): its logic and routing
+    ns as nextpnr totals them, the logic cells on it and how many of those are carry cells (CCU2C)."""
+    lines = open(log).read().splitlines()
+    i = next((j for j, ln in enumerate(lines) if "Critical path report for clock" in ln), None)
+    if i is None:
+        return None
+    cells = carry = 0
+    for ln in lines[i + 1:]:
+        t = re.match(r"Info:\s+([0-9.]+) ns logic, ([0-9.]+) ns routing", ln)
+        if t:
+            return {"logic_ns": float(t.group(1)), "routing_ns": float(t.group(2)), "logic_cells": cells,
+                    "carry_cells": carry}
+        m = re.match(r"Info:\s+logic\s+([0-9.]+)\s+[0-9.]+\s+Source\s+(\S+)", ln)
+        if m and float(m.group(1)) > 0:
+            cells += 1
+            carry += "CCU2" in m.group(2)
+    return None
 
 
 def pe_synth(name, flow):
@@ -87,8 +113,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--part", default="all", choices=["pe", "acc", "all"])
     args = ap.parse_args()
-    # Project 3's numbers come from its own sources (run_synth.AX_SRC, the AX6 commit, extracted to
-    # build/ax_src), as Project B's and Project 1's do, so later RTL edits cannot move them.
+    # Project 3's numbers come from its own sources (run_synth.AX_SRC, extracted to build/ax_src), as
+    # Project B's and Project 1's do, so later RTL edits cannot move them.
     rs.use_tag(rs.AX_SRC, "ax_src")
     os.makedirs(rs.BUILD, exist_ok=True)
     os.makedirs(LOGS, exist_ok=True)
@@ -101,8 +127,9 @@ def main():
                           "booth": "Project B's soft-multiplier flow (syn/ecp5_hybrid.ys steps): Yosys Booth pass "
                                    "on every soft multiplier; reference",
                           "dsp": "synth_ecp5 with DSPs allowed; reference (DSPs hide multiplier savings)"},
-                "source": "Project 3's sources at the AX6 commit (run_synth.AX_SRC) with AXM set; Project B's "
-                          "published synthesis numbers come from the project-b-final sources (results/synth.json)"})
+                "source": "Project 3's sources at run_synth.AX_SRC with AXM set (pe_source, accelerator_source); "
+                          "Project B's published synthesis numbers come from the project-b-final sources "
+                          "(results/synth.json)"})
     if args.part in ("pe", "all"):
         with ThreadPoolExecutor(8) as ex:
             builds = list(ex.map(lambda a: pe_synth(*a), pe_builds()))
@@ -111,17 +138,40 @@ def main():
         for (_, name, flow), e in done.items():
             pe.setdefault(name, {})[flow] = e
         for flow in ("nodsp", "booth"):
-            base = pe["EXACT"][flow]
-            for name in cores.NAMES:
+            base, sm, t0 = pe["EXACT"][flow], pe["EXACT_SM"][flow], pe["TRUNC0"][flow]
+            for name in PE_NAMES:
                 e = pe[name][flow]
                 if e.get("placed") and base.get("placed"):
                     e["lut4_vs_exact"] = e["lut4"] / base["lut4"]
                     e["lut4_saving_vs_exact"] = 1 - e["lut4"] / base["lut4"]
                     e["fmax_vs_exact"] = e["fmax_mhz_median"] / base["fmax_mhz_median"]
-        res["pe"] = {n: pe[n] for n in cores.NAMES}
+                # wrapper-matched control: the same sign-magnitude wrapper around an exact multiply
+                if e.get("placed") and sm.get("placed"):
+                    e["lut4_vs_exact_sm"] = e["lut4"] / sm["lut4"]
+                    e["fmax_vs_exact_sm"] = e["fmax_mhz_median"] / sm["fmax_mhz_median"]
+                # TRUNCt against its own array with nothing dropped
+                if name.startswith("TRUNC") and name != "TRUNC0" and e.get("placed") and t0.get("placed"):
+                    e["lut4_vs_trunc0"] = e["lut4"] / t0["lut4"]
+            for name in PE_NAMES:
+                e = pe[name][flow]
+                log = os.path.join(LOGS, f"ax_pe_{name}_{flow}_seed1_nextpnr.log")
+                if e.get("placed") and os.path.exists(log):
+                    e["critical_path_seed1_summary"] = path_summary(log)
+        # best flow per design: the lower LUT4 of -nodsp and the Booth flow
+        best = {}
+        for name in PE_NAMES:
+            c = [(pe[name][f]["lut4"], f) for f in ("nodsp", "booth") if pe[name][f].get("placed")]
+            lut, flow = min(c)
+            best[name] = {"flow": flow, "lut4": lut, "fmax_mhz_median": pe[name][flow]["fmax_mhz_median"]}
+        for name in PE_NAMES:
+            best[name]["lut4_vs_exact_best"] = best[name]["lut4"] / best["EXACT"]["lut4"]
+            best[name]["lut4_vs_exact_sm_best"] = best[name]["lut4"] / best["EXACT_SM"]["lut4"]
+        res["pe"] = {n: pe[n] for n in PE_NAMES}
+        res["pe_best_flow"] = best
+        res["pe_source"] = f"commit {rs.AX_SRC} (run_synth.AX_SRC)"
         print("ax-synth PE LUT4 (-nodsp / booth flow), median Fmax -nodsp: " + "; ".join(
             f"{n} {pe[n]['nodsp'].get('lut4')} / {pe[n]['booth'].get('lut4')}, "
-            f"{pe[n]['nodsp'].get('fmax_mhz_median', 0):.1f} MHz" for n in cores.NAMES), flush=True)
+            f"{pe[n]['nodsp'].get('fmax_mhz_median', 0):.1f} MHz" for n in PE_NAMES), flush=True)
     if args.part in ("acc", "all"):
         with ThreadPoolExecutor(4) as ex:
             builds = list(ex.map(lambda a: acc_synth(*a), ACC_BUILDS))
@@ -137,7 +187,7 @@ def main():
         print("ax-synth accelerator N8: " + "; ".join(
             f"{k} {v.get('lut4')} LUT4 {v.get('mult18x18d')} DSP {v.get('fmax_mhz_median', 0):.2f} MHz"
             if v.get("placed") else f"{k} not placed ({v.get('reason')})" for k, v in acc.items()), flush=True)
-    res["pass"] = bool("pe" in res and all(res["pe"][n]["nodsp"].get("placed") for n in cores.NAMES)
+    res["pass"] = bool("pe" in res and all(res["pe"][n]["nodsp"].get("placed") for n in PE_NAMES)
                        and ("accelerator" not in res or all("placed" in v for v in res["accelerator"].values())))
     with open(OUT, "w") as f:
         json.dump(res, f, indent=1)

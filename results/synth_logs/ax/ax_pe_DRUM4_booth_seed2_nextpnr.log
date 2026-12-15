@@ -19,7 +19,7 @@ Info:     47 FFs paired with LUTs.
 Info: Generating derived timing constraints...
 Info: Promoting globals...
 Info:     promoting clock net clk$TRELLIS_IO_IN to global network
-Info: Checksum: 0x2ff7b01c
+Info: Checksum: 0x4b89fd0a
 
 Info: Device utilisation:
 Info: 	          TRELLIS_IO:     104/    205    50%
@@ -53,233 +53,235 @@ Info: 	        TRELLIS_COMB:     332/  83640     0%
 Info: 	        TRELLIS_RAMW:       0/  10455     0%
 
 Info: Placed 2 cells based on constraints.
-Info: Creating initial analytic placement for 234 cells, random placement wirelen = 34932.
-Info:     at initial placer iter 0, wirelen = 8803
-Info:     at initial placer iter 1, wirelen = 8137
-Info:     at initial placer iter 2, wirelen = 7989
-Info:     at initial placer iter 3, wirelen = 7949
+Info: Creating initial analytic placement for 234 cells, random placement wirelen = 35348.
+Info:     at initial placer iter 0, wirelen = 8846
+Info:     at initial placer iter 1, wirelen = 8127
+Info:     at initial placer iter 2, wirelen = 7994
+Info:     at initial placer iter 3, wirelen = 7924
 Info: Running main analytical placer, max placement attempts per cell = 38364.
-Info:     at iteration #1, type ALL: wirelen solved = 7910, spread = 8754, legal = 8848; time = 0.12s
-Info: HeAP Placer Time: 0.52s
-Info:   of which solving equations: 0.06s
+Info:     at iteration #1, type ALL: wirelen solved = 7942, spread = 8686, legal = 8699; time = 0.08s
+Info: HeAP Placer Time: 0.38s
+Info:   of which solving equations: 0.05s
 Info:   of which spreading cells: 0.01s
 Info:   of which strict legalisation: 0.00s
 
 Info: Running simulated annealing placer for refinement.
-Info:   at iteration #1: temp = 0.000000, timing cost = 303, wirelen = 8848
-Info:   at iteration #5: temp = 0.000000, timing cost = 157, wirelen = 6886
-Info:   at iteration #10: temp = 0.000000, timing cost = 137, wirelen = 6780
-Info:   at iteration #13: temp = 0.000000, timing cost = 175, wirelen = 6786 
-Info: SA placement time 1.05s
+Info:   at iteration #1: temp = 0.000000, timing cost = 230, wirelen = 8699
+Info:   at iteration #5: temp = 0.000000, timing cost = 162, wirelen = 6977
+Info:   at iteration #10: temp = 0.000000, timing cost = 166, wirelen = 6816
+Info:   at iteration #11: temp = 0.000000, timing cost = 165, wirelen = 6828 
+Info: SA placement time 0.60s
 
-Info: Max frequency for clock '$glbnet$clk$TRELLIS_IO_IN': 49.52 MHz (FAIL at 100.00 MHz)
+Info: Max frequency for clock '$glbnet$clk$TRELLIS_IO_IN': 53.74 MHz (FAIL at 100.00 MHz)
 
 Info: Max delay <async>                           -> posedge $glbnet$clk$TRELLIS_IO_IN: 8.00 ns
-Info: Max delay posedge $glbnet$clk$TRELLIS_IO_IN -> <async>                          : 12.77 ns
+Info: Max delay posedge $glbnet$clk$TRELLIS_IO_IN -> <async>                          : 13.01 ns
 
 Info: Slack histogram:
 Info:  legend: times are in ps
 Info:          * represents 1 endpoint(s)
 Info:          + represents [1,1) endpoint(s)
-Info: [-10195,  -9243) |*** 
-Info: [ -9243,  -8291) |* 
-Info: [ -8291,  -7339) |***** 
-Info: [ -7339,  -6387) |*** 
-Info: [ -6387,  -5435) |* 
-Info: [ -5435,  -4483) | 
-Info: [ -4483,  -3531) | 
-Info: [ -3531,  -2579) |** 
-Info: [ -2579,  -1627) | 
-Info: [ -1627,   -675) | 
-Info: [  -675,    277) |** 
-Info: [   277,   1229) |******************************************* 
-Info: [  1229,   2181) |************* 
-Info: [  2181,   3133) |** 
-Info: [  3133,   4085) |********* 
-Info: [  4085,   5037) |************************** 
-Info: [  5037,   5989) |****** 
-Info: [  5989,   6941) |* 
-Info: [  6941,   7893) |**** 
-Info: [  7893,   8845) |******* 
-Info: Checksum: 0x6d8c09ad
+Info: [ -8608,  -7735) |** 
+Info: [ -7735,  -6862) |** 
+Info: [ -6862,  -5989) |**** 
+Info: [ -5989,  -5116) |*** 
+Info: [ -5116,  -4243) |* 
+Info: [ -4243,  -3370) |* 
+Info: [ -3370,  -2497) | 
+Info: [ -2497,  -1624) | 
+Info: [ -1624,   -751) |** 
+Info: [  -751,    122) | 
+Info: [   122,    995) |*********************** 
+Info: [   995,   1868) |************************** 
+Info: [  1868,   2741) |******** 
+Info: [  2741,   3614) |****** 
+Info: [  3614,   4487) |*********** 
+Info: [  4487,   5360) |************************ 
+Info: [  5360,   6233) |*** 
+Info: [  6233,   7106) |* 
+Info: [  7106,   7979) |***** 
+Info: [  7979,   8852) |****** 
+Info: Checksum: 0xb9aed947
 Info: Routing globals...
 Info:     routing clock net $glbnet$clk$TRELLIS_IO_IN using global 8
 
 Info: Routing..
 Info: Setting up routing queue.
-Info: Routing 1278 arcs.
+Info: Routing 1280 arcs.
 Info:            |   (re-)routed arcs  |   delta    | remaining|       time spent     |
 Info:    IterCnt |  w/ripup   wo/ripup |  w/r  wo/r |      arcs| batch(sec) total(sec)|
-Info:       1000 |      395        604 |  395   604 |       748|       0.65       0.65|
-Info:       2000 |      844       1097 |  449   493 |       232|       0.49       1.14|
-Info:       2234 |      847       1287 |    3   190 |         0|       0.38       1.52|
+Info:       1000 |      405        594 |  405   594 |       748|       0.49       0.49|
+Info:       2000 |      881       1060 |  476   466 |       266|       0.30       0.79|
+Info:       2270 |      886       1284 |    5   224 |         0|       0.28       1.07|
 Info: Routing complete.
-Info: Router1 time 1.52s
-Info: Checksum: 0x38d980ba
+Info: Router1 time 1.07s
+Info: Checksum: 0x5f807f87
 
 Info: Critical path report for clock '$glbnet$clk$TRELLIS_IO_IN' (posedge -> posedge):
 Info:       type curr  total name
-Info:   clk-to-q  0.52  0.52 Source u_pe.g_mul8.u_mul.g_ax.u_ax.b_TRELLIS_FF_Q_3.Q
-Info:    routing  2.33  2.86 Net u_pe.prod_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_1_D_CCU2C_S1_CIN_CCU2C_COUT_CIN_CCU2C_COUT_S0[0] (59,25) -> (89,26)
-Info:                          Sink u_pe.prod_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_1_D_CCU2C_S1_CIN_CCU2C_COUT_CIN_CCU2C_COUT$CCU2_COMB0.B
+Info:   clk-to-q  0.52  0.52 Source u_pe.g_mul8.u_mul.g_ax.u_ax.a_TRELLIS_FF_Q_4.Q
+Info:    routing  1.08  1.60 Net u_pe.p32_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_D_CCU2C_S1_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_S1[0] (94,30) -> (94,31)
+Info:                          Sink u_pe.p32_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_D_CCU2C_S1_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT$CCU2_COMB1.B
 Info:                          Defined in:
 Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/cells_map_trellis.v:108.23-108.24
-Info:      logic  0.45  3.30 Source u_pe.prod_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_1_D_CCU2C_S1_CIN_CCU2C_COUT_CIN_CCU2C_COUT$CCU2_COMB0.FCO
-Info:    routing  0.00  3.30 Net u_pe.prod_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_1_D_CCU2C_S1_CIN_CCU2C_COUT_CIN_CCU2C_COUT$CCU2_FCI_INT (89,26) -> (89,26)
-Info:                          Sink u_pe.prod_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_1_D_CCU2C_S1_CIN_CCU2C_COUT_CIN_CCU2C_COUT$CCU2_COMB1.FCI
-Info:      logic  0.00  3.30 Source u_pe.prod_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_1_D_CCU2C_S1_CIN_CCU2C_COUT_CIN_CCU2C_COUT$CCU2_COMB1.FCO
-Info:    routing  0.00  3.30 Net u_pe.prod_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_1_D_CCU2C_S1_CIN_CCU2C_COUT_CIN (89,26) -> (89,26)
-Info:                          Sink u_pe.prod_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_1_D_CCU2C_S1_CIN_CCU2C_COUT$CCU2_COMB0.FCI
+Info:      logic  0.45  2.05 Source u_pe.p32_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_D_CCU2C_S1_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT$CCU2_COMB1.FCO
+Info:    routing  0.00  2.05 Net u_pe.p32_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_D_CCU2C_S1_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN (94,31) -> (94,31)
+Info:                          Sink u_pe.p32_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_D_CCU2C_S1_CIN_CCU2C_COUT_CIN_CCU2C_COUT$CCU2_COMB0.FCI
 Info:                          Defined in:
-Info:                               rtl/ax/mul_sm.v:25.30-25.39
+Info:                               rtl/ax/mul_sm.v:26.30-26.39
 Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/arith_map_ccu2c.v:74.7-80.4
 Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/ccu2c_sim.vh:9.9-9.13
-Info:      logic  0.07  3.37 Source u_pe.prod_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_1_D_CCU2C_S1_CIN_CCU2C_COUT$CCU2_COMB0.FCO
-Info:    routing  0.00  3.37 Net u_pe.prod_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_1_D_CCU2C_S1_CIN_CCU2C_COUT$CCU2_FCI_INT (89,26) -> (89,26)
-Info:                          Sink u_pe.prod_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_1_D_CCU2C_S1_CIN_CCU2C_COUT$CCU2_COMB1.FCI
-Info:      logic  0.00  3.37 Source u_pe.prod_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_1_D_CCU2C_S1_CIN_CCU2C_COUT$CCU2_COMB1.FCO
-Info:    routing  0.00  3.37 Net u_pe.prod_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_1_D_CCU2C_S1_CIN (89,26) -> (90,26)
-Info:                          Sink u_pe.prod_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_1_D_CCU2C_S1$CCU2_COMB0.FCI
+Info:      logic  0.07  2.12 Source u_pe.p32_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_D_CCU2C_S1_CIN_CCU2C_COUT_CIN_CCU2C_COUT$CCU2_COMB0.FCO
+Info:    routing  0.00  2.12 Net u_pe.p32_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_D_CCU2C_S1_CIN_CCU2C_COUT_CIN_CCU2C_COUT$CCU2_FCI_INT (94,31) -> (94,31)
+Info:                          Sink u_pe.p32_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_D_CCU2C_S1_CIN_CCU2C_COUT_CIN_CCU2C_COUT$CCU2_COMB1.FCI
+Info:      logic  0.00  2.12 Source u_pe.p32_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_D_CCU2C_S1_CIN_CCU2C_COUT_CIN_CCU2C_COUT$CCU2_COMB1.FCO
+Info:    routing  0.00  2.12 Net u_pe.p32_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_D_CCU2C_S1_CIN_CCU2C_COUT_CIN (94,31) -> (94,31)
+Info:                          Sink u_pe.p32_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_D_CCU2C_S1_CIN_CCU2C_COUT$CCU2_COMB0.FCI
 Info:                          Defined in:
-Info:                               rtl/ax/mul_sm.v:25.30-25.39
+Info:                               rtl/ax/mul_sm.v:26.30-26.39
 Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/arith_map_ccu2c.v:74.7-80.4
 Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/ccu2c_sim.vh:9.9-9.13
-Info:      logic  0.07  3.44 Source u_pe.prod_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_1_D_CCU2C_S1$CCU2_COMB0.FCO
-Info:    routing  0.00  3.44 Net u_pe.prod_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_1_D_CCU2C_S1$CCU2_FCI_INT (90,26) -> (90,26)
-Info:                          Sink u_pe.prod_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_1_D_CCU2C_S1$CCU2_COMB1.FCI
-Info:      logic  0.40  3.85 Source u_pe.prod_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_1_D_CCU2C_S1$CCU2_COMB1.F
-Info:    routing  0.89  4.73 Net u_pe.prod_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_1_D[1] (90,26) -> (90,27)
-Info:                          Sink u_pe.prod_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_1.D
+Info:      logic  0.07  2.19 Source u_pe.p32_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_D_CCU2C_S1_CIN_CCU2C_COUT$CCU2_COMB0.FCO
+Info:    routing  0.00  2.19 Net u_pe.p32_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_D_CCU2C_S1_CIN_CCU2C_COUT$CCU2_FCI_INT (94,31) -> (94,31)
+Info:                          Sink u_pe.p32_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_D_CCU2C_S1_CIN_CCU2C_COUT$CCU2_COMB1.FCI
+Info:      logic  0.40  2.60 Source u_pe.p32_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_D_CCU2C_S1_CIN_CCU2C_COUT$CCU2_COMB1.F
+Info:    routing  0.48  3.07 Net u_pe.p32_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_D_CCU2C_S1_CIN_CCU2C_COUT_S1[2] (94,31) -> (94,30)
+Info:                          Sink u_pe.p32_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_D_CCU2C_S1_S0_LUT4_D_Z_LUT4_Z.D
 Info:                          Defined in:
 Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/cells_map_trellis.v:108.23-108.24
-Info:      logic  0.24  4.97 Source u_pe.prod_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_1.F
-Info:    routing  1.12  6.09 Net u_pe.prod_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z[1] (90,27) -> (89,28)
-Info:                          Sink u_pe.prod_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_1_D_CCU2C_S1_CIN_CCU2C_COUT_S0_LUT4_D_Z_LUT4_B.C
+Info:      logic  0.24  3.31 Source u_pe.p32_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_D_CCU2C_S1_S0_LUT4_D_Z_LUT4_Z.F
+Info:    routing  0.97  4.28 Net u_pe.p32_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_D_CCU2C_S1_S0_LUT4_D_Z[0] (94,30) -> (95,29)
+Info:                          Sink u_pe.p32_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_D_CCU2C_S1_CIN_CCU2C_COUT_S0_LUT4_D_Z_LUT4_Z_3.C
 Info:                          Defined in:
 Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/cells_map_trellis.v:108.23-108.24
-Info:      logic  0.24  6.32 Source u_pe.prod_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_1_D_CCU2C_S1_CIN_CCU2C_COUT_S0_LUT4_D_Z_LUT4_B.F
-Info:    routing  0.49  6.81 Net u_pe.prod_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_1_D_CCU2C_S1_CIN_CCU2C_COUT_CIN_CCU2C_COUT_S0_LUT4_D_Z[4] (89,28) -> (89,28)
-Info:                          Sink u_pe.prod_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_1_D_CCU2C_S1_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_S1_LUT4_D_Z_LUT4_C_Z_PFUMX_Z_BLUT_LUT4_Z.M
+Info:      logic  0.24  4.51 Source u_pe.p32_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_D_CCU2C_S1_CIN_CCU2C_COUT_S0_LUT4_D_Z_LUT4_Z_3.F
+Info:    routing  0.04  4.55 Net u_pe.p32_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D[0] (95,29) -> (95,29)
+Info:                          Sink u_pe.p32_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_D_CCU2C_S1_CIN_CCU2C_COUT_CIN_CCU2C_COUT_S1_LUT4_C_Z_LUT4_Z.D
 Info:                          Defined in:
 Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/cells_map_trellis.v:108.23-108.24
-Info:      logic  0.26  7.07 Source u_pe.prod_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_1_D_CCU2C_S1_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_S1_LUT4_D_Z_LUT4_C_Z_PFUMX_Z_BLUT_LUT4_Z.OFX
-Info:    routing  0.47  7.54 Net u_pe.prod_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_1_D_CCU2C_S1_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_S1_LUT4_D_Z_LUT4_C_Z[3] (89,28) -> (91,28)
-Info:                          Sink u_pe.prod_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_1_D_CCU2C_S1_CIN_CCU2C_COUT_S0_LUT4_D_Z_LUT4_B_Z_LUT4_Z_D_L6MUX21_Z_D0_L6MUX21_Z_D1_PFUMX_Z_BLUT_LUT4_Z.D
+Info:      logic  0.24  4.79 Source u_pe.p32_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_D_CCU2C_S1_CIN_CCU2C_COUT_CIN_CCU2C_COUT_S1_LUT4_C_Z_LUT4_Z.F
+Info:    routing  0.64  5.43 Net u_pe.p32_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_D_CCU2C_S1_CIN_CCU2C_COUT_CIN_CCU2C_COUT_S1_LUT4_C_Z[1] (95,29) -> (95,29)
+Info:                          Sink u_pe.p32_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_D_CCU2C_S1_CIN_CCU2C_COUT_S0_LUT4_D_Z_LUT4_Z.D
 Info:                          Defined in:
 Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/cells_map_trellis.v:108.23-108.24
-Info:      logic  0.40  7.94 Source u_pe.prod_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_1_D_CCU2C_S1_CIN_CCU2C_COUT_S0_LUT4_D_Z_LUT4_B_Z_LUT4_Z_D_L6MUX21_Z_D0_L6MUX21_Z_D1_PFUMX_Z_BLUT_LUT4_Z.OFX
-Info:    routing  0.00  7.94 Net u_pe.prod_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_1_D_CCU2C_S1_CIN_CCU2C_COUT_S0_LUT4_D_Z_LUT4_B_Z_LUT4_Z_D_L6MUX21_Z_D0_L6MUX21_Z_D1 (91,28) -> (91,28)
-Info:                          Sink u_pe.prod_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_1_D_CCU2C_S1_CIN_CCU2C_COUT_S0_LUT4_D_Z_LUT4_B_Z_LUT4_Z_D_L6MUX21_Z_D0_L6MUX21_Z_D1_PFUMX_Z_ALUT_LUT4_Z.FXB
-Info:                          Defined in:
-Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/cells_map_trellis.v:157.54-157.56
-Info:      logic  0.24  8.18 Source u_pe.prod_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_1_D_CCU2C_S1_CIN_CCU2C_COUT_S0_LUT4_D_Z_LUT4_B_Z_LUT4_Z_D_L6MUX21_Z_D0_L6MUX21_Z_D1_PFUMX_Z_ALUT_LUT4_Z.OFX
-Info:    routing  0.00  8.18 Net u_pe.prod_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_1_D_CCU2C_S1_CIN_CCU2C_COUT_S0_LUT4_D_Z_LUT4_B_Z_LUT4_Z_D_L6MUX21_Z_D0 (91,28) -> (91,28)
-Info:                          Sink u_pe.prod_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_1_D_CCU2C_S1_CIN_CCU2C_COUT_S0_LUT4_D_Z_LUT4_B_Z_LUT4_Z_D_L6MUX21_Z_D1_L6MUX21_Z_D0_PFUMX_Z_ALUT_LUT4_Z.FXA
-Info:                          Defined in:
-Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/cells_map_trellis.v:157.66-157.68
-Info:      logic  0.24  8.42 Source u_pe.prod_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_1_D_CCU2C_S1_CIN_CCU2C_COUT_S0_LUT4_D_Z_LUT4_B_Z_LUT4_Z_D_L6MUX21_Z_D1_L6MUX21_Z_D0_PFUMX_Z_ALUT_LUT4_Z.OFX
-Info:    routing  0.85  9.27 Net u_pe.prod_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_1_D_CCU2C_S1_CIN_CCU2C_COUT_S0_LUT4_D_Z_LUT4_B_Z_LUT4_Z_D[2] (91,28) -> (91,29)
-Info:                          Sink u_pe.prod_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_1_D_CCU2C_S1_CIN_CCU2C_COUT_S0_LUT4_D_Z_LUT4_B_Z_LUT4_Z.D
+Info:      logic  0.24  5.67 Source u_pe.p32_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_D_CCU2C_S1_CIN_CCU2C_COUT_S0_LUT4_D_Z_LUT4_Z.F
+Info:    routing  0.80  6.47 Net u_pe.p32_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_D_CCU2C_S1_CIN_CCU2C_COUT_S0_LUT4_D_Z[6] (95,29) -> (94,28)
+Info:                          Sink u_pe.p32_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_2_C_LUT4_B_Z_CCU2C_S1_A1_LUT4_Z_D_LUT4_Z_D_L6MUX21_Z_D1_PFUMX_Z_ALUT_LUT4_Z.M
 Info:                          Defined in:
 Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/cells_map_trellis.v:108.23-108.24
-Info:      logic  0.24  9.50 Source u_pe.prod_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_1_D_CCU2C_S1_CIN_CCU2C_COUT_S0_LUT4_D_Z_LUT4_B_Z_LUT4_Z.F
-Info:    routing  0.66  10.16 Net u_pe.prod_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_1_D_CCU2C_S1_CIN_CCU2C_COUT_S0_LUT4_D_Z_LUT4_B_Z[4] (91,29) -> (90,29)
-Info:                          Sink u_pe.prod_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_1_D_CCU2C_S1_CIN_CCU2C_COUT_S0_LUT4_D_Z_LUT4_B_Z_L6MUX21_Z_1_D1_L6MUX21_Z_D0_PFUMX_Z_ALUT_LUT4_Z.M
+Info:      logic  0.26  6.72 Source u_pe.p32_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_2_C_LUT4_B_Z_CCU2C_S1_A1_LUT4_Z_D_LUT4_Z_D_L6MUX21_Z_D1_PFUMX_Z_ALUT_LUT4_Z.OFX
+Info:    routing  1.02  7.75 Net u_pe.p32_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_1_D_CCU2C_S1_CIN_CCU2C_COUT_S0_LUT4_D_Z_LUT4_B_Z_LUT4_Z_D[0] (94,28) -> (89,27)
+Info:                          Sink u_pe.p32_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_2_C_LUT4_B_Z_CCU2C_S1_A1_LUT4_Z_D_LUT4_Z_D_L6MUX21_SD_D1_L6MUX21_Z_D0_PFUMX_Z_ALUT_LUT4_Z.M
 Info:                          Defined in:
 Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/cells_map_trellis.v:108.23-108.24
-Info:      logic  0.26  10.42 Source u_pe.prod_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_1_D_CCU2C_S1_CIN_CCU2C_COUT_S0_LUT4_D_Z_LUT4_B_Z_L6MUX21_Z_1_D1_L6MUX21_Z_D0_PFUMX_Z_ALUT_LUT4_Z.OFX
-Info:    routing  0.66  11.09 Net u_pe.prod_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_1_D_CCU2C_S1_CIN_CCU2C_COUT_S0_LUT4_D_Z_LUT4_B_Z[0] (90,29) -> (89,29)
-Info:                          Sink u_pe.prod_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_2_C_LUT4_B_Z_CCU2C_S0_COUT_CCU2C_CIN_A0_PFUMX_Z_ALUT_LUT4_Z.A
+Info:      logic  0.26  8.00 Source u_pe.p32_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_2_C_LUT4_B_Z_CCU2C_S1_A1_LUT4_Z_D_LUT4_Z_D_L6MUX21_SD_D1_L6MUX21_Z_D0_PFUMX_Z_ALUT_LUT4_Z.OFX
+Info:    routing  0.82  8.83 Net u_pe.p32_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_2_C_LUT4_B_Z_CCU2C_S1_A1_LUT4_Z_D_LUT4_Z_D_L6MUX21_SD_Z[4] (89,27) -> (90,28)
+Info:                          Sink u_pe.p32_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_1_D_CCU2C_S1_CIN_CCU2C_COUT_S0_LUT4_D_Z_LUT4_B_Z_L6MUX21_Z_1_D1_L6MUX21_Z_D1_PFUMX_Z_BLUT_LUT4_Z.M
 Info:                          Defined in:
 Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/cells_map_trellis.v:108.23-108.24
-Info:      logic  0.24  11.32 Source u_pe.prod_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_2_C_LUT4_B_Z_CCU2C_S0_COUT_CCU2C_CIN_A0_PFUMX_Z_ALUT_LUT4_Z.F
-Info:    routing  0.00  11.32 Net u_pe.prod_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_2_C_LUT4_B_Z_CCU2C_S0_COUT_CCU2C_CIN_A0_PFUMX_Z_ALUT (89,29) -> (89,29)
-Info:                          Sink u_pe.prod_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_2_C_LUT4_B_Z_CCU2C_S0_COUT_CCU2C_CIN_A0_PFUMX_Z_BLUT_LUT4_Z.F1
+Info:      logic  0.26  9.08 Source u_pe.p32_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_1_D_CCU2C_S1_CIN_CCU2C_COUT_S0_LUT4_D_Z_LUT4_B_Z_L6MUX21_Z_1_D1_L6MUX21_Z_D1_PFUMX_Z_BLUT_LUT4_Z.OFX
+Info:    routing  0.00  9.08 Net u_pe.p32_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_1_D_CCU2C_S1_CIN_CCU2C_COUT_S0_LUT4_D_Z_LUT4_B_Z_L6MUX21_Z_1_D1_L6MUX21_Z_D1 (90,28) -> (90,28)
+Info:                          Sink u_pe.p32_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_1_D_CCU2C_S1_CIN_CCU2C_COUT_S0_LUT4_D_Z_LUT4_B_Z_L6MUX21_Z_1_D1_L6MUX21_Z_D1_PFUMX_Z_ALUT_LUT4_Z.FXB
+Info:                          Defined in:
+Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/cells_map_trellis.v:157.62-157.64
+Info:      logic  0.24  9.32 Source u_pe.p32_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_1_D_CCU2C_S1_CIN_CCU2C_COUT_S0_LUT4_D_Z_LUT4_B_Z_L6MUX21_Z_1_D1_L6MUX21_Z_D1_PFUMX_Z_ALUT_LUT4_Z.OFX
+Info:    routing  0.00  9.32 Net u_pe.p32_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_1_D_CCU2C_S1_CIN_CCU2C_COUT_S0_LUT4_D_Z_LUT4_B_Z_L6MUX21_Z_1_D1 (90,28) -> (90,28)
+Info:                          Sink u_pe.p32_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_1_D_CCU2C_S1_CIN_CCU2C_COUT_S0_LUT4_D_Z_LUT4_B_Z_L6MUX21_Z_1_D1_L6MUX21_Z_D0_PFUMX_Z_ALUT_LUT4_Z.FXB
+Info:                          Defined in:
+Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/cells_map_trellis.v:157.70-157.72
+Info:      logic  0.24  9.57 Source u_pe.p32_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_1_D_CCU2C_S1_CIN_CCU2C_COUT_S0_LUT4_D_Z_LUT4_B_Z_L6MUX21_Z_1_D1_L6MUX21_Z_D0_PFUMX_Z_ALUT_LUT4_Z.OFX
+Info:    routing  0.63  10.20 Net u_pe.p32_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_1_D_CCU2C_S1_CIN_CCU2C_COUT_S0_LUT4_D_Z_LUT4_B_Z[0] (90,28) -> (91,29)
+Info:                          Sink u_pe.p32_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_2_C_LUT4_B_Z_CCU2C_S0_COUT_CCU2C_CIN_A0_PFUMX_Z_ALUT_LUT4_Z.A
+Info:                          Defined in:
+Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/cells_map_trellis.v:108.23-108.24
+Info:      logic  0.24  10.43 Source u_pe.p32_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_2_C_LUT4_B_Z_CCU2C_S0_COUT_CCU2C_CIN_A0_PFUMX_Z_ALUT_LUT4_Z.F
+Info:    routing  0.00  10.43 Net u_pe.p32_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_2_C_LUT4_B_Z_CCU2C_S0_COUT_CCU2C_CIN_A0_PFUMX_Z_ALUT (91,29) -> (91,29)
+Info:                          Sink u_pe.p32_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_2_C_LUT4_B_Z_CCU2C_S0_COUT_CCU2C_CIN_A0_PFUMX_Z_BLUT_LUT4_Z.F1
 Info:                          Defined in:
 Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/cells_map_trellis.v:133.22-133.24
-Info:      logic  0.17  11.49 Source u_pe.prod_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_2_C_LUT4_B_Z_CCU2C_S0_COUT_CCU2C_CIN_A0_PFUMX_Z_BLUT_LUT4_Z.OFX
-Info:    routing  1.03  12.52 Net u_pe.prod_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_2_C_LUT4_B_Z_CCU2C_S0_COUT_CCU2C_CIN_A0 (89,29) -> (90,31)
-Info:                          Sink u_pe.prod_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_2_C_LUT4_B_Z_CCU2C_S0_COUT_CCU2C_CIN$CCU2_COMB0.A
-Info:      logic  0.45  12.96 Source u_pe.prod_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_2_C_LUT4_B_Z_CCU2C_S0_COUT_CCU2C_CIN$CCU2_COMB0.FCO
-Info:    routing  0.00  12.96 Net u_pe.prod_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_2_C_LUT4_B_Z_CCU2C_S0_COUT_CCU2C_CIN$CCU2_FCI_INT (90,31) -> (90,31)
-Info:                          Sink u_pe.prod_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_2_C_LUT4_B_Z_CCU2C_S0_COUT_CCU2C_CIN$CCU2_COMB1.FCI
-Info:      logic  0.40  13.37 Source u_pe.prod_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_2_C_LUT4_B_Z_CCU2C_S0_COUT_CCU2C_CIN$CCU2_COMB1.F
-Info:    routing  0.90  14.27 Net u_pe.prod_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_2_C_LUT4_B_Z_CCU2C_S0_COUT_CCU2C_CIN_S0[3] (90,31) -> (94,31)
-Info:                          Sink u_pe.prod_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_2_C_LUT4_B_Z_CCU2C_S0_COUT_CCU2C_CIN_S0_LUT4_C.D
+Info:      logic  0.17  10.60 Source u_pe.p32_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_2_C_LUT4_B_Z_CCU2C_S0_COUT_CCU2C_CIN_A0_PFUMX_Z_BLUT_LUT4_Z.OFX
+Info:    routing  1.05  11.65 Net u_pe.p32_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_2_C_LUT4_B_Z_CCU2C_S0_COUT_CCU2C_CIN_A0 (91,29) -> (91,31)
+Info:                          Sink u_pe.p32_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_2_C_LUT4_B_Z_CCU2C_S0_COUT_CCU2C_CIN$CCU2_COMB0.A
+Info:      logic  0.45  12.09 Source u_pe.p32_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_2_C_LUT4_B_Z_CCU2C_S0_COUT_CCU2C_CIN$CCU2_COMB0.FCO
+Info:    routing  0.00  12.09 Net u_pe.p32_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_2_C_LUT4_B_Z_CCU2C_S0_COUT_CCU2C_CIN$CCU2_FCI_INT (91,31) -> (91,31)
+Info:                          Sink u_pe.p32_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_2_C_LUT4_B_Z_CCU2C_S0_COUT_CCU2C_CIN$CCU2_COMB1.FCI
+Info:      logic  0.40  12.50 Source u_pe.p32_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_2_C_LUT4_B_Z_CCU2C_S0_COUT_CCU2C_CIN$CCU2_COMB1.F
+Info:    routing  0.68  13.17 Net u_pe.p32_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_2_C_LUT4_B_Z_CCU2C_S0_COUT_CCU2C_CIN_S0[3] (91,31) -> (92,32)
+Info:                          Sink u_pe.p32_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_2_C_LUT4_B_Z_CCU2C_S0_COUT_CCU2C_CIN_S0_LUT4_C.D
 Info:                          Defined in:
 Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/cells_map_trellis.v:108.23-108.24
-Info:      logic  0.24  14.50 Source u_pe.prod_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_2_C_LUT4_B_Z_CCU2C_S0_COUT_CCU2C_CIN_S0_LUT4_C.F
-Info:    routing  0.68  15.18 Net u_pe.prod_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D[3] (94,31) -> (94,30)
-Info:                          Sink u_pe.prod_TRELLIS_FF_Q_6_DI_LUT4_Z_D_CCU2C_S1_COUT_CCU2C_CIN_S0_PFUMX_Z_BLUT_LUT4_Z.M
+Info:      logic  0.24  13.41 Source u_pe.p32_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_B_LUT4_C_D_LUT4_D_Z_LUT4_Z_2_C_LUT4_B_Z_CCU2C_S0_COUT_CCU2C_CIN_S0_LUT4_C.F
+Info:    routing  0.46  13.87 Net u_pe.p32_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_D[3] (92,32) -> (91,32)
+Info:                          Sink u_pe.p32_TRELLIS_FF_Q_6_DI_LUT4_Z_D_CCU2C_S1_COUT_CCU2C_CIN_S0_PFUMX_Z_BLUT_LUT4_Z.M
 Info:                          Defined in:
 Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/cells_map_trellis.v:108.23-108.24
-Info:      logic  0.26  15.43 Source u_pe.prod_TRELLIS_FF_Q_6_DI_LUT4_Z_D_CCU2C_S1_COUT_CCU2C_CIN_S0_PFUMX_Z_BLUT_LUT4_Z.OFX
-Info:    routing  1.12  16.56 Net u_pe.prod_TRELLIS_FF_Q_6_DI_LUT4_Z_D_CCU2C_S1_COUT_CCU2C_CIN_S0[1] (94,30) -> (87,30)
-Info:                          Sink u_pe.prod_TRELLIS_FF_Q_6_DI_LUT4_Z_D_CCU2C_S1_COUT_CCU2C_CIN$CCU2_COMB0.B
+Info:      logic  0.26  14.12 Source u_pe.p32_TRELLIS_FF_Q_6_DI_LUT4_Z_D_CCU2C_S1_COUT_CCU2C_CIN_S0_PFUMX_Z_BLUT_LUT4_Z.OFX
+Info:    routing  1.14  15.27 Net u_pe.p32_TRELLIS_FF_Q_6_DI_LUT4_Z_D_CCU2C_S1_COUT_CCU2C_CIN_S0[1] (91,32) -> (88,30)
+Info:                          Sink u_pe.p32_TRELLIS_FF_Q_6_DI_LUT4_Z_D_CCU2C_S1_COUT_CCU2C_CIN$CCU2_COMB0.B
 Info:                          Defined in:
 Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/cells_map_trellis.v:108.23-108.24
-Info:      logic  0.45  17.01 Source u_pe.prod_TRELLIS_FF_Q_6_DI_LUT4_Z_D_CCU2C_S1_COUT_CCU2C_CIN$CCU2_COMB0.FCO
-Info:    routing  0.00  17.01 Net u_pe.prod_TRELLIS_FF_Q_6_DI_LUT4_Z_D_CCU2C_S1_COUT_CCU2C_CIN$CCU2_FCI_INT (87,30) -> (87,30)
-Info:                          Sink u_pe.prod_TRELLIS_FF_Q_6_DI_LUT4_Z_D_CCU2C_S1_COUT_CCU2C_CIN$CCU2_COMB1.FCI
-Info:      logic  0.40  17.41 Source u_pe.prod_TRELLIS_FF_Q_6_DI_LUT4_Z_D_CCU2C_S1_COUT_CCU2C_CIN$CCU2_COMB1.F
-Info:    routing  0.49  17.90 Net u_pe.prod_TRELLIS_FF_Q_6_DI_LUT4_Z_D_CCU2C_S1_COUT_CCU2C_CIN_S1[2] (87,30) -> (87,31)
-Info:                          Sink u_pe.prod_TRELLIS_FF_Q_8_DI_LUT4_Z.D
+Info:      logic  0.45  15.72 Source u_pe.p32_TRELLIS_FF_Q_6_DI_LUT4_Z_D_CCU2C_S1_COUT_CCU2C_CIN$CCU2_COMB0.FCO
+Info:    routing  0.00  15.72 Net u_pe.p32_TRELLIS_FF_Q_6_DI_LUT4_Z_D_CCU2C_S1_COUT_CCU2C_CIN$CCU2_FCI_INT (88,30) -> (88,30)
+Info:                          Sink u_pe.p32_TRELLIS_FF_Q_6_DI_LUT4_Z_D_CCU2C_S1_COUT_CCU2C_CIN$CCU2_COMB1.FCI
+Info:      logic  0.40  16.12 Source u_pe.p32_TRELLIS_FF_Q_6_DI_LUT4_Z_D_CCU2C_S1_COUT_CCU2C_CIN$CCU2_COMB1.F
+Info:    routing  0.85  16.97 Net u_pe.p32_TRELLIS_FF_Q_6_DI_LUT4_Z_D_CCU2C_S1_COUT_CCU2C_CIN_S1[2] (88,30) -> (90,30)
+Info:                          Sink u_pe.p32_TRELLIS_FF_Q_8_DI_LUT4_Z.D
 Info:                          Defined in:
 Info:                               /Users/kameshwersingh/Downloads/Claude_Work_Copy/Research_Internship/Projects/riscv-pipeline/tools/oss-cad-suite/libexec/../share/yosys/lattice/cells_map_trellis.v:108.23-108.24
-Info:      logic  0.24  18.14 Source u_pe.prod_TRELLIS_FF_Q_8_DI_LUT4_Z.F
-Info:    routing  0.13  18.27 Net u_pe.prod_TRELLIS_FF_Q_8_DI (87,31) -> (87,31)
-Info:                          Sink u_pe.prod_TRELLIS_FF_Q_8.DI
-Info:      setup  0.00  18.27 Source u_pe.prod_TRELLIS_FF_Q_8.DI
-Info: 6.45 ns logic, 11.82 ns routing
+Info:      logic  0.24  17.21 Source u_pe.p32_TRELLIS_FF_Q_8_DI_LUT4_Z.F
+Info:    routing  0.13  17.34 Net u_pe.p32_TRELLIS_FF_Q_8_DI (90,30) -> (90,30)
+Info:                          Sink u_pe.p32_TRELLIS_FF_Q_8.DI
+Info:      setup  0.00  17.34 Source u_pe.p32_TRELLIS_FF_Q_8.DI
+Info: 6.54 ns logic, 10.80 ns routing
 
 Info: Critical path report for cross-domain path '<async>' -> 'posedge $glbnet$clk$TRELLIS_IO_IN':
 Info:       type curr  total name
-Info:     source  0.00  0.00 Source a_in[3]$tr_io.O
-Info:    routing  4.88  4.88 Net a_in[3]$TRELLIS_IO_IN (49,0) -> (95,30)
-Info:                          Sink u_pe.g_mul8.u_mul.g_ax.u_ax.ua_TRELLIS_FF_Q_6.M
+Info:     source  0.00  0.00 Source b_in[2]$tr_io.O
+Info:    routing  5.11  5.11 Net b_in[2]$TRELLIS_IO_IN (0,29) -> (85,27)
+Info:                          Sink u_pe.g_mul8.u_mul.g_ax.u_ax.b_TRELLIS_FF_Q_3.M
 Info:                          Defined in:
-Info:                               syn/pe_wrap.v:18.24-18.28
-Info:      setup  0.00  4.88 Source u_pe.g_mul8.u_mul.g_ax.u_ax.ua_TRELLIS_FF_Q_6.M
-Info: 0.00 ns logic, 4.88 ns routing
+Info:                               syn/pe_wrap.v:20.24-20.28
+Info:      setup  0.00  5.11 Source u_pe.g_mul8.u_mul.g_ax.u_ax.b_TRELLIS_FF_Q_3.M
+Info: 0.00 ns logic, 5.11 ns routing
 
 Info: Critical path report for cross-domain path 'posedge $glbnet$clk$TRELLIS_IO_IN' -> '<async>':
 Info:       type curr  total name
 Info:   clk-to-q  0.52  0.52 Source acc_TRELLIS_FF_Q_15.Q
-Info:    routing  7.63  8.15 Net acc[13]$TRELLIS_IO_OUT (89,32) -> (15,95)
+Info:    routing  7.95  8.48 Net acc[13]$TRELLIS_IO_OUT (89,29) -> (15,95)
 Info:                          Sink acc[13]$tr_io.I
 Info:                          Defined in:
-Info:                               rtl/pe.v:48.24-48.27
-Info: 0.52 ns logic, 7.63 ns routing
+Info:                               rtl/pe.v:54.24-54.27
+Info: 0.52 ns logic, 7.95 ns routing
 
-Warning: Max frequency for clock '$glbnet$clk$TRELLIS_IO_IN': 54.74 MHz (FAIL at 100.00 MHz)
+Warning: Max frequency for clock '$glbnet$clk$TRELLIS_IO_IN': 57.68 MHz (FAIL at 100.00 MHz)
 
-Info: Max delay <async>                           -> posedge $glbnet$clk$TRELLIS_IO_IN: 4.88 ns
-Info: Max delay posedge $glbnet$clk$TRELLIS_IO_IN -> <async>                          : 8.15 ns
+Info: Max delay <async>                           -> posedge $glbnet$clk$TRELLIS_IO_IN: 5.11 ns
+Info: Max delay posedge $glbnet$clk$TRELLIS_IO_IN -> <async>                          : 8.48 ns
 
 Info: Slack histogram:
 Info:  legend: times are in ps
 Info:          * represents 1 endpoint(s)
 Info:          + represents [1,1) endpoint(s)
-Info: [ -8268,  -7414) |**** 
-Info: [ -7414,  -6560) |* 
-Info: [ -6560,  -5706) |***** 
-Info: [ -5706,  -4852) |*** 
-Info: [ -4852,  -3998) | 
-Info: [ -3998,  -3144) | 
-Info: [ -3144,  -2290) |* 
-Info: [ -2290,  -1436) | 
-Info: [ -1436,   -582) |* 
-Info: [  -582,    272) | 
-Info: [   272,   1126) |* 
-Info: [  1126,   1980) | 
-Info: [  1980,   2834) | 
-Info: [  2834,   3688) |************************************** 
-Info: [  3688,   4542) |***************************** 
-Info: [  4542,   5396) |******************** 
-Info: [  5396,   6250) |******* 
-Info: [  6250,   7104) |***** 
-Info: [  7104,   7958) |****** 
-Info: [  7958,   8812) |******* 
+Info: [ -7338,  -6531) |** 
+Info: [ -6531,  -5724) |** 
+Info: [ -5724,  -4917) |******* 
+Info: [ -4917,  -4110) |** 
+Info: [ -4110,  -3303) | 
+Info: [ -3303,  -2496) | 
+Info: [ -2496,  -1689) | 
+Info: [ -1689,   -882) |* 
+Info: [  -882,    -75) |* 
+Info: [   -75,    732) | 
+Info: [   732,   1539) | 
+Info: [  1539,   2346) | 
+Info: [  2346,   3153) |* 
+Info: [  3153,   3960) |************************************ 
+Info: [  3960,   4767) |***************************** 
+Info: [  4767,   5574) |*********************** 
+Info: [  5574,   6381) |******* 
+Info: [  6381,   7188) |**** 
+Info: [  7188,   7995) |***** 
+Info: [  7995,   8802) |******** 
 1 warning, 0 errors
 
 Info: Program finished normally.

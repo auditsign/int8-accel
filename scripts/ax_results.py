@@ -238,19 +238,58 @@ def b_ax_accuracy(d):
                  rows)
 
 
+def _chg(x, ref):
+    return _signed(100 * (x / ref - 1), 1) + "%"
+
+
+def fmax_limit_line(s):
+    """One generated line: what limits the approximate PEs' Fmax (seed-1 critical paths)."""
+    pe = s["pe"]
+    cp = lambda n: pe[n]["nodsp"]["critical_path_seed1"]
+    cs = lambda n: pe[n]["nodsp"]["critical_path_seed1_summary"]
+    ap = [n for n in FIXED[1:]]
+    lo = min(ap, key=lambda n: cp(n)["delay_ns"])
+    hi = max(ap, key=lambda n: cp(n)["delay_ns"])
+    return (f"The sign-magnitude wrapper limits the approximate PEs' Fmax: the same wrapper around an exact multiply "
+            f"(EXACT_SM) already drops the PE from {rnd(pe['EXACT']['nodsp']['fmax_mhz_median'], 1)} to "
+            f"{rnd(pe['EXACT_SM']['nodsp']['fmax_mhz_median'], 1)} MHz, its seed-1 critical path growing from "
+            f"{rnd(cp('EXACT')['delay_ns'], 2)} ns ({cs('EXACT')['carry_cells']} carry cells) to "
+            f"{rnd(cp('EXACT_SM')['delay_ns'], 2)} ns ({cs('EXACT_SM')['carry_cells']}), within the approximate PEs' "
+            f"range ({lo} {rnd(cp(lo)['delay_ns'], 2)} ns to {hi} {rnd(cp(hi)['delay_ns'], 2)} ns). EXACT_SM differs from "
+            f"EXACT only by the wrapper, whose operand negations and product negation put carry chains in series "
+            f"with the multiplier.")
+
+
 def b_ax_synth(d):
     s = d["synth"]
+    pe, best = s["pe"], s["pe_best_flow"]
+    ex, sm, t0 = pe["EXACT"]["nodsp"]["lut4"], pe["EXACT_SM"]["nodsp"]["lut4"], pe["TRUNC0"]["nodsp"]["lut4"]
     rows = []
-    for n in NAMES:
-        e, b = s["pe"][n]["nodsp"], s["pe"][n]["booth"]
-        ch = (_signed(100 * (e["lut4"] / s["pe"]["EXACT"]["nodsp"]["lut4"] - 1), 1) + "%") if n != "EXACT" else "-"
-        rows.append([n, num(e["lut4"]), ch, num(e["flip_flops"]), rnd(e["fmax_mhz_median"], 1), num(b["lut4"]),
-                     rnd(b["fmax_mhz_median"], 1)])
-    out = [table(["Multiplier", "PE LUT4 -nodsp", "change vs EXACT", "FF", "Fmax MHz", "LUT4 Booth flow",
-                  "Fmax MHz Booth flow"], rows)]
-    dsp = s["pe"]["EXACT"]["dsp"]
+    for n in NAMES + ("EXACT_SM", "TRUNC0"):
+        e, b, bf = pe[n]["nodsp"], pe[n]["booth"], best[n]
+        rows.append([n, num(e["lut4"]), _chg(e["lut4"], ex) if n != "EXACT" else "-",
+                     _chg(e["lut4"], sm) if n not in ("EXACT", "EXACT_SM") else "-",
+                     _chg(e["lut4"], t0) if n in ("TRUNC4", "TRUNC6", "TRUNC8") else "-",
+                     num(e["flip_flops"]), rnd(e["fmax_mhz_median"], 1), num(b["lut4"]), rnd(b["fmax_mhz_median"], 1),
+                     f"{num(bf['lut4'])} ({'Booth' if bf['flow'] == 'booth' else '-nodsp'})",
+                     _chg(bf["lut4"], best["EXACT"]["lut4"]) if n != "EXACT" else "-"])
+    out = [table(["Multiplier", "PE LUT4 -nodsp", "change vs EXACT", "change vs EXACT_SM (wrapper-matched)",
+                  "change vs TRUNC0", "FF", "Fmax MHz", "LUT4 Booth flow", "Fmax MHz Booth flow", "best flow LUT4",
+                  f"best flow vs EXACT's best ({num(best['EXACT']['lut4'])})"], rows)]
+    out.append(f"\nEXACT_SM and TRUNC0 are exact area controls (equal to EXACT on all 65,536 pairs): the approximate "
+               f"cores' sign-magnitude wrapper around an exact unsigned multiply, and TRUNC's partial-product array "
+               f"with nothing dropped. Best flow: the lower LUT4 of the two flows for each design.")
+    dsp = pe["EXACT"]["dsp"]
     out.append(f"\nEXACT PE with DSPs allowed: {num(dsp['lut4'])} LUT4 + {dsp['mult18x18d']} MULT18X18D, "
                f"{rnd(dsp['fmax_mhz_median'], 1)} MHz.")
+    rows = []
+    for n in ("EXACT", "EXACT_SM", "TRUNC4", "DRUM4"):
+        c, cs = pe[n]["nodsp"]["critical_path_seed1"], pe[n]["nodsp"]["critical_path_seed1_summary"]
+        rows.append([n, rnd(c["delay_ns"], 2), rnd(cs["logic_ns"], 2), rnd(cs["routing_ns"], 2), cs["logic_cells"],
+                     cs["carry_cells"], rnd(pe[n]["nodsp"]["fmax_mhz_median"], 1)])
+    out.append("\n" + table(["Seed-1 critical path, -nodsp", "delay ns", "logic ns", "routing ns", "logic cells",
+                              "carry cells", "Fmax MHz (median)"], rows))
+    out.append("\n" + fmax_limit_line(s))
     acc_ = s.get("accelerator")
     if acc_:
         rows = [[v["axm"], v["flow"], num(v["lut4"]), num(v["flip_flops"]), v["mult18x18d"], v["ebr"],
