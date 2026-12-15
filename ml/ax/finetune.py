@@ -186,8 +186,9 @@ def export(net, scales, path):
     return int_ref.layer_params(arrays), notes
 
 
-def finetune_one(name, ks, scales, val, ref_val, device, force, ckpt, data, log_extra=True):
-    """Fine-tune (or load) one configuration: multiplier `name` (per-layer k for DRUM_RC).
+def finetune_one(name, ks, scales, val, ref_val, device, force, ckpt, data, log_extra=True, seed=SEED):
+    """Fine-tune (or load) one configuration: multiplier `name` (per-layer k for DRUM_RC), training
+    seed `seed` (SEED = 0 for every published configuration; scripts/ax_ablation.py adds 1 and 2).
     Returns (net, log, trained)."""
     tables = [error_table(name if name != "DRUM_RC" else "DRUM_RC", k) for k in ks] if name == "DRUM_RC" \
         else [error_table(name)] * 3
@@ -197,17 +198,17 @@ def finetune_one(name, ks, scales, val, ref_val, device, force, ckpt, data, log_
         net.load_state_dict(d["state_dict"])
         return net, d["log"], False
     net, log = load_fp32(), []
-    train(net, scales, tables, EPOCHS if log_extra else 1, device, log, data)
+    train(net, scales, tables, EPOCHS if log_extra else 1, device, log, data, seed)
     if log_extra:
         params, _ = export(net, scales, os.path.join(EXDIR, "tmp.npz"))
         v = int_ax.accuracy(params, val[0], val[1], name, list(ks) if name == "DRUM_RC" else None)
         log[-1]["val_int_acc"] = v
         if v < ref_val - GAP:
             net.to(device)
-            train(net, scales, tables, EXTRA, device, log, data)
+            train(net, scales, tables, EXTRA, device, log, data, seed)
     os.makedirs(os.path.dirname(ckpt), exist_ok=True)
     torch.save({"state_dict": net.state_dict(), "log": log, "multiplier": name,
-                "ks": list(ks) if ks else None}, ckpt)
+                "ks": list(ks) if ks else None, **({"seed": seed} if seed != SEED else {})}, ckpt)
     return net, log, True
 
 

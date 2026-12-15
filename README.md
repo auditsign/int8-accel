@@ -550,7 +550,9 @@ them against Project B's cycle model.
 ### Error-aware fine-tuning
 
 `ml/ax/finetune.py` starts from Project B's model (its FP32 checkpoint with the activation scales of
-its INT8 export) and fine-tunes with the multiplier in the loop. In the forward pass, each conv and FC
+its INT8 export) and fine-tunes with the multiplier in the loop. Project B's INT8 export is
+post-training quantisation (QAT was not needed there), so fine-tuning starts from the PTQ parameters,
+not from a QAT model as the plan says. EXACT's fine-tune is Project B's QAT recipe applied to them. In the forward pass, each conv and FC
 computes the exact integer product sum of the fake-quantised operands plus an error term
 `sum_k e(a_k, w_k)`, where `e = T - a * w`. The term is gathered through im2col and the error table on
 integer tensors, then cast to float. The backward pass uses the exact product's gradient
@@ -561,17 +563,50 @@ parameters are then re-exported. Weights stay INT8, and biases and requantisatio
 the fine-tuned weights. Decisions use a 5,000-image validation split. The test set is only measured.
 
 <!-- BEGIN:ax_accuracy -->
-| Multiplier | test before | test after | change (points) | val before | val after | epochs |
-| --- | --- | --- | --- | --- | --- | --- |
-| EXACT | 98.45% | 98.63% | 0.18 | 99.18% | 99.14% | 2 |
-| TRUNC4 | 98.43% | 98.69% | 0.26 | 99.20% | 99.16% | 2 |
-| TRUNC6 | 98.40% | 98.64% | 0.24 | 99.10% | 99.20% | 2 |
-| TRUNC8 | 97.24% | 98.22% | 0.98 | 97.70% | 98.80% | 2 |
-| MITCHELL | 98.40% | 98.65% | 0.25 | 99.14% | 99.22% | 2 |
-| DRUM3 | 98.16% | 98.43% | 0.27 | 98.58% | 99.00% | 2 |
-| DRUM4 | 98.43% | 98.60% | 0.17 | 99.02% | 99.24% | 2 |
-| DRUM5 | 98.45% | 98.61% | 0.16 | 99.12% | 99.22% | 2 |
+| Multiplier | test before | test after | change (points) | control (EXACT fine-tuned, this table) | after minus control (points) | val before | val after | epochs |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| EXACT | 98.45% | 98.63% | +0.18 | - | - | 99.18% | 99.14% | 2 |
+| TRUNC4 | 98.43% | 98.69% | +0.26 | 98.64% | +0.05 | 99.20% | 99.16% | 2 |
+| TRUNC6 | 98.40% | 98.64% | +0.24 | 98.66% | -0.02 | 99.10% | 99.20% | 2 |
+| TRUNC8 | 97.24% | 98.22% | +0.98 | 97.23% | +0.99 | 97.70% | 98.80% | 2 |
+| MITCHELL | 98.40% | 98.65% | +0.25 | 98.61% | +0.04 | 99.14% | 99.22% | 2 |
+| DRUM3 | 98.16% | 98.43% | +0.27 | 98.38% | +0.05 | 98.58% | 99.00% | 2 |
+| DRUM4 | 98.43% | 98.60% | +0.17 | 98.65% | -0.05 | 99.02% | 99.24% | 2 |
+| DRUM5 | 98.45% | 98.61% | +0.16 | 98.62% | -0.01 | 99.12% | 99.22% | 2 |
 <!-- END:ax_accuracy -->
+
+### Fine-tuning ablation
+
+Fine-tuning helps every network, exact or not. The control is therefore EXACT's fine-tuned
+parameters (same recipe and seed, no error term) evaluated under each multiplier's table with no
+further training. "After minus control" is what the error term adds beyond fine-tuning itself. Each
+multiplier's fine-tuned network is also compared image by image with EXACT fine-tuned, and with its
+control, on the 10,000 test images (`scripts/ax_ablation.py`, `results/ax_ablation.json`).
+EXACT, TRUNC8, DRUM3 and DRUM4 were fine-tuned again with seeds 1 and 2 (checkpoints in
+`ml/checkpoints/ax/seeds/`).
+
+<!-- BEGIN:ax_ablation -->
+| Multiplier | test before (Project B params) | test after | control (EXACT fine-tuned, this table) | after minus control (points) | predictions differing from EXACT fine-tuned | wins / losses vs EXACT fine-tuned | McNemar p | wins / losses vs control | McNemar p vs control |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| TRUNC4 | 98.43% | 98.69% | 98.64% | +0.05 | 11 | 8 / 2 | 0.109 | 7 / 2 | 0.180 |
+| TRUNC6 | 98.40% | 98.64% | 98.66% | -0.02 | 26 | 12 / 11 | 1.000 | 10 / 12 | 0.832 |
+| TRUNC8 | 97.24% | 98.22% | 97.23% | +0.99 | 98 | 22 / 63 | 9.8e-06 | 153 / 54 | 3.7e-12 |
+| MITCHELL | 98.40% | 98.65% | 98.61% | +0.04 | 14 | 7 / 5 | 0.774 | 7 / 3 | 0.344 |
+| DRUM3 | 98.16% | 98.43% | 98.38% | +0.05 | 74 | 24 / 44 | 0.021 | 43 / 38 | 0.657 |
+| DRUM4 | 98.43% | 98.60% | 98.65% | -0.05 | 43 | 19 / 22 | 0.755 | 11 / 16 | 0.442 |
+| DRUM5 | 98.45% | 98.61% | 98.62% | -0.01 | 20 | 8 / 10 | 0.815 | 5 / 6 | 1.000 |
+
+EXACT fine-tuned: 98.63%. Wins / losses count the test images one network classifies correctly and the other does not; p is the exact two-sided McNemar test on those discordant pairs (binomial, `math.comb`). One standard error of an accuracy near 98.5% on 10,000 images is 0.12 points.
+
+| Fine-tuned over seeds | seeds | test accuracy, mean | range | after minus control, mean (points) | range |
+| --- | --- | --- | --- | --- | --- |
+| EXACT | 0, 1, 2 | 98.58% | 98.50% .. 98.63% | - | - |
+| TRUNC8 | 0, 1, 2 | 98.19% | 98.17% .. 98.22% | +0.91 | +0.86 .. +0.99 |
+| DRUM3 | 0, 1, 2 | 98.42% | 98.40% .. 98.44% | +0.16 | +0.05 .. +0.24 |
+| DRUM4 | 0, 1, 2 | 98.54% | 98.48% .. 98.60% | -0.03 | -0.09 .. +0.04 |
+
+Start point: Project B's FP32 checkpoint (ml/checkpoints/mnist_fp32.pt) with its PTQ activation scales, i.e. Project B's INT8 PTQ export (QAT was not needed in Project B, DECISIONS.md P2); the plan says 'Start from Project B's INT8 QAT model'. The EXACT fine-tune is Project B's QAT recipe applied to that start point.
+<!-- END:ax_ablation -->
 
 Error metrics: MED is the mean absolute error, MRED the mean relative error (over pairs whose exact
 product is non-zero), and NMED is MED / 128^2. The signed-product bias is the mean signed error;

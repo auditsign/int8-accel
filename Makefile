@@ -333,7 +333,7 @@ mp-all: mp-qat mp-unit mp-gemm mp-net mp-model-check mp-synth mp-stretch mp-resu
 AXM     ?= EXACT
 AX_STUB  = @echo "$@: not implemented yet (APPROX_PLAN.md)"; exit 1
 
-.PHONY: ax-errors ax-unit ax-train ax-gemm ax-net ax-rc-search ax-synth ax-results ax-all ax-stretch ax-stretch-s1 ax-stretch-s2 ax-stretch-s3
+.PHONY: ax-errors ax-unit ax-train ax-gemm ax-net ax-rc-search ax-synth ax-results ax-all ax-ablation ax-stretch ax-stretch-s1 ax-stretch-s2 ax-stretch-s3
 # AX1: cores self-test (every table vs an independent per-pair model, the hand-worked examples of
 # docs/ax/cores.md), then error metrics, exhaustive and MNIST-weighted -> results/ax_errors.json.
 ax-errors: $(BUILD)/export/mnist_int8.npz
@@ -384,6 +384,11 @@ ax-synth:
 	@$(PY) scripts/ax_synth.py --part $(if $(PART),$(PART),all)
 # AX8 stretch goals: S1 layer sensitivity map (golden model), S2 approximate accumulation (LOA),
 # S3 CIFAR-10 -> results/ax_stretch_s<i>.json.
+# Review item 4: fine-tuning ablation: EXACT's fine-tune under every table (the control), paired
+# McNemar tests on the 10,000 test images, seeds 1 and 2 for EXACT / TRUNC8 / DRUM3 / DRUM4 (cached in
+# ml/checkpoints/ax/seeds/) -> results/ax_ablation.json.
+ax-ablation: $(BUILD)/export/mnist_int8.npz
+	@$(PY) scripts/ax_ablation.py
 # AX8 stretch goals. S1: per-layer / per-half DRUM3 sensitivity in the golden model -> results/
 # ax_stretch_s1.json, docs/ax/sensitivity.png. S2: LOA accumulation (AX_LOA) sweep, lints, RTL at the
 # chosen width, PE synthesis -> results/ax_stretch_s2.json (needs AX3's exports; runs ax-train if
@@ -402,7 +407,7 @@ ax-stretch-s3: $(BUILD)/export/mnist_int8.npz
 ax-results:
 	@$(PY) scripts/ax_results.py
 	@$(PY) scripts/make_results.py
-ax-all: ax-errors ax-unit ax-train ax-gemm ax-net ax-synth ax-rc-search ax-stretch ax-results
+ax-all: ax-errors ax-unit ax-train ax-gemm ax-net ax-synth ax-rc-search ax-ablation ax-stretch ax-results
 
 # ------------------------------------------------------------------ everything
 # Full verification over the three array sizes (plan acceptance counts).

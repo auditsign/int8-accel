@@ -1,0 +1,260 @@
+{
+ "test_images": 10000,
+ "start_point": "Project B's FP32 checkpoint (ml/checkpoints/mnist_fp32.pt) with its PTQ activation scales, i.e. Project B's INT8 PTQ export (QAT was not needed in Project B, DECISIONS.md P2); the plan says 'Start from Project B's INT8 QAT model'. The EXACT fine-tune is Project B's QAT recipe applied to that start point",
+ "control_definition": "EXACT's fine-tuned parameters (same recipe, same seed, no error term) evaluated under the multiplier's table, no training",
+ "mcnemar": "exact two-sided: p = min(1, 2 * sum_{i <= min(w, l)} C(w + l, i) / 2^(w + l)) on the discordant pairs (one network right, the other wrong)",
+ "standard_error_points_at_98_5": 0.12155245781143217,
+ "multipliers": {
+  "TRUNC4": {
+   "after_test_acc": 98.69,
+   "control_test_acc": 98.64,
+   "after_minus_control": 0.04999999999999716,
+   "vs_exact_finetuned": {
+    "predictions_differ": 11,
+    "wins": 8,
+    "losses": 2,
+    "mcnemar_p": 0.109375
+   },
+   "vs_control": {
+    "predictions_differ": 11,
+    "wins": 7,
+    "losses": 2,
+    "mcnemar_p": 0.1796875
+   }
+  },
+  "TRUNC6": {
+   "after_test_acc": 98.64,
+   "control_test_acc": 98.66,
+   "after_minus_control": -0.01999999999999602,
+   "vs_exact_finetuned": {
+    "predictions_differ": 26,
+    "wins": 12,
+    "losses": 11,
+    "mcnemar_p": 1.0
+   },
+   "vs_control": {
+    "predictions_differ": 23,
+    "wins": 10,
+    "losses": 12,
+    "mcnemar_p": 0.8318119049072266
+   }
+  },
+  "TRUNC8": {
+   "after_test_acc": 98.22,
+   "control_test_acc": 97.23,
+   "after_minus_control": 0.9899999999999949,
+   "vs_exact_finetuned": {
+    "predictions_differ": 98,
+    "wins": 22,
+    "losses": 63,
+    "mcnemar_p": 9.811984308900493e-06
+   },
+   "vs_control": {
+    "predictions_differ": 226,
+    "wins": 153,
+    "losses": 54,
+    "mcnemar_p": 3.721981194263026e-12
+   }
+  },
+  "MITCHELL": {
+   "after_test_acc": 98.65,
+   "control_test_acc": 98.61,
+   "after_minus_control": 0.04000000000000625,
+   "vs_exact_finetuned": {
+    "predictions_differ": 14,
+    "wins": 7,
+    "losses": 5,
+    "mcnemar_p": 0.7744140625
+   },
+   "vs_control": {
+    "predictions_differ": 13,
+    "wins": 7,
+    "losses": 3,
+    "mcnemar_p": 0.34375
+   }
+  },
+  "DRUM3": {
+   "after_test_acc": 98.42999999999999,
+   "control_test_acc": 98.38,
+   "after_minus_control": 0.04999999999999716,
+   "vs_exact_finetuned": {
+    "predictions_differ": 74,
+    "wins": 24,
+    "losses": 44,
+    "mcnemar_p": 0.02052693371370707
+   },
+   "vs_control": {
+    "predictions_differ": 91,
+    "wins": 43,
+    "losses": 38,
+    "mcnemar_p": 0.6569924675863579
+   }
+  },
+  "DRUM4": {
+   "after_test_acc": 98.6,
+   "control_test_acc": 98.65,
+   "after_minus_control": -0.05000000000001137,
+   "vs_exact_finetuned": {
+    "predictions_differ": 43,
+    "wins": 19,
+    "losses": 22,
+    "mcnemar_p": 0.755228657504631
+   },
+   "vs_control": {
+    "predictions_differ": 31,
+    "wins": 11,
+    "losses": 16,
+    "mcnemar_p": 0.44206833839416504
+   }
+  },
+  "DRUM5": {
+   "after_test_acc": 98.61,
+   "control_test_acc": 98.61999999999999,
+   "after_minus_control": -0.009999999999990905,
+   "vs_exact_finetuned": {
+    "predictions_differ": 20,
+    "wins": 8,
+    "losses": 10,
+    "mcnemar_p": 0.8145294189453125
+   },
+   "vs_control": {
+    "predictions_differ": 13,
+    "wins": 5,
+    "losses": 6,
+    "mcnemar_p": 1.0
+   }
+  }
+ },
+ "seed_runs": {
+  "EXACT": {
+   "0": {
+    "test_acc": 98.63
+   },
+   "1": {
+    "test_acc": 98.5,
+    "epochs": 2,
+    "trained_this_run": true,
+    "seconds": 96.4
+   },
+   "2": {
+    "test_acc": 98.61,
+    "epochs": 2,
+    "trained_this_run": true,
+    "seconds": 200.9
+   }
+  },
+  "TRUNC8": {
+   "0": {
+    "test_acc": 98.22,
+    "control_test_acc": 97.23
+   },
+   "1": {
+    "test_acc": 98.17,
+    "control_test_acc": 97.31,
+    "epochs": 2,
+    "trained_this_run": true,
+    "seconds": 176.4
+   },
+   "2": {
+    "test_acc": 98.19,
+    "control_test_acc": 97.31,
+    "epochs": 2,
+    "trained_this_run": true,
+    "seconds": 304.1
+   }
+  },
+  "DRUM3": {
+   "0": {
+    "test_acc": 98.42999999999999,
+    "control_test_acc": 98.38
+   },
+   "1": {
+    "test_acc": 98.4,
+    "control_test_acc": 98.22,
+    "epochs": 2,
+    "trained_this_run": true,
+    "seconds": 276.6
+   },
+   "2": {
+    "test_acc": 98.44000000000001,
+    "control_test_acc": 98.2,
+    "epochs": 2,
+    "trained_this_run": true,
+    "seconds": 179.2
+   }
+  },
+  "DRUM4": {
+   "0": {
+    "test_acc": 98.6,
+    "control_test_acc": 98.65
+   },
+   "1": {
+    "test_acc": 98.53,
+    "control_test_acc": 98.49,
+    "epochs": 2,
+    "trained_this_run": true,
+    "seconds": 265.5
+   },
+   "2": {
+    "test_acc": 98.48,
+    "control_test_acc": 98.57000000000001,
+    "epochs": 2,
+    "trained_this_run": true,
+    "seconds": 192.2
+   }
+  }
+ },
+ "seed_summary": {
+  "EXACT": {
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "test_acc_mean": 98.58,
+   "test_acc_min": 98.5,
+   "test_acc_max": 98.63
+  },
+  "TRUNC8": {
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "test_acc_mean": 98.19333333333333,
+   "test_acc_min": 98.17,
+   "test_acc_max": 98.22,
+   "after_minus_control_mean": 0.9099999999999966,
+   "after_minus_control_min": 0.8599999999999994,
+   "after_minus_control_max": 0.9899999999999949
+  },
+  "DRUM3": {
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "test_acc_mean": 98.42333333333333,
+   "test_acc_min": 98.4,
+   "test_acc_max": 98.44000000000001,
+   "after_minus_control_mean": 0.15666666666667103,
+   "after_minus_control_min": 0.04999999999999716,
+   "after_minus_control_max": 0.2400000000000091
+  },
+  "DRUM4": {
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "test_acc_mean": 98.53666666666668,
+   "test_acc_min": 98.48,
+   "test_acc_max": 98.6,
+   "after_minus_control_mean": -0.03333333333333618,
+   "after_minus_control_min": -0.09000000000000341,
+   "after_minus_control_max": 0.04000000000000625
+  }
+ },
+ "seed_reduction": null,
+ "pass": true
+}

@@ -50,11 +50,12 @@ Generated from `git log` by `scripts/revisions.py` (`make results`); the tags ar
 - `52f4f12` ax phase 8: stretch goals S1 (layer sensitivity), S2 (LOA accumulation), S3 (CIFAR-10) — numbers: none changed; some added
 - `3aa31df` ax phase 9: final — numbers: none changed; some added
 
-**After `project-3-final`** (`3aa31df`): 3 commits
+**After `project-3-final`** (`3aa31df`): 4 commits
 
 - `b773148` ax review 1: magnitude bias, signed MRE, TRUNC compensation limitation — numbers: none changed; some added
 - `321eb5a` ax review 2a: exact area controls EXACT_SM and TRUNC0 in pe_mul — numbers: changed, Project 3: 1 results/ value (ax_unit.json)
 - `7dbf41f` ax review 2b: PE synthesis of the exact area controls, best flow, critical paths — numbers: changed, Project 3: 40 results/ values and 18 shown numbers (ax_headline, ax_synth, ax_verification, ax_synth.json)
+- `727e8e2` ax review 3: accelerator in the hybrid flow, inferences/s per row — numbers: changed, Project 3: 42 results/ values and 16 shown numbers (ax_headline, ax_synth, ax_synth.json)
 <!-- END:revisions -->
 
 ## Project B: INT8 systolic-array CNN accelerator
@@ -692,17 +693,46 @@ EXACT's). Validation: training images 55,000 to 59,999. EXACT, fine-tuned the sa
 control for the extra training.
 
 <!-- BEGIN:ax_accuracy -->
-| Multiplier | test before | test after | change (points) | val before | val after | epochs |
-| --- | --- | --- | --- | --- | --- | --- |
-| EXACT | 98.45% | 98.63% | 0.18 | 99.18% | 99.14% | 2 |
-| TRUNC4 | 98.43% | 98.69% | 0.26 | 99.20% | 99.16% | 2 |
-| TRUNC6 | 98.40% | 98.64% | 0.24 | 99.10% | 99.20% | 2 |
-| TRUNC8 | 97.24% | 98.22% | 0.98 | 97.70% | 98.80% | 2 |
-| MITCHELL | 98.40% | 98.65% | 0.25 | 99.14% | 99.22% | 2 |
-| DRUM3 | 98.16% | 98.43% | 0.27 | 98.58% | 99.00% | 2 |
-| DRUM4 | 98.43% | 98.60% | 0.17 | 99.02% | 99.24% | 2 |
-| DRUM5 | 98.45% | 98.61% | 0.16 | 99.12% | 99.22% | 2 |
+| Multiplier | test before | test after | change (points) | control (EXACT fine-tuned, this table) | after minus control (points) | val before | val after | epochs |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| EXACT | 98.45% | 98.63% | +0.18 | - | - | 99.18% | 99.14% | 2 |
+| TRUNC4 | 98.43% | 98.69% | +0.26 | 98.64% | +0.05 | 99.20% | 99.16% | 2 |
+| TRUNC6 | 98.40% | 98.64% | +0.24 | 98.66% | -0.02 | 99.10% | 99.20% | 2 |
+| TRUNC8 | 97.24% | 98.22% | +0.98 | 97.23% | +0.99 | 97.70% | 98.80% | 2 |
+| MITCHELL | 98.40% | 98.65% | +0.25 | 98.61% | +0.04 | 99.14% | 99.22% | 2 |
+| DRUM3 | 98.16% | 98.43% | +0.27 | 98.38% | +0.05 | 98.58% | 99.00% | 2 |
+| DRUM4 | 98.43% | 98.60% | +0.17 | 98.65% | -0.05 | 99.02% | 99.24% | 2 |
+| DRUM5 | 98.45% | 98.61% | +0.16 | 98.62% | -0.01 | 99.12% | 99.22% | 2 |
 <!-- END:ax_accuracy -->
+
+### Fine-tuning ablation
+
+Control: EXACT's fine-tuned parameters under each multiplier's table, no training. Paired McNemar
+tests on the 10,000 test images; seeds 0-2 for EXACT, TRUNC8, DRUM3 and DRUM4
+(`results/ax_ablation.json`).
+
+<!-- BEGIN:ax_ablation -->
+| Multiplier | test before (Project B params) | test after | control (EXACT fine-tuned, this table) | after minus control (points) | predictions differing from EXACT fine-tuned | wins / losses vs EXACT fine-tuned | McNemar p | wins / losses vs control | McNemar p vs control |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| TRUNC4 | 98.43% | 98.69% | 98.64% | +0.05 | 11 | 8 / 2 | 0.109 | 7 / 2 | 0.180 |
+| TRUNC6 | 98.40% | 98.64% | 98.66% | -0.02 | 26 | 12 / 11 | 1.000 | 10 / 12 | 0.832 |
+| TRUNC8 | 97.24% | 98.22% | 97.23% | +0.99 | 98 | 22 / 63 | 9.8e-06 | 153 / 54 | 3.7e-12 |
+| MITCHELL | 98.40% | 98.65% | 98.61% | +0.04 | 14 | 7 / 5 | 0.774 | 7 / 3 | 0.344 |
+| DRUM3 | 98.16% | 98.43% | 98.38% | +0.05 | 74 | 24 / 44 | 0.021 | 43 / 38 | 0.657 |
+| DRUM4 | 98.43% | 98.60% | 98.65% | -0.05 | 43 | 19 / 22 | 0.755 | 11 / 16 | 0.442 |
+| DRUM5 | 98.45% | 98.61% | 98.62% | -0.01 | 20 | 8 / 10 | 0.815 | 5 / 6 | 1.000 |
+
+EXACT fine-tuned: 98.63%. Wins / losses count the test images one network classifies correctly and the other does not; p is the exact two-sided McNemar test on those discordant pairs (binomial, `math.comb`). One standard error of an accuracy near 98.5% on 10,000 images is 0.12 points.
+
+| Fine-tuned over seeds | seeds | test accuracy, mean | range | after minus control, mean (points) | range |
+| --- | --- | --- | --- | --- | --- |
+| EXACT | 0, 1, 2 | 98.58% | 98.50% .. 98.63% | - | - |
+| TRUNC8 | 0, 1, 2 | 98.19% | 98.17% .. 98.22% | +0.91 | +0.86 .. +0.99 |
+| DRUM3 | 0, 1, 2 | 98.42% | 98.40% .. 98.44% | +0.16 | +0.05 .. +0.24 |
+| DRUM4 | 0, 1, 2 | 98.54% | 98.48% .. 98.60% | -0.03 | -0.09 .. +0.04 |
+
+Start point: Project B's FP32 checkpoint (ml/checkpoints/mnist_fp32.pt) with its PTQ activation scales, i.e. Project B's INT8 PTQ export (QAT was not needed in Project B, DECISIONS.md P2); the plan says 'Start from Project B's INT8 QAT model'. The EXACT fine-tune is Project B's QAT recipe applied to that start point.
+<!-- END:ax_ablation -->
 
 ### Error metrics
 

@@ -39,7 +39,7 @@ def kcfg(key):
 
 def load():
     d = {k: R(f"ax_{k}.json") for k in ("errors", "unit", "accuracy", "gemm", "net", "rc_search", "synth",
-                                        "stretch_s1", "stretch_s2", "stretch_s3")}
+                                        "ablation", "stretch_s1", "stretch_s2", "stretch_s3")}
     return d
 
 
@@ -231,11 +231,52 @@ def b_ax_errors(d):
 def b_ax_accuracy(d):
     a = d["accuracy"]
     m = a["multipliers"]
+    ab = (d.get("ablation") or {}).get("multipliers", {})
     rows = [[n, acc(m[n]["before_test_acc"]), acc(m[n]["after_test_acc"]),
-             rnd(m[n]["after_test_acc"] - m[n]["before_test_acc"], 2), acc(m[n]["before_val_acc"]),
+             _signed(m[n]["after_test_acc"] - m[n]["before_test_acc"], 2),
+             acc(ab[n]["control_test_acc"]) if n in ab else "-",
+             _signed(ab[n]["after_minus_control"], 2) if n in ab else "-", acc(m[n]["before_val_acc"]),
              acc(m[n]["after_val_acc"]), m[n]["epochs"]] for n in FIXED]
-    return table(["Multiplier", "test before", "test after", "change (points)", "val before", "val after", "epochs"],
-                 rows)
+    return table(["Multiplier", "test before", "test after", "change (points)",
+                  "control (EXACT fine-tuned, this table)", "after minus control (points)", "val before", "val after",
+                  "epochs"], rows)
+
+
+def _p(p):
+    return f"{p:.1e}" if p < 1e-3 else rnd(p, 3)
+
+
+def b_ax_ablation(d):
+    a = d["ablation"]
+    acc_ = d["accuracy"]["multipliers"]
+    rows = []
+    for n, e in a["multipliers"].items():
+        v, c = e["vs_exact_finetuned"], e["vs_control"]
+        rows.append([n, acc(acc_[n]["before_test_acc"]), acc(e["after_test_acc"]), acc(e["control_test_acc"]),
+                     _signed(e["after_minus_control"], 2), num(v["predictions_differ"]), f"{v['wins']} / {v['losses']}",
+                     _p(v["mcnemar_p"]), f"{c['wins']} / {c['losses']}", _p(c["mcnemar_p"])])
+    out = [table(["Multiplier", "test before (Project B params)", "test after", "control (EXACT fine-tuned, this table)",
+                  "after minus control (points)", "predictions differing from EXACT fine-tuned",
+                  "wins / losses vs EXACT fine-tuned", "McNemar p", "wins / losses vs control", "McNemar p vs control"],
+                 rows)]
+    ex = acc_["EXACT"]["after_test_acc"]
+    out.append(f"\nEXACT fine-tuned: {acc(ex)}. Wins / losses count the test images one network classifies correctly "
+               f"and the other does not; p is the exact two-sided McNemar test on those discordant pairs (binomial, "
+               f"`math.comb`). One standard error of an accuracy near 98.5% on {num(a['test_images'])} images is "
+               f"{rnd(a['standard_error_points_at_98_5'], 2)} points.")
+    rows = []
+    for n, e in a["seed_summary"].items():
+        rows.append([n, ", ".join(str(s) for s in e["seeds"]), acc(e["test_acc_mean"]),
+                     f"{acc(e['test_acc_min'])} .. {acc(e['test_acc_max'])}",
+                     _signed(e["after_minus_control_mean"], 2) if "after_minus_control_mean" in e else "-",
+                     f"{_signed(e['after_minus_control_min'], 2)} .. {_signed(e['after_minus_control_max'], 2)}"
+                     if "after_minus_control_mean" in e else "-"])
+    out.append("\n" + table(["Fine-tuned over seeds", "seeds", "test accuracy, mean", "range",
+                             "after minus control, mean (points)", "range"], rows))
+    if a.get("seed_reduction"):
+        out.append(f"\nSeeds reduced: {a['seed_reduction']}.")
+    out.append(f"\nStart point: {a['start_point']}.")
+    return "\n".join(out)
 
 
 def _chg(x, ref):
@@ -453,6 +494,7 @@ def b_ax_stretch(d):
 
 
 BLOCKS = {"ax_headline": b_ax_headline, "ax_errors": b_ax_errors, "ax_accuracy": b_ax_accuracy,
+          "ax_ablation": b_ax_ablation,
           "ax_synth": b_ax_synth, "ax_rc": b_ax_rc, "ax_verification": b_ax_verification, "ax_resume": b_ax_resume,
           "ax_stretch": b_ax_stretch}
 
